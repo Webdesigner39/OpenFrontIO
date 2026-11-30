@@ -1630,6 +1630,8 @@ export class PlayerImpl implements Player {
         return this.portSpawn(targetTile, validTiles);
       case UnitType.Warship:
         return this.warshipSpawn(targetTile);
+      case UnitType.Tank:
+        return this.tankSpawn(targetTile);
       case UnitType.Shell:
       case UnitType.SAMMissile:
         return targetTile;
@@ -1729,6 +1731,22 @@ export class PlayerImpl implements Player {
     );
 
     return bestPort?.tile() ?? false;
+  }
+
+  /**
+   * Lenno War: a tank is built at the owner's finished factory nearest to the
+   * clicked land tile, and drives there from it.
+   */
+  tankSpawn(tile: TileRef): TileRef | false {
+    if (!this.mg.isLand(tile) || this.mg.isImpassable(tile)) {
+      return false;
+    }
+    const factory = findClosestBy(
+      this.units(UnitType.Factory),
+      (f) => this.mg.manhattanDist(f.tile(), tile),
+      (f) => f.isActive() && !f.isUnderConstruction(),
+    );
+    return factory?.tile() ?? false;
   }
 
   landBasedUnitSpawn(tile: TileRef): TileRef | false {

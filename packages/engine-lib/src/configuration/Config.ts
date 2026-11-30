@@ -11,6 +11,7 @@ import { GameConfig, GameSpeed } from "@openfront/engine-api/Schemas";
 import { pow } from "../DetMath";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
 import { assertNever } from "../Util";
+import { groundUnitStats } from "./GroundUnits";
 
 export interface NukeMagnitude {
   inner: number;
@@ -280,6 +281,9 @@ export class Config {
       case UnitType.TradeShip:
       case UnitType.Train:
         info = {};
+        break;
+      case UnitType.Tank:
+        info = { maxHealth: groundUnitStats(type).maxHealth };
         break;
       default:
         assertNever(type);

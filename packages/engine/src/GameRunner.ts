@@ -47,6 +47,7 @@ import { Executor } from "./execution/ExecutionManager";
 import { PlayerExecution } from "./execution/PlayerExecution";
 import { RecomputeRailClusterExecution } from "./execution/RecomputeRailClusterExecution";
 import { SpawnTimerExecution } from "./execution/SpawnTimerExecution";
+import { TankExecution } from "./execution/TankExecution";
 import { WarshipExecution } from "./execution/WarshipExecution";
 import { WinCheckExecution } from "./execution/WinCheckExecution";
 import { Game, Player } from "./game/Game";
@@ -438,6 +439,10 @@ export class GameRunner {
     // tile.
     for (const warship of this.game.units(UnitType.Warship)) {
       this.game.addExecution(new WarshipExecution(warship));
+    }
+    // Lenno War: tanks placed in a scenario, standing until ordered.
+    for (const tank of this.game.units(UnitType.Tank)) {
+      this.game.addExecution(new TankExecution(tank));
     }
     this.game.endSpawnPhase();
   }

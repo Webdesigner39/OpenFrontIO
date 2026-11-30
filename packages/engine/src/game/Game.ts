@@ -115,6 +115,12 @@ export interface UnitParamsMap {
   [UnitType.SAMLauncher]: Record<string, never>;
 
   [UnitType.City]: Record<string, never>;
+
+  // Lenno War: where a new tank drives once built (the tile the player
+  // clicked); it starts at the nearest factory.
+  [UnitType.Tank]: {
+    targetTile?: TileRef;
+  };
 }
 
 // Type helper to get params type for a specific unit type

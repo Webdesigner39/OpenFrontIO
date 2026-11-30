@@ -26,6 +26,7 @@ import { MissileSiloExecution } from "./MissileSiloExecution";
 import { NukeExecution } from "./NukeExecution";
 import { PortExecution } from "./PortExecution";
 import { SAMLauncherExecution } from "./SAMLauncherExecution";
+import { TankExecution } from "./TankExecution";
 import { WarshipExecution } from "./WarshipExecution";
 
 /**
@@ -170,6 +171,12 @@ export class ConstructionExecution implements Execution {
       case UnitType.Warship:
         this.mg.addExecution(
           new WarshipExecution({ owner: player, patrolTile: this.tile }),
+        );
+        break;
+      case UnitType.Tank:
+        // Built at the nearest factory, then drives to the clicked tile.
+        this.mg.addExecution(
+          new TankExecution({ owner: player, targetTile: this.tile }),
         );
         break;
       case UnitType.Port:

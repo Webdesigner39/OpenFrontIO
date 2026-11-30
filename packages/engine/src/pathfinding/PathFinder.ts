@@ -1,6 +1,7 @@
 import { GameMap, TileRef } from "@openfront/engine-api/game/GameMap";
 import { Game } from "../game/Game";
 import { TrainStation } from "../game/TrainStation";
+import { AStarLand } from "./algorithms/AStar.Land";
 import { AStarRail } from "./algorithms/AStar.Rail";
 import { AStarWater } from "./algorithms/AStar.Water";
 import { AirPathFinder } from "./PathFinder.Air";
@@ -178,6 +179,22 @@ function sharedRailChain(game: Game): PathFinder<TileRef> {
       .wrap((pf) => new MiniMapTransformer(pf, game.map(), miniMap))
       .build();
     _railChainCache.set(game, chain);
+  }
+  return chain;
+}
+
+// Lenno War: shared land-pathfinder chain for ground units, built and shared
+// exactly like the rail chain above (one A* scratch per game, minimap scale).
+const _landChainCache = new WeakMap<Game, PathFinder<TileRef>>();
+
+export function sharedLandChain(game: Game): PathFinder<TileRef> {
+  let chain = _landChainCache.get(game);
+  if (chain === undefined) {
+    const miniMap = game.miniMap();
+    chain = PathFinderBuilder.create(new AStarLand(miniMap))
+      .wrap((pf) => new MiniMapTransformer(pf, game.map(), miniMap))
+      .build();
+    _landChainCache.set(game, chain);
   }
   return chain;
 }
