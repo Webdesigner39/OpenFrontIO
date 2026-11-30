@@ -118,6 +118,7 @@ export class TankExecution implements Execution {
     const next = this.path.shift();
     if (next === undefined) {
       tank.setTargetTile(undefined);
+      tank.touch(); // the client shows where tanks are headed
       this.pathTarget = undefined;
       return false;
     }
@@ -125,6 +126,7 @@ export class TankExecution implements Execution {
     this.moveCooldown = groundUnitStats(UnitType.Tank).ticksPerTile - 1;
     if (this.path.length === 0) {
       tank.setTargetTile(undefined);
+      tank.touch(); // the client shows where tanks are headed
       this.pathTarget = undefined;
     }
     return true;
@@ -141,6 +143,7 @@ export class TankExecution implements Execution {
     if (route === null) {
       // Unreachable (e.g. across the sea): stay put.
       tank.setTargetTile(undefined);
+      tank.touch(); // the client shows where tanks are headed
       this.path = [];
       this.pathTarget = undefined;
       return;

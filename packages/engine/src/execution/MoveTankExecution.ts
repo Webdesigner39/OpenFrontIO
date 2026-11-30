@@ -37,6 +37,7 @@ export class MoveTankExecution implements Execution {
       const tank = tanks.get(unitId);
       if (tank === undefined || !tank.isActive()) continue;
       tank.setTargetTile(this.position);
+      tank.touch(); // send the new target to clients
     }
   }
 

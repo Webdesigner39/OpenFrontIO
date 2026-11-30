@@ -203,6 +203,7 @@
       "missile_silo": "Ermöglicht den Einsatz von Atomraketen",
       "port": "Sendet Handelsschiffe, um Gold zu generieren",
       "sam_launcher": "Verteidigt gegen eingehende Atomraketen",
+      "tank": "Wird in deiner nächsten Fabrik gebaut. Fährt über Land, erobert das Gebiet, durch das er fährt, und kämpft gegen feindliche Einheiten.",
       "warship": "Erobert Handelsschiffe, zerstört Schiffe und Boote"
     },
     "not_enough_money": "Nicht genug Geld",
@@ -2498,6 +2499,7 @@
     "missile_silo": "Raketensilo",
     "port": "Hafen",
     "sam_launcher": "Flugabwehr-Raketenstellung",
+    "tank": "Panzer",
     "warship": "Kriegsschiff"
   },
   "update_available": {

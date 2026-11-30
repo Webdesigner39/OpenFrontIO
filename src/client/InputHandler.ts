@@ -140,6 +140,8 @@ export function highlightTypesForUnit(
       return [UnitType.MissileSilo, UnitType.SAMLauncher];
     case UnitType.Warship:
       return [UnitType.Port];
+    case UnitType.Tank:
+      return [UnitType.Factory];
     case UnitType.MIRV:
       return [UnitType.MissileSilo];
     default:

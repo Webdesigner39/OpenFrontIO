@@ -242,6 +242,14 @@ export class MoveWarshipIntentEvent implements GameEvent {
   ) {}
 }
 
+// Lenno War: send tanks to a land tile.
+export class MoveTankIntentEvent implements GameEvent {
+  constructor(
+    public readonly unitIds: number[],
+    public readonly tile: number,
+  ) {}
+}
+
 // One-shot marker that this lobby has already sent us to a sibling, so a
 // redirect can never become a bounce.
 const poolRedirectLatch = (gameID: string) => `pool-redirect:${gameID}`;
@@ -367,6 +375,14 @@ export class Transport {
 
     this.subscribe(MoveWarshipIntentEvent, (e) => {
       this.onMoveWarshipEvent(e);
+    });
+
+    this.subscribe(MoveTankIntentEvent, (e) => {
+      this.sendIntent({
+        type: "move_tank",
+        unitIds: e.unitIds as [number, ...number[]],
+        tile: e.tile,
+      });
     });
 
     this.subscribe(SendDeleteUnitIntentEvent, (e) =>

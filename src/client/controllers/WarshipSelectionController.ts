@@ -15,13 +15,22 @@ import {
 } from "../InputHandler";
 import { MapRenderer } from "../render/gl";
 import { TransformHandler } from "../TransformHandler";
-import { MoveWarshipIntentEvent } from "../Transport";
+import { MoveTankIntentEvent, MoveWarshipIntentEvent } from "../Transport";
+import { UIState } from "../UIState";
 import { GameView, UnitView } from "../view";
 
 const WARSHIP_SELECTION_RADIUS = 10;
+// Lenno War: tanks stand on land, where a click usually attacks, so a click
+// only picks a tank when it lands close to one (8 tiles: moving tanks must
+// still be clickable).
+const TANK_SELECTION_RADIUS = 8;
 
 /**
  * Controller for warship selection state + click handling.
+ *
+ * Lenno War: also selects and moves tanks. A selection can hold both; a
+ * water click moves its warships, a land click (routed here through
+ * UIState.onLandClick before the attack logic) moves its tanks.
  *
  * Drawing for selection boxes (single + multi) lives in the WebGL
  * SelectionBoxPass (forwarded via UnitSelectionEvent from ClientGameRunner).
@@ -48,6 +57,7 @@ export class WarshipSelectionController implements Controller {
     private eventBus: EventBus,
     private transformHandler: TransformHandler,
     private view: MapRenderer,
+    private uiState?: UIState,
   ) {}
 
   tick() {
@@ -61,6 +71,9 @@ export class WarshipSelectionController implements Controller {
 
   init() {
     this.eventBus.on(UnitSelectionEvent, (e) => this.onUnitSelection(e));
+    if (this.uiState !== undefined) {
+      this.uiState.onLandClick = (tile) => this.onLandClick(tile);
+    }
 
     this.ensureDragRectEl();
     this.eventBus.on(WarshipSelectionBoxUpdateEvent, (e) => {
@@ -180,11 +193,7 @@ export class WarshipSelectionController implements Controller {
     if (!this.game.isWater(clickRef)) return;
 
     if (this.multiSelectedWarships.length > 0) {
-      const myPlayer = this.game.myPlayer();
-      const activeIds = this.multiSelectedWarships
-        .filter((u) => u.isActive() && u.owner() === myPlayer)
-        .map((u) => u.id());
-
+      const activeIds = this.selectedIds(UnitType.Warship);
       if (activeIds.length > 0) {
         this.eventBus.emit(new MoveWarshipIntentEvent(activeIds, clickRef));
       }
@@ -192,7 +201,7 @@ export class WarshipSelectionController implements Controller {
       return;
     }
 
-    if (this.selectedUnit) {
+    if (this.selectedUnit?.type() === UnitType.Warship) {
       this.eventBus.emit(
         new MoveWarshipIntentEvent([this.selectedUnit.id()], clickRef),
       );
@@ -204,6 +213,63 @@ export class WarshipSelectionController implements Controller {
     if (nearbyWarships.length > 0) {
       this.eventBus.emit(new UnitSelectionEvent(nearbyWarships[0], true));
     }
+  }
+
+  /** The player's own active units of one type in the current selection. */
+  private selectedIds(type: UnitType): number[] {
+    const myPlayer = this.game.myPlayer();
+    const units =
+      this.multiSelectedWarships.length > 0
+        ? this.multiSelectedWarships
+        : this.selectedUnit !== null
+          ? [this.selectedUnit]
+          : [];
+    return units
+      .filter(
+        (u) => u.type() === type && u.isActive() && u.owner() === myPlayer,
+      )
+      .map((u) => u.id());
+  }
+
+  /** The player's own tanks right next to a land tile, nearest first. */
+  private findTanksNearCell(clickRef: TileRef): UnitView[] {
+    const myPlayer = this.game.myPlayer();
+    if (!myPlayer) return [];
+    return this.game
+      .units(UnitType.Tank)
+      .filter(
+        (unit) =>
+          unit.isActive() &&
+          unit.owner() === myPlayer &&
+          this.game.manhattanDist(unit.tile(), clickRef) <=
+            TANK_SELECTION_RADIUS,
+      )
+      .sort(
+        (a, b) =>
+          this.game.manhattanDist(a.tile(), clickRef) -
+          this.game.manhattanDist(b.tile(), clickRef),
+      );
+  }
+
+  /**
+   * Lenno War: a left click on land. Selected tanks drive there; otherwise a
+   * click right next to one of the player's tanks selects it. Returns whether
+   * the click was used, so the caller skips its attack.
+   */
+  private onLandClick(clickRef: TileRef): boolean {
+    if (this.game.isWater(clickRef)) return false;
+    const tankIds = this.selectedIds(UnitType.Tank);
+    if (tankIds.length > 0) {
+      this.eventBus.emit(new MoveTankIntentEvent(tankIds, clickRef));
+      this.eventBus.emit(new UnitSelectionEvent(null, false));
+      return true;
+    }
+    const nearby = this.findTanksNearCell(clickRef);
+    if (nearby.length > 0) {
+      this.eventBus.emit(new UnitSelectionEvent(nearby[0], true));
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -230,6 +296,8 @@ export class WarshipSelectionController implements Controller {
       return;
     }
     if (!this.game.isWater(clickRef)) {
+      // Lenno War: a tap on land first serves tanks (select / send).
+      if (this.onLandClick(clickRef)) return;
       this.eventBus.emit(new ContextMenuEvent(event.x, event.y));
       return;
     }
@@ -262,15 +330,18 @@ export class WarshipSelectionController implements Controller {
     const myPlayer = this.game.myPlayer();
     if (!myPlayer) return;
 
-    const selected = this.game.units(UnitType.Warship).filter((unit) => {
-      if (!unit.isActive() || unit.owner() !== myPlayer) return false;
-      const screen = this.transformHandler.worldToScreenCoordinates(
-        new Cell(this.game.x(unit.tile()), this.game.y(unit.tile())),
-      );
-      return (
-        screen.x >= x1 && screen.x <= x2 && screen.y >= y1 && screen.y <= y2
-      );
-    });
+    // Lenno War: the box picks up tanks as well as warships.
+    const selected = this.game
+      .units(UnitType.Warship, UnitType.Tank)
+      .filter((unit) => {
+        if (!unit.isActive() || unit.owner() !== myPlayer) return false;
+        const screen = this.transformHandler.worldToScreenCoordinates(
+          new Cell(this.game.x(unit.tile()), this.game.y(unit.tile())),
+        );
+        return (
+          screen.x >= x1 && screen.x <= x2 && screen.y >= y1 && screen.y <= y2
+        );
+      });
 
     // Clear single selection if we got a box selection
     if (selected.length > 0 && this.selectedUnit) {

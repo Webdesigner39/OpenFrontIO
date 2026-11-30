@@ -21,6 +21,8 @@ export const UT_SAM_MISSILE = "SAMMissile" as const;
 export const UT_SHELL = "Shell" as const;
 export const UT_MIRV_WARHEAD = "MIRV Warhead" as const;
 export const UT_TRAIN = "Train" as const;
+// Lenno War ground unit.
+export const UT_TANK = "Tank" as const;
 
 // Structures
 export const UT_CITY = "City" as const;
@@ -99,4 +101,5 @@ export const ALL_UNIT_TYPES = [
   UT_SAM_LAUNCHER,
   UT_MISSILE_SILO,
   UT_TRAIN,
+  UT_TANK,
 ] as const;

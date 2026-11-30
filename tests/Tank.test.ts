@@ -98,8 +98,26 @@ describe("Tank building", () => {
     expect(cost(g, p, 100)).toBe(BigInt(stats.maxCost));
   });
 
-  test("cannot target water or rock", () => {
-    expect(red.tankSpawn(game.ref(20, 100))).not.toBe(false);
+  test("can be ordered to land, and builds at the factory", () => {
+    const factory = red.units(UnitType.Factory)[0];
+    expect(red.canBuild(UnitType.Tank, game.ref(60, 100))).toBe(factory.tile());
+  });
+
+  test("cannot be ordered onto water", async () => {
+    // A map with sea: a click on water gives no tank.
+    const g = await setup("ocean_and_land", {
+      infiniteGold: true,
+      instantBuild: true,
+    });
+    const info = new PlayerInfo("sea", PlayerType.Human, null, "sea_id");
+    g.addPlayer(info);
+    const p = g.player(info.id);
+    let water = -1;
+    g.forEachTile((t) => {
+      if (water < 0 && g.isWater(t)) water = t;
+    });
+    expect(water).toBeGreaterThanOrEqual(0);
+    expect(p.canBuild(UnitType.Tank, water)).toBe(false);
   });
 });
 

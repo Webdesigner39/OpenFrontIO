@@ -1439,6 +1439,10 @@ export class ClientGameRunner {
     if (this.gameView.inSpawnPhase()) {
       return;
     }
+    // Lenno War: a land click that selects or sends tanks is not an attack.
+    if (this.renderer.uiState.onLandClick?.(tile)) {
+      return;
+    }
     if (this.myPlayer === null) {
       if (!this.clientID) return;
       const myPlayer = this.gameView.playerByClientID(this.clientID);

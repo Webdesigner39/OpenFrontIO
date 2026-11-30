@@ -37,6 +37,7 @@ interface BuildNeeds {
   gold: Gold;
   hasSilo: boolean;
   hasPort: boolean;
+  hasFactory: boolean;
 }
 
 // Look. Sizes, colours, radii and spacing of each part live here, so a
@@ -105,6 +106,7 @@ export class UnitDisplay extends LitElement implements Controller {
   private keyboardLayout = new KeyboardLayoutController(this);
   private _cities = 0;
   private _warships = 0;
+  private _tanks = 0;
   private _factories = 0;
   private _missileSilo = 0;
   private _port = 0;
@@ -602,6 +604,7 @@ export class UnitDisplay extends LitElement implements Controller {
       gold: player?.gold() ?? 0n,
       hasSilo: (player?.units(UnitType.MissileSilo).length ?? 0) > 0,
       hasPort: (player?.units(UnitType.Port).length ?? 0) > 0,
+      hasFactory: (player?.units(UnitType.Factory).length ?? 0) > 0,
     };
   }
 
@@ -616,6 +619,9 @@ export class UnitDisplay extends LitElement implements Controller {
         break;
       case UnitType.Warship:
         if (!needs.hasPort) return "locked";
+        break;
+      case UnitType.Tank:
+        if (!needs.hasFactory) return "locked";
         break;
     }
     return this.cost(item) <= needs.gold ? "ready" : "poor";
@@ -633,7 +639,11 @@ export class UnitDisplay extends LitElement implements Controller {
     if (state === "poor") return translateText("build_menu.not_enough_money");
     return translateText("build_menu.requires", {
       unit: translateText(
-        item === UnitType.Warship ? "unit_type.port" : "unit_type.missile_silo",
+        item === UnitType.Warship
+          ? "unit_type.port"
+          : item === UnitType.Tank
+            ? "unit_type.factory"
+            : "unit_type.missile_silo",
       ),
     });
   }
@@ -661,6 +671,7 @@ export class UnitDisplay extends LitElement implements Controller {
     this._samLauncher = player.totalUnitLevels(UnitType.SAMLauncher);
     this._factories = player.totalUnitLevels(UnitType.Factory);
     this._warships = player.totalUnitLevels(UnitType.Warship);
+    this._tanks = player.units(UnitType.Tank).length;
     this.requestUpdate();
   }
 
@@ -759,6 +770,14 @@ export class UnitDisplay extends LitElement implements Controller {
               UnitType.Warship,
               "warship",
               this.getHotkey("buildWarship", "Digit7"),
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "tank",
+              this._tanks,
+              UnitType.Tank,
+              "tank",
+              "",
               needs,
             )}
             ${this.renderUnitItem(
