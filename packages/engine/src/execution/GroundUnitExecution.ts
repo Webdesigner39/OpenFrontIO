@@ -4,7 +4,12 @@ import {
   groundUnitDamageVs,
   groundUnitStats,
   GroundUnitType,
+  SEA_TICKS_PER_TILE,
 } from "@openfront/engine-lib/configuration/GroundUnits";
+
+// How many of the owner's ports (nearest first) are tried as a place to take
+// ship, each costing a land path search.
+const MAX_PORTS_TRIED = 3;
 import {
   zInt,
   zPlayerRef,
@@ -14,8 +19,15 @@ import {
 } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { z } from "zod";
 import { Execution, Game, isUnit, Player, Unit } from "../game/Game";
-import { sharedLandChain } from "../pathfinding/PathFinder";
+import { targetTransportTile } from "../game/TransportShipUtils";
+import { sharedLandChain, WaterPathFinder } from "../pathfinding/PathFinder";
+import { PathStatus } from "../pathfinding/types";
 import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
+import {
+  restoreWaterPathFinder,
+  WaterPathFinderSchema,
+  waterPathFinderState,
+} from "../snapshot/PathfinderSnapshots";
 import type {
   ExecRecord,
   SnapshotReader,
@@ -57,6 +69,16 @@ export class GroundUnitExecution implements Execution {
   private pathTarget: TileRef | undefined;
   private moveCooldown = 0;
   private lastShotTick = -1_000_000;
+  /**
+   * Lenno War 6b: which part of the way it is on. "land" straight to the
+   * target, "toPort" by land to the port it takes ship at, "sea" across to
+   * `landing` (the coast nearest the target) on a troop ship.
+   */
+  private leg: "land" | "toPort" | "sea" = "land";
+  private landing: TileRef | undefined;
+  private seaPath: WaterPathFinder | undefined;
+  /** The target it last took ship for, so it ferries only once per order. */
+  private ferriedTo: TileRef | undefined;
 
   constructor(private input: GroundUnitOrder | Unit) {}
 
@@ -91,7 +113,7 @@ export class GroundUnitExecution implements Execution {
       unit.delete();
       return;
     }
-    this.fight(ticks);
+    if (this.leg !== "sea") this.fight(ticks);
     if (this.drive()) {
       this.capture();
       // Taking defended land costs health, so it can finish the unit.
@@ -102,8 +124,8 @@ export class GroundUnitExecution implements Execution {
   private arrive(): void {
     this.unit!.setTargetTile(undefined);
     this.unit!.touch(); // clients show where units are headed
-    this.path = [];
-    this.pathTarget = undefined;
+    this.resetRoute();
+    this.ferriedTo = undefined;
   }
 
   /** One step along the route when the move timer allows. True if moved. */
@@ -112,8 +134,7 @@ export class GroundUnitExecution implements Execution {
     const unit = this.unit!;
     const target = unit.targetTile();
     if (target === undefined) {
-      this.path = [];
-      this.pathTarget = undefined;
+      this.resetRoute();
       return false;
     }
     if (target !== this.pathTarget) {
@@ -124,6 +145,7 @@ export class GroundUnitExecution implements Execution {
       this.moveCooldown--;
       return false;
     }
+    if (this.leg === "sea") return this.sail();
     // Skip route points the minimap upscaling put on water or rock.
     while (
       this.path.length > 0 &&
@@ -134,29 +156,129 @@ export class GroundUnitExecution implements Execution {
       this.path.shift();
     }
     const next = this.path.shift();
-    if (next === undefined) {
-      this.arrive();
-      return false;
+    if (next !== undefined) {
+      unit.move(next);
+      this.moveCooldown = groundUnitStats(this.type).ticksPerTile - 1;
     }
-    unit.move(next);
-    this.moveCooldown = groundUnitStats(this.type).ticksPerTile - 1;
-    if (this.path.length === 0) this.arrive();
-    return true;
+    if (this.path.length === 0) {
+      if (this.leg === "toPort") this.embark();
+      else this.arrive();
+    }
+    return next !== undefined;
   }
 
+  /**
+   * Plans the way to `target`: straight there by land if it can, otherwise
+   * (another landmass) by land to one of the owner's ports, then by sea to
+   * the coast nearest the target. Stays put when neither works.
+   */
   private plan(target: TileRef): void {
     const mg = this.mg!;
-    const route =
-      mg.isValidRef(target) && mg.isLand(target) && !mg.isImpassable(target)
-        ? sharedLandChain(mg).findPath(this.unit!.tile(), target)
-        : null;
-    if (route === null) {
-      // Unreachable (e.g. across the sea): stay put.
+    const unit = this.unit!;
+    this.resetRoute();
+    if (
+      !mg.isValidRef(target) ||
+      !mg.isLand(target) ||
+      mg.isImpassable(target)
+    ) {
       this.arrive();
       return;
     }
-    this.path = route;
-    this.pathTarget = target;
+    const route = sharedLandChain(mg).findPath(unit.tile(), target);
+    if (route !== null) {
+      this.path = route;
+      this.pathTarget = target;
+      return;
+    }
+    // Ferry at most once per order: if it already crossed and still cannot
+    // reach the target by land, give up instead of sailing in circles.
+    if (this.ferriedTo !== target && this.planFerry(target)) return;
+    this.arrive();
+  }
+
+  private planFerry(target: TileRef): boolean {
+    const mg = this.mg!;
+    const unit = this.unit!;
+    const owner = unit.owner();
+    const landing = targetTransportTile(mg, owner, target);
+    if (landing === null) return false;
+    const water = mg.getWaterComponent(landing);
+    if (water === null) return false;
+    // The owner's finished ports on that water, nearest first; the first one
+    // reachable by land is where the unit takes ship.
+    const ports = owner
+      .units(UnitType.Port)
+      .filter(
+        (p) =>
+          p.isActive() &&
+          !p.isUnderConstruction() &&
+          mg.hasWaterComponent(p.tile(), water),
+      )
+      .sort(
+        (a, b) =>
+          mg.manhattanDist(a.tile(), unit.tile()) -
+          mg.manhattanDist(b.tile(), unit.tile()),
+      );
+    for (const port of ports.slice(0, MAX_PORTS_TRIED)) {
+      const route =
+        port.tile() === unit.tile()
+          ? [port.tile()]
+          : sharedLandChain(mg).findPath(unit.tile(), port.tile());
+      if (route === null) continue;
+      this.leg = "toPort";
+      this.path = route;
+      this.pathTarget = target;
+      this.landing = landing;
+      this.ferriedTo = target;
+      return true;
+    }
+    return false;
+  }
+
+  /** At the port: take ship (the client now draws a troop ship). */
+  private embark(): void {
+    this.leg = "sea";
+    this.path = [];
+    this.seaPath = new WaterPathFinder(this.mg!);
+    this.unit!.touch();
+  }
+
+  /** One tile across the sea; at the landing tile, go ashore. */
+  private sail(): boolean {
+    const unit = this.unit!;
+    const landing = this.landing;
+    if (landing === undefined || this.seaPath === undefined) {
+      this.arrive();
+      return false;
+    }
+    const result = this.seaPath.next(unit.tile(), landing);
+    switch (result.status) {
+      case PathStatus.NEXT:
+        unit.move(result.node);
+        this.moveCooldown = SEA_TICKS_PER_TILE - 1;
+        return false; // nothing to take at sea
+      case PathStatus.COMPLETE:
+        unit.move(result.node);
+        // Ashore: the rest of the way is by land, planned on the next tick.
+        this.leg = "land";
+        this.seaPath = undefined;
+        this.landing = undefined;
+        this.pathTarget = undefined;
+        unit.touch();
+        return this.mg!.isLand(unit.tile());
+      case PathStatus.NOT_FOUND:
+        this.arrive();
+        return false;
+    }
+  }
+
+  /** Forgets the current route (not the order). */
+  private resetRoute(): void {
+    this.path = [];
+    this.pathTarget = undefined;
+    this.leg = "land";
+    this.landing = undefined;
+    this.seaPath = undefined;
   }
 
   /**
@@ -258,6 +380,11 @@ export class GroundUnitExecution implements Execution {
       pathTarget: this.pathTarget,
       moveCooldown: this.moveCooldown,
       lastShotTick: this.lastShotTick,
+      leg: this.leg,
+      landing: this.landing,
+      seaPath:
+        this.seaPath === undefined ? null : waterPathFinderState(this.seaPath),
+      ferriedTo: this.ferriedTo,
     });
   }
 
@@ -276,6 +403,13 @@ export class GroundUnitExecution implements Execution {
     this.pathTarget = s.pathTarget;
     this.moveCooldown = s.moveCooldown;
     this.lastShotTick = s.lastShotTick;
+    this.leg = s.leg;
+    this.landing = s.landing;
+    this.seaPath =
+      s.seaPath === null
+        ? undefined
+        : restoreWaterPathFinder(r.game, s.seaPath);
+    this.ferriedTo = s.ferriedTo;
   }
 }
 
@@ -296,6 +430,10 @@ const GroundUnitExecutionStateSchema = z.object({
   pathTarget: zTile().optional(),
   moveCooldown: zInt(),
   lastShotTick: zInt(),
+  leg: z.enum(["land", "toPort", "sea"]),
+  landing: zTile().optional(),
+  seaPath: WaterPathFinderSchema.nullable(),
+  ferriedTo: zTile().optional(),
 });
 type GroundUnitExecutionState = z.infer<typeof GroundUnitExecutionStateSchema>;
 

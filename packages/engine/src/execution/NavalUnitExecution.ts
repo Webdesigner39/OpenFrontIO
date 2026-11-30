@@ -1,5 +1,9 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { NavalUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  GroundUnits,
+  NavalUnits,
+  UnitType,
+} from "@openfront/engine-api/game/GameTypes";
 import {
   navalUnitDamageVs,
   navalUnitStats,
@@ -30,10 +34,12 @@ import type {
 import { ShellExecution } from "./ShellExecution";
 
 // Ships a naval unit can shoot at.
+// Ground units only while they cross the sea on a troop ship.
 const TARGET_TYPES: UnitType[] = [
   UnitType.Warship,
   UnitType.TransportShip,
   ...NavalUnits.types,
+  ...GroundUnits.types,
 ];
 
 /**
@@ -158,6 +164,7 @@ export class NavalUnitExecution implements Execution {
       if (other === unit || other.owner() === owner) continue;
       if (!owner.canAttackPlayer(other.owner(), true)) continue;
       if (!isVisibleTo(mg, other, owner)) continue;
+      if (GroundUnits.has(other.type()) && !mg.isWater(other.tile())) continue;
       const factor = navalUnitDamageVs(this.type, other.type());
       if (
         best === undefined ||

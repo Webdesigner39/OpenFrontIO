@@ -1,5 +1,5 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   zFinite,
@@ -140,7 +140,8 @@ export class WarshipExecution implements Execution {
     if (
       targetType === UnitType.Warship ||
       targetType === UnitType.Destroyer ||
-      targetType === UnitType.Submarine
+      targetType === UnitType.Submarine ||
+      (targetType !== undefined && GroundUnits.has(targetType))
     ) {
       this.shootTarget();
       this.patrol();
@@ -264,6 +265,8 @@ export class WarshipExecution implements Execution {
         UnitType.TradeShip,
         UnitType.Destroyer,
         UnitType.Submarine,
+        // Lenno War: ground units crossing the sea on a troop ship.
+        ...GroundUnits.types,
       ],
       true,
     );
@@ -308,6 +311,7 @@ export class WarshipExecution implements Execution {
         !owner.canAttackPlayer(unit.owner(), true) ||
         this.alreadySentShell.has(unit) ||
         !isVisibleTo(mg, unit, owner) ||
+        (GroundUnits.has(unit.type()) && !mg.isWater(unit.tile())) ||
         (unit.type() === UnitType.Warship &&
           unit.warshipState().state === "docked")
       ) {

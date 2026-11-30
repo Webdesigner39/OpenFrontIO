@@ -56,6 +56,13 @@ export interface GroundUnitStats {
 
 export type GroundUnitType = (typeof GroundUnits.types)[number];
 
+/**
+ * Ticks per tile at sea. A ground unit sent to another landmass drives to
+ * one of its owner's ports and crosses on a troop ship at this speed; at sea
+ * it cannot shoot and enemy ships can sink it (GroundUnitExecution).
+ */
+export const SEA_TICKS_PER_TILE = 2;
+
 export const GROUND_UNITS: Readonly<Record<GroundUnitType, GroundUnitStats>> = {
   // Fast and tough; takes a wide strip of land. Beats infantry.
   [UnitType.Tank]: {
