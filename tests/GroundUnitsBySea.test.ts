@@ -97,11 +97,16 @@ describe("Ground units by sea", () => {
     let wasAtSea = false;
     for (let i = 0; i < 2000 && tank.tile() !== ref(FRANCE); i++) {
       game.executeNextTick();
-      if (game.isWater(tank.tile())) wasAtSea = true;
+      if (game.isWater(tank.tile())) {
+        wasAtSea = true;
+        // Clients draw it as a troop ship while it is "loaded".
+        expect(tank.isLoaded()).toBe(true);
+      }
     }
     expect(wasAtSea).toBe(true);
     expect(tank.tile()).toBe(ref(FRANCE));
     expect(tank.targetTile()).toBeUndefined();
+    expect(tank.isLoaded()).toBe(false);
     // It took French land as it drove inland.
     expect(game.owner(ref(FRANCE))).toBe(red);
   });

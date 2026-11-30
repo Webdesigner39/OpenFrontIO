@@ -108,6 +108,16 @@ const ATLAS_COLS = UNIT_ORDER.length;
 /** Atlas column of the hydrogen bomb — drives the GPU glow halo. */
 const HYDROGEN_BOMB_COL = UNIT_ORDER.indexOf(UT_HYDROGEN_BOMB);
 
+/** Atlas column of the transport ship: ground units at sea use it too. */
+const TRANSPORT_COL = UNIT_ORDER.indexOf(UT_TRANSPORT);
+
+/** Lenno War ground units (drawn as a troop ship while "loaded" at sea). */
+const GROUND_UNIT_TYPES: ReadonlySet<string> = new Set([
+  UT_TANK,
+  UT_INFANTRY,
+  UT_ARTILLERY,
+]);
+
 /** Atlas column of the warship — gates the warship cosmetic effect. */
 const WARSHIP_COL = UNIT_ORDER.indexOf(UT_WARSHIP);
 
@@ -519,6 +529,12 @@ export class UnitPass {
             ? TRAIN_CARRIAGE_LOADED_COL
             : TRAIN_CARRIAGE_COL;
         }
+      }
+
+      // Lenno War: a ground unit crossing the sea ("loaded" on a troop ship)
+      // is drawn as a transport ship.
+      if (unit.loaded === true && GROUND_UNIT_TYPES.has(unit.unitType)) {
+        atlasIdx = TRANSPORT_COL;
       }
 
       if (atlasIdx === undefined) continue;

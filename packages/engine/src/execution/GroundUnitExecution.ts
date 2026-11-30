@@ -240,6 +240,8 @@ export class GroundUnitExecution implements Execution {
     this.leg = "sea";
     this.path = [];
     this.seaPath = new WaterPathFinder(this.mg!);
+    // "Loaded" tells clients to draw a troop ship instead of the unit.
+    this.unit!.setLoaded(true);
     this.unit!.touch();
   }
 
@@ -264,6 +266,7 @@ export class GroundUnitExecution implements Execution {
         this.seaPath = undefined;
         this.landing = undefined;
         this.pathTarget = undefined;
+        unit.setLoaded(false);
         unit.touch();
         return this.mg!.isLand(unit.tile());
       case PathStatus.NOT_FOUND:
