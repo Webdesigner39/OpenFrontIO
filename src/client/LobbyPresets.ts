@@ -4,7 +4,11 @@ import {
   GameMode,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
-import { MAX_BOTS, TeamCountConfigSchema } from "@openfront/engine-api/Schemas";
+import {
+  GameSpeedSchema,
+  MAX_BOTS,
+  TeamCountConfigSchema,
+} from "@openfront/engine-api/Schemas";
 import { DOOMSDAY_CLOCK_SPEEDS } from "@openfront/engine-lib/game/DoomsdayClock";
 import { z } from "zod";
 import type { UserSettings } from "./UserSettings";
@@ -45,6 +49,7 @@ export const LobbyPresetConfigSchema = z.object({
   waterNukes: z.boolean().optional(),
   doomsdayClock: z.boolean().optional(),
   doomsdayClockSpeed: z.enum(DOOMSDAY_CLOCK_SPEEDS).optional(),
+  gameSpeed: GameSpeedSchema.optional(),
   overtime: z.boolean().optional(),
   overtimeStartMinutes: z.number().int().min(1).max(120).optional(),
 

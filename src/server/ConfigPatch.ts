@@ -30,6 +30,7 @@ const COPIED_KEYS = [
   "trusted",
   "doomsdayClock",
   "overtime",
+  "gameSpeed",
   "anonymizeNames",
   "nameReveals",
   "nameRevealPublicIds",

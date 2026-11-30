@@ -1462,6 +1462,13 @@
     "water_nukes": "Water nukes",
     "win_threshold": "Win threshold (%)"
   },
+  "game_speed": {
+    "description": "Slows troop growth, gold income, expansion and build times. Slow is about twice as long a round as Normal.",
+    "normal": "Normal",
+    "slow": "Slow",
+    "title": "Game speed",
+    "veryslow": "Very slow"
+  },
   "game_starting_modal": {
     "code_license": "Code licensed under AGPL-3.0 (no warranty)",
     "credits": "Credits",

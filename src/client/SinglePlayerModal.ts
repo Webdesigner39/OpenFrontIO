@@ -8,7 +8,11 @@ import {
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import type { SnapshotHeader } from "@openfront/engine-api/game/SnapshotHeader";
-import { MAX_BOTS, TeamCountConfig } from "@openfront/engine-api/Schemas";
+import {
+  GameSpeed,
+  MAX_BOTS,
+  TeamCountConfig,
+} from "@openfront/engine-api/Schemas";
 import { DoomsdayClockSpeed } from "@openfront/engine-lib/game/DoomsdayClock";
 import { UserMeResponse } from "@openfront/shared/ApiSchemas";
 import { assetUrl } from "@openfront/shared/AssetUrls";
@@ -165,6 +169,8 @@ const DEFAULT_OPTIONS = {
   doomsdayClockSpeed: "normal" as DoomsdayClockSpeed,
   overtime: false,
   overtimeStartMinutes: undefined as number | undefined,
+  // Lenno War: slow by default, for 45-60 minute rounds.
+  gameSpeed: "slow" as GameSpeed,
 } as const;
 
 // A map earns achievements only if it has nations to conquer — the same rule
@@ -253,6 +259,7 @@ export class SinglePlayerModal extends BaseModal {
   @state() private doomsdayClock: boolean = DEFAULT_OPTIONS.doomsdayClock;
   @state() private doomsdayClockSpeed: DoomsdayClockSpeed =
     DEFAULT_OPTIONS.doomsdayClockSpeed;
+  @state() private gameSpeed: GameSpeed = DEFAULT_OPTIONS.gameSpeed;
   @state() private overtime: boolean = DEFAULT_OPTIONS.overtime;
   @state() private overtimeStartMinutes: number | undefined =
     DEFAULT_OPTIONS.overtimeStartMinutes;
@@ -598,6 +605,9 @@ export class SinglePlayerModal extends BaseModal {
               teamCount: {
                 selected: this.teamCount,
               },
+              gameSpeed: {
+                selected: this.gameSpeed,
+              },
               options: {
                 bots: {
                   value: this.bots,
@@ -656,6 +666,7 @@ export class SinglePlayerModal extends BaseModal {
             }
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
+            @game-speed-selected=${this.handleConfigGameSpeedSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
             @option-toggle-changed=${this.handleConfigOptionToggleChanged}
@@ -844,6 +855,7 @@ export class SinglePlayerModal extends BaseModal {
     this.waterNukes = DEFAULT_OPTIONS.waterNukes;
     this.doomsdayClock = DEFAULT_OPTIONS.doomsdayClock;
     this.doomsdayClockSpeed = DEFAULT_OPTIONS.doomsdayClockSpeed;
+    this.gameSpeed = DEFAULT_OPTIONS.gameSpeed;
     this.overtime = DEFAULT_OPTIONS.overtime;
     this.overtimeStartMinutes = DEFAULT_OPTIONS.overtimeStartMinutes;
   }
@@ -890,6 +902,7 @@ export class SinglePlayerModal extends BaseModal {
       waterNukes: this.waterNukes,
       doomsdayClock: this.doomsdayClock,
       doomsdayClockSpeed: this.doomsdayClockSpeed,
+      gameSpeed: this.gameSpeed,
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
     };
@@ -919,6 +932,7 @@ export class SinglePlayerModal extends BaseModal {
     this.waterNukes = config.waterNukes ?? false;
     this.doomsdayClock = config.doomsdayClock ?? false;
     this.doomsdayClockSpeed = config.doomsdayClockSpeed ?? "normal";
+    this.gameSpeed = config.gameSpeed ?? DEFAULT_OPTIONS.gameSpeed;
     this.overtime = config.overtime ?? false;
     this.overtimeStartMinutes = config.overtimeStartMinutes;
 
@@ -1009,6 +1023,11 @@ export class SinglePlayerModal extends BaseModal {
   private handleConfigDoomsdayClockSpeedSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ speed: DoomsdayClockSpeed }>;
     this.doomsdayClockSpeed = customEvent.detail.speed;
+  };
+
+  private handleConfigGameSpeedSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ speed: GameSpeed }>;
+    this.gameSpeed = customEvent.detail.speed;
   };
 
   private handleConfigGameModeSelected = (e: Event) => {
@@ -1388,6 +1407,7 @@ export class SinglePlayerModal extends BaseModal {
               ? { customAllianceDuration: this.customAllianceMinutes ?? 0 }
               : {}),
             ...(this.waterNukes ? { waterNukes: true } : {}),
+            gameSpeed: this.gameSpeed,
             ...(this.doomsdayClock
               ? {
                   doomsdayClock: {

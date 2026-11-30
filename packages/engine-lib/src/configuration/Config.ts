@@ -7,7 +7,7 @@ import {
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { PlayerLike } from "@openfront/engine-api/game/ReadViews";
-import { GameConfig } from "@openfront/engine-api/Schemas";
+import { GameConfig, GameSpeed } from "@openfront/engine-api/Schemas";
 import { pow } from "../DetMath";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
 import { assertNever } from "../Util";
@@ -82,6 +82,17 @@ const OVERTIME_DEFAULTS = {
   enabled: false,
   startMinutes: 30,
   dropPercentPerMinute: 2,
+};
+
+// Lenno War: how fast the economy and expansion run per lobby gameSpeed.
+// 1 = upstream pace. Troop growth, gold income and land expansion are
+// multiplied by it; construction durations are divided by it. Unit movement,
+// cooldowns and timers are deliberately untouched so the game does not feel
+// like slow motion.
+export const GAME_PACE: Readonly<Record<GameSpeed, number>> = {
+  normal: 1,
+  slow: 0.5,
+  veryslow: 0.35,
 };
 
 export class Config {
@@ -159,6 +170,17 @@ export class Config {
     return this._gameConfig;
   }
 
+  /** Lenno War: economy/expansion multiplier for this game (see GAME_PACE). */
+  gamePace(): number {
+    return GAME_PACE[this._gameConfig.gameSpeed ?? "normal"];
+  }
+
+  // Construction time for a base duration in ticks, stretched by the pace.
+  private buildTicks(baseTicks: number): number {
+    if (this.instantBuild()) return 0;
+    return Math.round(baseTicks / this.gamePace());
+  }
+
   cityTroopIncrease(): number {
     return 250_000;
   }
@@ -219,31 +241,29 @@ export class Config {
         break;
       case UnitType.Port:
         info = {
-          constructionDuration: this.instantBuild() ? 0 : 5 * 10,
+          constructionDuration: this.buildTicks(5 * 10),
           upgradable: true,
         };
         break;
       case UnitType.MissileSilo:
         info = {
-          constructionDuration: this.instantBuild() ? 0 : 10 * 10,
+          constructionDuration: this.buildTicks(10 * 10),
           upgradable: true,
         };
         break;
       case UnitType.DefensePost:
-        info = { constructionDuration: this.instantBuild() ? 0 : 5 * 10 };
+        info = { constructionDuration: this.buildTicks(5 * 10) };
         break;
       case UnitType.SAMLauncher:
         info = {
-          constructionDuration: this.instantBuild()
-            ? 0
-            : SAM_CONSTRUCTION_TICKS,
+          constructionDuration: this.buildTicks(SAM_CONSTRUCTION_TICKS),
           upgradable: true,
         };
         break;
       case UnitType.City:
       case UnitType.Factory:
         info = {
-          constructionDuration: this.instantBuild() ? 0 : 2 * 10,
+          constructionDuration: this.buildTicks(2 * 10),
           upgradable: true,
         };
         break;
@@ -389,6 +409,7 @@ export class Config {
 
     const ratio = 1 - player.troops() / max;
     toAdd *= ratio;
+    toAdd *= this.gamePace();
 
     if (player.type() === PlayerType.Bot) {
       toAdd *= 0.5;

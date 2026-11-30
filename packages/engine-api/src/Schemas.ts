@@ -228,6 +228,13 @@ export const OvertimeConfigSchema = z.object({
   startMinutes: zb.uint({ min: 1, max: 120 }).optional(),
 });
 
+// Lenno War: lobby-wide game pace. Slows troop growth, gold income, land
+// expansion and construction together (see Config.gamePace), for longer
+// rounds. Unset means "normal" (upstream pace).
+export const GAME_SPEEDS = ["normal", "slow", "veryslow"] as const;
+export const GameSpeedSchema = z.enum(GAME_SPEEDS);
+export type GameSpeed = z.infer<typeof GameSpeedSchema>;
+
 // 8–10: today's ids are 8 chars; multi-server ids (docs/MultiServer.md) will
 // be 10 (instance letter + 9 random). The range ships ahead of the new format
 // so every deployed client/server validates the longer ids before any are
@@ -276,6 +283,7 @@ export const GameConfigSchema = z.compile(
     gameMapSize: z.enum(GameMapSize),
     doomsdayClock: DoomsdayClockConfigSchema.optional(),
     overtime: OvertimeConfigSchema.optional(),
+    gameSpeed: GameSpeedSchema.optional(),
     publicGameModifiers: z
       .object({
         isCompact: z.boolean().optional(),

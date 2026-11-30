@@ -417,13 +417,15 @@ export class EngineConfig extends Config {
     );
   }
 
+  // Passive, trade-ship and train gold all go through here, so the game
+  // pace (Lenno War) scales the whole gold economy at once.
   private goldMultiplierFor(player: PlayerLike): number {
     const base = this.goldMultiplier();
     const hc = this._gameConfig.hostCheats;
     if (hc?.goldMultiplier && player.isLobbyCreator()) {
-      return hc.goldMultiplier;
+      return hc.goldMultiplier * this.gamePace();
     }
-    return base;
+    return base * this.gamePace();
   }
 
   public conquerGoldAmount(captured: PlayerLike): Gold {
@@ -545,17 +547,24 @@ export class EngineConfig extends Config {
       tileCost *= fallout;
     }
 
+    // Lenno War: a slower pace makes every tile cost proportionally more
+    // tick-fractions, so fronts (into empty land and into players) advance
+    // more slowly. Troop losses are unchanged.
+    const paceCost = 1 / this.gamePace();
+
     if (defender === null) {
       const tickBudget = input.borderSize * 2;
       return {
         attackerTroopLoss: mag / (attacker.type === PlayerType.Bot ? 10 : 5),
         defenderTroopLoss: 0,
         tickFraction:
-          within(
+          (within(
             (TERRA_NULLIUS_COST_SCALE * tileCost) / attackTroops,
             TERRA_NULLIUS_MIN_COST,
             TERRA_NULLIUS_MAX_COST,
-          ) / tickBudget,
+          ) *
+            paceCost) /
+          tickBudget,
       };
     }
 
@@ -619,7 +628,8 @@ export class EngineConfig extends Config {
           tileCost *
           largeAttackerSpeedBonus *
           largeDefenderBonus *
-          traitorCostMod) /
+          traitorCostMod *
+          paceCost) /
         input.borderSize,
     };
   }

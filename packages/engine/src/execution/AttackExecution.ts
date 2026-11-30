@@ -52,6 +52,10 @@ export class AttackExecution implements Execution {
   private ownerSmallID: number;
   private targetSmallID: number;
   // Reusable neighbor buffers to avoid closures/allocation in hot loops.
+  // Lenno War: tick budget overspent on the last tile, carried into the next
+  // tick so a slow game pace also slows small fronts (see tick()). Always 0
+  // at normal pace.
+  private paceDebt = 0;
   private nbuf: TileRef[] = [0, 0, 0, 0];
   private nbuf2: TileRef[] = [0, 0, 0, 0];
 
@@ -308,7 +312,11 @@ export class AttackExecution implements Execution {
 
     const borderSize = this.attack.borderSize() + this.random.nextInt(0, 5);
     // Each tile consumes a fraction of the tick; conquer until it is spent.
-    let tickBudget = 1;
+    // The first tile of a tick is always taken, so a small front gets one
+    // tile per tick however expensive it is. At a slower game pace the
+    // overspend carries over as debt, capped so that floor becomes one tile
+    // per 1/pace ticks. At normal pace the cap is 0 and nothing carries.
+    let tickBudget = 1 + this.paceDebt;
 
     while (tickBudget > 0) {
       if (troopCount < 1) {
@@ -358,6 +366,7 @@ export class AttackExecution implements Execution {
       this._owner.conquer(tileToConquer);
       this.handleDeadDefender();
     }
+    this.paceDebt = Math.max(tickBudget, 1 - 1 / this.mg.config().gamePace());
   }
 
   private attackLogicInput(
@@ -520,6 +529,7 @@ export class AttackExecution implements Execution {
       targetID: this._targetID,
       sourceTile: this.sourceTile,
       removeTroops: this.removeTroops,
+      paceDebt: this.paceDebt,
     });
   }
 
@@ -560,6 +570,7 @@ export class AttackExecution implements Execution {
     this._targetID = s.targetID;
     this.sourceTile = s.sourceTile;
     this.removeTroops = s.removeTroops;
+    this.paceDebt = s.paceDebt ?? 0;
   }
 }
 
@@ -584,6 +595,8 @@ const AttackExecutionStateSchema = z.object({
   targetID: z.string().nullable(),
   sourceTile: zTile().nullable(),
   removeTroops: z.boolean(),
+  // Lenno War game pace; absent in snapshots written before it existed.
+  paceDebt: zFinite().optional(),
 });
 type AttackExecutionState = z.infer<typeof AttackExecutionStateSchema>;
 

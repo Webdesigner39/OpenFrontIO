@@ -1004,6 +1004,13 @@
     "starting_gold": "Start-Gold (Millionen)",
     "water_nukes": "Wasser Bomben"
   },
+  "game_speed": {
+    "description": "Verlangsamt Truppenwachstum, Goldeinkommen, Ausbreitung und Bauzeiten. Langsam ergibt etwa doppelt so lange Runden wie Normal.",
+    "normal": "Normal",
+    "slow": "Langsam",
+    "title": "Spieltempo",
+    "veryslow": "Sehr langsam"
+  },
   "game_starting_modal": {
     "code_license": "Code lizenziert unter AGPL-3.0 (ohne Gewährleistung)",
     "credits": "Credits",

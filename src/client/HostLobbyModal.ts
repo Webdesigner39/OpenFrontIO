@@ -7,6 +7,7 @@ import {
 } from "@openfront/engine-api/game/GameTypes";
 import {
   GameConfigPatch,
+  GameSpeed,
   isValidGameID,
   MAX_BOTS,
   TeamCountConfig,
@@ -120,6 +121,8 @@ export class HostLobbyModal extends BaseModal {
   @state() private doomsdayClockSpeed: DoomsdayClockSpeed = "normal";
   @state() private overtime: boolean = false;
   @state() private overtimeStartMinutes: number | undefined = undefined;
+  // Lenno War: slow by default, for 45-60 minute rounds.
+  @state() private gameSpeed: GameSpeed = "slow";
   @state() private anonymizeNames: boolean = false;
   @state() private nameReveals: string[] = [];
   @state() private whitelistEnabled: boolean = false;
@@ -720,6 +723,9 @@ export class HostLobbyModal extends BaseModal {
               teamCount: {
                 selected: this.teamCount,
               },
+              gameSpeed: {
+                selected: this.gameSpeed,
+              },
               options: {
                 bots: {
                   value: this.bots,
@@ -816,6 +822,7 @@ export class HostLobbyModal extends BaseModal {
             }
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
+            @game-speed-selected=${this.handleConfigGameSpeedSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
             @option-toggle-changed=${this.handleConfigOptionToggleChanged}
@@ -1129,6 +1136,7 @@ export class HostLobbyModal extends BaseModal {
     this.doomsdayClockSpeed = "normal";
     this.overtime = false;
     this.overtimeStartMinutes = undefined;
+    this.gameSpeed = "slow";
     this.anonymizeNames = false;
     this.nameReveals = [];
     this.whitelistEnabled = false;
@@ -1187,6 +1195,12 @@ export class HostLobbyModal extends BaseModal {
   private handleConfigDoomsdayClockSpeedSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ speed: DoomsdayClockSpeed }>;
     this.doomsdayClockSpeed = customEvent.detail.speed;
+    void this.putGameConfig();
+  };
+
+  private handleConfigGameSpeedSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ speed: GameSpeed }>;
+    this.gameSpeed = customEvent.detail.speed;
     void this.putGameConfig();
   };
 
@@ -1775,6 +1789,7 @@ export class HostLobbyModal extends BaseModal {
       doomsdayClockSpeed: this.doomsdayClockSpeed,
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
+      gameSpeed: this.gameSpeed,
       spawnImmunity: this.spawnImmunity,
       spawnImmunityDurationMinutes: this.spawnImmunityDurationMinutes,
       playerLimit: this.playerLimit,
@@ -1822,6 +1837,7 @@ export class HostLobbyModal extends BaseModal {
     this.doomsdayClockSpeed = config.doomsdayClockSpeed ?? "normal";
     this.overtime = config.overtime ?? false;
     this.overtimeStartMinutes = config.overtimeStartMinutes;
+    this.gameSpeed = config.gameSpeed ?? "slow";
 
     if (config.spawnImmunity !== undefined) {
       this.spawnImmunity = config.spawnImmunity;
@@ -2000,6 +2016,7 @@ export class HostLobbyModal extends BaseModal {
                   startMinutes: this.overtimeStartMinutes ?? 30,
                 }
               : { enabled: false },
+            gameSpeed: this.gameSpeed,
             anonymizeNames: this.anonymizeNames,
             nameReveals: this.nameReveals,
             allowedPublicIds: this.whitelistEnabled
