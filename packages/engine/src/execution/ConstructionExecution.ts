@@ -24,6 +24,7 @@ import { FactoryExecution } from "./FactoryExecution";
 import { GroundUnitExecution } from "./GroundUnitExecution";
 import { MirvExecution } from "./MIRVExecution";
 import { MissileSiloExecution } from "./MissileSiloExecution";
+import { NavalUnitExecution } from "./NavalUnitExecution";
 import { NukeExecution } from "./NukeExecution";
 import { PortExecution } from "./PortExecution";
 import { SAMLauncherExecution } from "./SAMLauncherExecution";
@@ -171,6 +172,17 @@ export class ConstructionExecution implements Execution {
       case UnitType.Warship:
         this.mg.addExecution(
           new WarshipExecution({ owner: player, patrolTile: this.tile }),
+        );
+        break;
+      case UnitType.Destroyer:
+      case UnitType.Submarine:
+        // Built at the nearest port, then sails to the clicked water tile.
+        this.mg.addExecution(
+          new NavalUnitExecution({
+            type: this.constructionType,
+            owner: player,
+            targetTile: this.tile,
+          }),
         );
         break;
       case UnitType.Tank:

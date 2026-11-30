@@ -1,0 +1,249 @@
+import { TileRef } from "@openfront/engine-api/game/GameMap";
+import { NavalUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  navalUnitDamageVs,
+  navalUnitStats,
+  NavalUnitType,
+  SUBMARINE_DETECTION_RANGE,
+} from "@openfront/engine-lib/configuration/NavalUnits";
+import {
+  zInt,
+  zPlayerRef,
+  zRef,
+  zTile,
+} from "@openfront/engine-lib/snapshot/SnapshotType";
+import { z } from "zod";
+import { Execution, Game, isUnit, Player, Unit } from "../game/Game";
+import { WaterPathFinder } from "../pathfinding/PathFinder";
+import { PathStatus } from "../pathfinding/types";
+import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
+import {
+  restoreWaterPathFinder,
+  WaterPathFinderSchema,
+  waterPathFinderState,
+} from "../snapshot/PathfinderSnapshots";
+import type {
+  ExecRecord,
+  SnapshotReader,
+  SnapshotWriter,
+} from "../snapshot/SnapshotContext";
+import { ShellExecution } from "./ShellExecution";
+
+// Ships a naval unit can shoot at.
+const TARGET_TYPES: UnitType[] = [
+  UnitType.Warship,
+  UnitType.TransportShip,
+  ...NavalUnits.types,
+];
+
+/**
+ * Lenno War: whether `viewer` can see (and so shoot) `unit`. Everything is
+ * visible except an enemy submarine, which shows only while one of the
+ * viewer's destroyers is within SUBMARINE_DETECTION_RANGE of it. The client
+ * hides undetected submarines with the same rule.
+ */
+export function isVisibleTo(mg: Game, unit: Unit, viewer: Player): boolean {
+  if (unit.type() !== UnitType.Submarine) return true;
+  if (unit.owner() === viewer || viewer.isFriendly(unit.owner())) return true;
+  return mg.anyUnitNearby(
+    unit.tile(),
+    SUBMARINE_DETECTION_RANGE,
+    [UnitType.Destroyer],
+    (d) => d.owner() === viewer && d.isActive(),
+  );
+}
+
+/** What to build: a naval unit type, its owner and where it should sail. */
+export interface NavalUnitOrder {
+  type: NavalUnitType;
+  owner: Player;
+  targetTile: TileRef;
+}
+
+/**
+ * Lenno War naval unit (destroyer, submarine): sails to its target tile and
+ * shoots enemy ships in range (see NavalUnits.ts for all numbers).
+ * MoveWarshipExecution changes its target tile, as for warships.
+ *
+ * Deterministic: integer tick counters and the shared water pathfinder. No
+ * randomness.
+ */
+export class NavalUnitExecution implements Execution {
+  private mg: Game | undefined;
+  private unit: Unit | undefined;
+  private pathfinder: WaterPathFinder | undefined;
+  private moveCooldown = 0;
+  private lastShotTick = -1_000_000;
+
+  constructor(private input: NavalUnitOrder | Unit) {}
+
+  private get type(): NavalUnitType {
+    return (
+      isUnit(this.input) ? this.input.type() : this.input.type
+    ) as NavalUnitType;
+  }
+
+  init(mg: Game, _ticks: number): void {
+    this.mg = mg;
+    this.pathfinder = new WaterPathFinder(mg);
+    if (isUnit(this.input)) {
+      this.unit = this.input;
+      return;
+    }
+    const { type, owner, targetTile } = this.input;
+    const spawn = owner.canBuild(type, targetTile);
+    if (spawn === false) {
+      console.warn(`Failed to build a ${type} for ${owner.name()}`);
+      return;
+    }
+    this.unit = owner.buildUnit(type, spawn, { targetTile });
+  }
+
+  tick(ticks: number): void {
+    const unit = this.unit;
+    if (this.mg === undefined || unit === undefined || !unit.isActive()) {
+      return;
+    }
+    if (unit.health() <= 0) {
+      unit.delete();
+      return;
+    }
+    this.fight(ticks);
+    this.sail();
+  }
+
+  /** One step towards the target tile when the move timer allows. */
+  private sail(): void {
+    const unit = this.unit!;
+    const target = unit.targetTile();
+    if (target === undefined) return;
+    if (this.moveCooldown > 0) {
+      this.moveCooldown--;
+      return;
+    }
+    const result = this.pathfinder!.next(unit.tile(), target);
+    switch (result.status) {
+      case PathStatus.NEXT:
+        unit.move(result.node);
+        this.moveCooldown = navalUnitStats(this.type).ticksPerTile - 1;
+        break;
+      case PathStatus.COMPLETE:
+        unit.move(result.node);
+        unit.setTargetTile(undefined);
+        unit.touch();
+        break;
+      case PathStatus.NOT_FOUND:
+        // Another body of water: stay where it is.
+        unit.setTargetTile(undefined);
+        unit.touch();
+        break;
+    }
+  }
+
+  /** Shoot the visible enemy ship in range this unit hurts most. */
+  private fight(ticks: number): void {
+    const mg = this.mg!;
+    const unit = this.unit!;
+    const stats = navalUnitStats(this.type);
+    if (ticks - this.lastShotTick < stats.reloadTicks) return;
+    const owner = unit.owner();
+    let best: Unit | undefined;
+    let bestFactor = 0;
+    let bestDist = 0;
+    for (const { unit: other, distSquared } of mg.nearbyUnits(
+      unit.tile(),
+      stats.range,
+      TARGET_TYPES,
+    )) {
+      if (other === unit || other.owner() === owner) continue;
+      if (!owner.canAttackPlayer(other.owner(), true)) continue;
+      if (!isVisibleTo(mg, other, owner)) continue;
+      const factor = navalUnitDamageVs(this.type, other.type());
+      if (
+        best === undefined ||
+        factor > bestFactor ||
+        (factor === bestFactor && distSquared < bestDist)
+      ) {
+        best = other;
+        bestFactor = factor;
+        bestDist = distSquared;
+      }
+    }
+    if (best === undefined) return;
+    this.lastShotTick = ticks;
+    mg.addExecution(new ShellExecution(unit.tile(), owner, unit, best));
+  }
+
+  isActive(): boolean {
+    if (this.mg === undefined) return true;
+    return this.unit?.isActive() ?? false;
+  }
+
+  activeDuringSpawnPhase(): boolean {
+    return false;
+  }
+
+  snapshot(w: SnapshotWriter): ExecRecord {
+    return NavalUnitExecutionSnapshot.write({
+      input: isUnit(this.input)
+        ? { unit: w.unit(this.input) }
+        : {
+            type: this.input.type,
+            owner: w.player(this.input.owner),
+            targetTile: this.input.targetTile,
+          },
+      initialized: this.mg !== undefined,
+      unit: this.unit === undefined ? null : w.unit(this.unit),
+      pathfinder:
+        this.pathfinder === undefined
+          ? null
+          : waterPathFinderState(this.pathfinder),
+      moveCooldown: this.moveCooldown,
+      lastShotTick: this.lastShotTick,
+    });
+  }
+
+  restoreSnapshot(s: NavalUnitExecutionState, r: SnapshotReader): void {
+    this.input =
+      "unit" in s.input
+        ? r.unit(s.input.unit)
+        : {
+            type: s.input.type,
+            owner: r.player(s.input.owner),
+            targetTile: s.input.targetTile,
+          };
+    if (s.initialized) this.mg = r.game;
+    if (s.unit !== null) this.unit = r.unit(s.unit);
+    if (s.pathfinder !== null) {
+      this.pathfinder = restoreWaterPathFinder(r.game, s.pathfinder);
+    }
+    this.moveCooldown = s.moveCooldown;
+    this.lastShotTick = s.lastShotTick;
+  }
+}
+
+const NavalUnitExecutionStateSchema = z.object({
+  /** An existing unit, or the order to build one in init(). */
+  input: z.union([
+    z.object({ unit: zRef() }),
+    z.object({
+      type: z.enum(NavalUnits.types),
+      owner: zPlayerRef(),
+      targetTile: zTile(),
+    }),
+  ]),
+  initialized: z.boolean(),
+  /** Null before init() or when the build failed. */
+  unit: zRef().nullable(),
+  pathfinder: WaterPathFinderSchema.nullable(),
+  moveCooldown: zInt(),
+  lastShotTick: zInt(),
+});
+type NavalUnitExecutionState = z.infer<typeof NavalUnitExecutionStateSchema>;
+
+export const NavalUnitExecutionSnapshot = execSnapshotType({
+  name: "NavalUnit",
+  version: 1,
+  schema: NavalUnitExecutionStateSchema,
+  cls: () => NavalUnitExecution,
+});

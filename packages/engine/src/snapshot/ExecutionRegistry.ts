@@ -23,6 +23,7 @@ import { MissileSiloExecutionSnapshot } from "../execution/MissileSiloExecution"
 import { MoveGroundUnitsExecutionSnapshot } from "../execution/MoveGroundUnitsExecution";
 import { MoveWarshipExecutionSnapshot } from "../execution/MoveWarshipExecution";
 import { NationExecutionSnapshot } from "../execution/NationExecution";
+import { NavalUnitExecutionSnapshot } from "../execution/NavalUnitExecution";
 import { NoOpExecutionSnapshot } from "../execution/NoOpExecution";
 import { NukeExecutionSnapshot } from "../execution/NukeExecution";
 import { PauseExecutionSnapshot } from "../execution/PauseExecution";
@@ -78,6 +79,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   MoveGroundUnitsExecutionSnapshot,
   MoveWarshipExecutionSnapshot,
   NationExecutionSnapshot,
+  NavalUnitExecutionSnapshot,
   NoOpExecutionSnapshot,
   NukeExecutionSnapshot,
   PauseExecutionSnapshot,

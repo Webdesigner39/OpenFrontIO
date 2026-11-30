@@ -12,6 +12,7 @@ import { pow } from "../DetMath";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
 import { assertNever } from "../Util";
 import { groundUnitStats } from "./GroundUnits";
+import { navalUnitStats } from "./NavalUnits";
 
 export interface NukeMagnitude {
   inner: number;
@@ -286,6 +287,10 @@ export class Config {
       case UnitType.Infantry:
       case UnitType.Artillery:
         info = { maxHealth: groundUnitStats(type).maxHealth };
+        break;
+      case UnitType.Destroyer:
+      case UnitType.Submarine:
+        info = { maxHealth: navalUnitStats(type).maxHealth };
         break;
       default:
         assertNever(type);

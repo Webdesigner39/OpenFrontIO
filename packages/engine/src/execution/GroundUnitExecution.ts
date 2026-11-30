@@ -28,6 +28,7 @@ const TARGET_TYPES: UnitType[] = [
   ...GroundUnits.types,
   UnitType.Warship,
   UnitType.TransportShip,
+  UnitType.Destroyer,
 ];
 
 /** What to build: a ground unit type, its owner and where it should drive. */

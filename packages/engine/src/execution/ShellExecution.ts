@@ -1,9 +1,17 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  GroundUnits,
+  NavalUnits,
+  UnitType,
+} from "@openfront/engine-api/game/GameTypes";
 import {
   groundUnitDamageVs,
   groundUnitStats,
 } from "@openfront/engine-lib/configuration/GroundUnits";
+import {
+  navalUnitDamageVs,
+  navalUnitStats,
+} from "@openfront/engine-lib/configuration/NavalUnits";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   zInt,
@@ -108,6 +116,11 @@ export class ShellExecution implements Execution {
       baseDamage = Math.round(
         groundUnitStats(shooter).shotDamage *
           groundUnitDamageVs(shooter, this.target.type()),
+      );
+    } else if (NavalUnits.has(shooter)) {
+      baseDamage = Math.round(
+        navalUnitStats(shooter).shotDamage *
+          navalUnitDamageVs(shooter, this.target.type()),
       );
     }
 

@@ -32,6 +32,7 @@ import type {
   SnapshotReader,
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
+import { isVisibleTo } from "./NavalUnitExecution";
 import { ShellExecution } from "./ShellExecution";
 
 export class WarshipExecution implements Execution {
@@ -134,8 +135,13 @@ export class WarshipExecution implements Execution {
       return;
     }
 
-    // Priority 2: Fight enemy warship if in range
-    if (this.warship.targetUnit()?.type() === UnitType.Warship) {
+    // Priority 2: Fight enemy warship (or Lenno War ship) if in range
+    const targetType = this.warship.targetUnit()?.type();
+    if (
+      targetType === UnitType.Warship ||
+      targetType === UnitType.Destroyer ||
+      targetType === UnitType.Submarine
+    ) {
       this.shootTarget();
       this.patrol();
       return;
@@ -252,7 +258,13 @@ export class WarshipExecution implements Execution {
 
   private findTargetUnit(): Unit | undefined {
     return this.findBestTarget(
-      [UnitType.TransportShip, UnitType.Warship, UnitType.TradeShip],
+      [
+        UnitType.TransportShip,
+        UnitType.Warship,
+        UnitType.TradeShip,
+        UnitType.Destroyer,
+        UnitType.Submarine,
+      ],
       true,
     );
   }
@@ -295,6 +307,7 @@ export class WarshipExecution implements Execution {
         unit.owner() === owner ||
         !owner.canAttackPlayer(unit.owner(), true) ||
         this.alreadySentShell.has(unit) ||
+        !isVisibleTo(mg, unit, owner) ||
         (unit.type() === UnitType.Warship &&
           unit.warshipState().state === "docked")
       ) {

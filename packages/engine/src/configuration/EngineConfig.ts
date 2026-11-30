@@ -14,6 +14,7 @@ import { TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { NukeType } from "@openfront/engine-api/StatsSchemas";
 import { Config } from "@openfront/engine-lib/configuration/Config";
 import { groundUnitStats } from "@openfront/engine-lib/configuration/GroundUnits";
+import { navalUnitStats } from "@openfront/engine-lib/configuration/NavalUnits";
 import { exp, log, pow2 } from "@openfront/engine-lib/DetMath";
 import {
   assertNever,
@@ -402,6 +403,14 @@ export class EngineConfig extends Config {
       case UnitType.Infantry:
       case UnitType.Artillery: {
         const { baseCost, maxCost } = groundUnitStats(type);
+        return this.costWrapper(
+          (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
+          type,
+        );
+      }
+      case UnitType.Destroyer:
+      case UnitType.Submarine: {
+        const { baseCost, maxCost } = navalUnitStats(type);
         return this.costWrapper(
           (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
           type,

@@ -1633,6 +1633,9 @@ export class PlayerImpl implements Player {
       case UnitType.Port:
         return this.portSpawn(targetTile, validTiles);
       case UnitType.Warship:
+      // Lenno War ships launch from a port on the same water, like warships.
+      case UnitType.Destroyer:
+      case UnitType.Submarine:
         return this.warshipSpawn(targetTile);
       case UnitType.Tank:
       case UnitType.Infantry:

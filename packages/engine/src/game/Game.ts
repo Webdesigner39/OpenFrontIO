@@ -127,6 +127,15 @@ export interface UnitParamsMap {
   [UnitType.Artillery]: {
     targetTile?: TileRef;
   };
+
+  // Lenno War naval units: where a new one sails once built; it starts at
+  // the nearest port on the same water.
+  [UnitType.Destroyer]: {
+    targetTile?: TileRef;
+  };
+  [UnitType.Submarine]: {
+    targetTile?: TileRef;
+  };
 }
 
 // Type helper to get params type for a specific unit type

@@ -1,5 +1,5 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { NavalUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
 import { zNum, zPlayerRef } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { z } from "zod";
 import { Execution, Game, Player } from "../game/Game";
@@ -26,7 +26,9 @@ export class MoveWarshipExecution implements Execution {
     const newPatrolTileWaterComponent = mg.getWaterComponent(this.position);
     // Cache warship list and build a lookup map — avoids repeated iteration
     const warshipMap = new Map(
-      this.owner.units(UnitType.Warship).map((u) => [u.id(), u]),
+      this.owner
+        .units([UnitType.Warship, ...NavalUnits.types])
+        .map((u) => [u.id(), u]),
     );
     // Deduplicate ids so each warship is only moved once
     for (const unitId of new Set(this.unitIds)) {
@@ -41,6 +43,12 @@ export class MoveWarshipExecution implements Execution {
       }
       // Do not update the warship's patrolTile if it is in a different Water Component
       if (!mg.hasWaterComponent(warship.tile(), newPatrolTileWaterComponent!)) {
+        continue;
+      }
+      // Lenno War ships (destroyer, submarine) sail to the tile itself.
+      if (warship.type() !== UnitType.Warship) {
+        warship.setTargetTile(this.position);
+        warship.touch();
         continue;
       }
       warship.updateWarshipState({

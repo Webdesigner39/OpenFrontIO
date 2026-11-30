@@ -224,6 +224,9 @@ export enum UnitType {
   Tank = "Tank",
   Infantry = "Infantry",
   Artillery = "Artillery",
+  // Lenno War naval units (see engine-lib/configuration/NavalUnits.ts).
+  Destroyer = "Destroyer",
+  Submarine = "Submarine",
 }
 
 export enum TrainType {
@@ -247,6 +250,15 @@ export const BuildableAttacks = unitTypeGroup([
   UnitType.Tank,
   UnitType.Infantry,
   UnitType.Artillery,
+  UnitType.Destroyer,
+  UnitType.Submarine,
+] as const);
+
+// Lenno War: ships built at ports and steered like warships. Stats in
+// engine-lib/configuration/NavalUnits.ts.
+export const NavalUnits = unitTypeGroup([
+  UnitType.Destroyer,
+  UnitType.Submarine,
 ] as const);
 
 // Lenno War: units that drive over land, take territory as they advance and

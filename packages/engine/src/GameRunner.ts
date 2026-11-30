@@ -21,6 +21,7 @@ import {
   PlayerProfile,
   PlayerType,
   GroundUnits,
+  NavalUnits,
   Structures,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
@@ -46,6 +47,7 @@ import { structureExecution } from "./execution/ConstructionExecution";
 import { DoomsdayClockExecution } from "./execution/DoomsdayClockExecution";
 import { Executor } from "./execution/ExecutionManager";
 import { GroundUnitExecution } from "./execution/GroundUnitExecution";
+import { NavalUnitExecution } from "./execution/NavalUnitExecution";
 import { PlayerExecution } from "./execution/PlayerExecution";
 import { RecomputeRailClusterExecution } from "./execution/RecomputeRailClusterExecution";
 import { SpawnTimerExecution } from "./execution/SpawnTimerExecution";
@@ -444,6 +446,9 @@ export class GameRunner {
     // Lenno War: ground units placed in a scenario, standing until ordered.
     for (const unit of this.game.units(GroundUnits.types)) {
       this.game.addExecution(new GroundUnitExecution(unit));
+    }
+    for (const unit of this.game.units(NavalUnits.types)) {
+      this.game.addExecution(new NavalUnitExecution(unit));
     }
     this.game.endSpawnPhase();
   }
