@@ -218,11 +218,13 @@
   },
   "build_menu": {
     "desc": {
+      "artillery": "Built at your nearest factory. Long range and heavy shots, but slow, fragile and takes no land. Beats tanks, loses to infantry.",
       "atom_bomb": "Small explosion",
       "city": "Increases max population",
       "defense_post": "Increases defenses of nearby borders",
       "factory": "Creates railroads and spawns trains",
       "hydrogen_bomb": "Large explosion",
+      "infantry": "Built in your nearest city. Cheap and slow; takes defended land with few losses. Beats artillery, loses to tanks.",
       "mirv": "Huge explosion, only targets selected player",
       "missile_silo": "Used to launch nukes",
       "port": "Sends trade ships to generate gold",
@@ -3651,12 +3653,14 @@
     "title": "Tutorial"
   },
   "unit_type": {
+    "artillery": "Artillery",
     "atom_bomb": "Atom Bomb",
     "boat": "Boat",
     "city": "City",
     "defense_post": "Defense Post",
     "factory": "Factory",
     "hydrogen_bomb": "Hydrogen Bomb",
+    "infantry": "Infantry",
     "mirv": "MIRV",
     "missile_silo": "Missile Silo",
     "port": "Port",

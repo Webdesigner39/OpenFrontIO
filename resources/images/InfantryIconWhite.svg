@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- Lenno War infantry icon (own artwork): soldier with helmet and rifle. -->
+  <g fill="#fff">
+    <!-- helmet and head -->
+    <path d="M38 24c0-7 6-12 12-12s12 5 12 12v3H38z"/>
+    <circle cx="50" cy="31" r="7"/>
+    <!-- body -->
+    <path d="M38 41h24l3 22H35z"/>
+    <!-- legs -->
+    <path d="M37 63h11l-2 25h-9zM52 63h11v25h-9z"/>
+    <!-- rifle over the shoulder -->
+    <rect x="59" y="18" width="5" height="44" rx="2" transform="rotate(20 61.5 40)"/>
+  </g>
+</svg>

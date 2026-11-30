@@ -242,8 +242,8 @@ export class MoveWarshipIntentEvent implements GameEvent {
   ) {}
 }
 
-// Lenno War: send tanks to a land tile.
-export class MoveTankIntentEvent implements GameEvent {
+// Lenno War: send ground units (tanks, infantry, artillery) to a land tile.
+export class MoveGroundUnitsIntentEvent implements GameEvent {
   constructor(
     public readonly unitIds: number[],
     public readonly tile: number,
@@ -377,9 +377,9 @@ export class Transport {
       this.onMoveWarshipEvent(e);
     });
 
-    this.subscribe(MoveTankIntentEvent, (e) => {
+    this.subscribe(MoveGroundUnitsIntentEvent, (e) => {
       this.sendIntent({
-        type: "move_tank",
+        type: "move_ground_units",
         unitIds: e.unitIds as [number, ...number[]],
         tile: e.tile,
       });

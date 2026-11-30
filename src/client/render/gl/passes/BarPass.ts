@@ -12,7 +12,7 @@
  *   UnitState.veterancy → one instance per level (x, y, slot) → solid gold rect
  */
 
-import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
 import type { Config } from "@openfront/engine-lib/configuration/Config";
 import { maxHealthWithVeterancy } from "@openfront/engine-lib/game/Veterancy";
 import type { RendererConfig, UnitState } from "../../types";
@@ -65,6 +65,7 @@ export class BarPass {
 
   private mapW: number;
   private warshipMaxHealth: number;
+  private maxHealthByType = new Map<string, number>();
   private veterancyHealthBonus: number;
 
   constructor(
@@ -77,6 +78,10 @@ export class BarPass {
     this.settings = settings;
     this.mapW = header.mapWidth;
     this.warshipMaxHealth = config.unitInfo(UnitType.Warship).maxHealth ?? 0;
+    // Lenno War: ground units have health too, each type its own maximum.
+    for (const type of GroundUnits.types) {
+      this.maxHealthByType.set(type, config.unitInfo(type).maxHealth ?? 0);
+    }
     this.veterancyHealthBonus = config.warshipVeterancyHealthBonus();
 
     // --- Shader program ---
@@ -140,14 +145,14 @@ export class BarPass {
     this.veterancyCount = 0;
 
     // --- Health bars + veterancy pips (warships) ---
-    // Only warships carry health among mobile units, so this loop is effectively
-    // warship-only.
+    // Warships and (Lenno War) ground units carry health among mobile units;
+    // each bar is measured against its own type's maximum.
     for (const unit of mobileUnits.values()) {
       if (unit.health === null || unit.health <= 0) continue;
       // Veteran warships have a higher effective max health, so a full veteran
       // ship reads as full. Shared with the engine's UnitImpl.maxHealth().
       const maxHealth = maxHealthWithVeterancy(
-        this.warshipMaxHealth,
+        this.maxHealthByType.get(unit.unitType) ?? this.warshipMaxHealth,
         unit.veterancy,
         this.veterancyHealthBonus,
       );

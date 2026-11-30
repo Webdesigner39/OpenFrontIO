@@ -33,7 +33,33 @@ OOODDDDDOOO
 OOO.....OOO
 """
 
-LENNO_UNITS = [("tank", TANK)]
+# Infantry: a small squad (three soldiers), 7x7.
+INFANTRY = """
+.O...O.
+OTO.OTO
+.D...D.
+...O...
+..OTO..
+...D...
+..D.D..
+"""
+
+# Artillery: gun on a wheeled carriage, long barrel pointing up, 11x11.
+ARTILLERY = """
+.....T.....
+.....T.....
+.....T.....
+.....T.....
+....TTT....
+...DTTTD...
+..DDDDDDD..
+.OODDDDDOO.
+.OO.....OO.
+.OO.....OO.
+...........
+"""
+
+LENNO_UNITS = [("tank", TANK), ("infantry", INFANTRY), ("artillery", ARTILLERY)]
 
 
 def draw(art: str) -> Image.Image:

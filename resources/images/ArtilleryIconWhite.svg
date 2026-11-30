@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- Lenno War artillery icon (own artwork): field gun, side view. -->
+  <g fill="#fff">
+    <!-- long barrel, raised -->
+    <rect x="36" y="38" width="54" height="7" rx="2" transform="rotate(-28 40 42)"/>
+    <!-- gun shield / carriage -->
+    <path d="M28 50h30l6 12H24z"/>
+    <!-- trail resting on the ground -->
+    <path d="M14 78l20-16h8L22 80z"/>
+  </g>
+  <!-- wheel -->
+  <circle cx="46" cy="70" r="12" fill="none" stroke="#fff" stroke-width="6"/>
+  <circle cx="46" cy="70" r="3" fill="#fff"/>
+</svg>

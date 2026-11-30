@@ -38,6 +38,7 @@ interface BuildNeeds {
   hasSilo: boolean;
   hasPort: boolean;
   hasFactory: boolean;
+  hasCity: boolean;
 }
 
 // Look. Sizes, colours, radii and spacing of each part live here, so a
@@ -107,6 +108,8 @@ export class UnitDisplay extends LitElement implements Controller {
   private _cities = 0;
   private _warships = 0;
   private _tanks = 0;
+  private _infantry = 0;
+  private _artillery = 0;
   private _factories = 0;
   private _missileSilo = 0;
   private _port = 0;
@@ -605,6 +608,7 @@ export class UnitDisplay extends LitElement implements Controller {
       hasSilo: (player?.units(UnitType.MissileSilo).length ?? 0) > 0,
       hasPort: (player?.units(UnitType.Port).length ?? 0) > 0,
       hasFactory: (player?.units(UnitType.Factory).length ?? 0) > 0,
+      hasCity: (player?.units(UnitType.City).length ?? 0) > 0,
     };
   }
 
@@ -621,7 +625,11 @@ export class UnitDisplay extends LitElement implements Controller {
         if (!needs.hasPort) return "locked";
         break;
       case UnitType.Tank:
+      case UnitType.Artillery:
         if (!needs.hasFactory) return "locked";
+        break;
+      case UnitType.Infantry:
+        if (!needs.hasCity) return "locked";
         break;
     }
     return this.cost(item) <= needs.gold ? "ready" : "poor";
@@ -641,9 +649,11 @@ export class UnitDisplay extends LitElement implements Controller {
       unit: translateText(
         item === UnitType.Warship
           ? "unit_type.port"
-          : item === UnitType.Tank
+          : item === UnitType.Tank || item === UnitType.Artillery
             ? "unit_type.factory"
-            : "unit_type.missile_silo",
+            : item === UnitType.Infantry
+              ? "unit_type.city"
+              : "unit_type.missile_silo",
       ),
     });
   }
@@ -672,6 +682,8 @@ export class UnitDisplay extends LitElement implements Controller {
     this._factories = player.totalUnitLevels(UnitType.Factory);
     this._warships = player.totalUnitLevels(UnitType.Warship);
     this._tanks = player.units(UnitType.Tank).length;
+    this._infantry = player.units(UnitType.Infantry).length;
+    this._artillery = player.units(UnitType.Artillery).length;
     this.requestUpdate();
   }
 
@@ -777,6 +789,22 @@ export class UnitDisplay extends LitElement implements Controller {
               this._tanks,
               UnitType.Tank,
               "tank",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "infantry",
+              this._infantry,
+              UnitType.Infantry,
+              "infantry",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "artillery",
+              this._artillery,
+              UnitType.Artillery,
+              "artillery",
               "",
               needs,
             )}

@@ -27,6 +27,8 @@
  *   Col 10: Train Carriage (5×5)
  *   Col 11: Train Carriage Loaded (5×5)
  *   Col 12: Tank (11×11, Lenno War; drawn by scripts/branding/make-unit-sprites.py)
+ *   Col 13: Infantry (7×7, Lenno War)
+ *   Col 14: Artillery (11×11, Lenno War)
  *
  * Data flow:
  *   FrameSnapshot.units → filter by typeToAtlasIdx → instance VBO → GPU
@@ -38,6 +40,8 @@ import { assetUrl } from "@openfront/shared/AssetUrls";
 import type { RendererConfig, UnitState } from "../../types";
 import {
   SMOOTHED_NUKE_TYPES,
+  UT_ARTILLERY,
+  UT_INFANTRY,
   TrainType,
   UT_ATOM_BOMB,
   UT_HYDROGEN_BOMB,
@@ -88,6 +92,8 @@ const UNIT_ORDER = [
   "TrainCarriage",
   "TrainCarriageLoaded",
   UT_TANK,
+  UT_INFANTRY,
+  UT_ARTILLERY,
 ] as const;
 
 const ATLAS_COLS = UNIT_ORDER.length;

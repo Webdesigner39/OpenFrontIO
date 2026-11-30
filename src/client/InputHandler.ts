@@ -141,7 +141,10 @@ export function highlightTypesForUnit(
     case UnitType.Warship:
       return [UnitType.Port];
     case UnitType.Tank:
+    case UnitType.Artillery:
       return [UnitType.Factory];
+    case UnitType.Infantry:
+      return [UnitType.City];
     case UnitType.MIRV:
       return [UnitType.MissileSilo];
     default:

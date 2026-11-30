@@ -194,11 +194,13 @@
   },
   "build_menu": {
     "desc": {
+      "artillery": "Wird in deiner nächsten Fabrik gebaut. Große Reichweite und schwere Treffer, aber langsam, empfindlich und erobert kein Land. Schlägt Panzer, verliert gegen Infanterie.",
       "atom_bomb": "Kleine Explosion",
       "city": "Erhöht die Bevölkerungsgrenze",
       "defense_post": "Erhöht die Verteidigung der umliegenden Grenzen",
       "factory": "Baut Eisenbahnen und schickt Züge auf die Strecke",
       "hydrogen_bomb": "Große Explosion",
+      "infantry": "Wird in deiner nächsten Stadt ausgebildet. Billig und langsam; erobert verteidigtes Gebiet mit wenig Verlusten. Schlägt Artillerie, verliert gegen Panzer.",
       "mirv": "Riesige Explosion, trifft nur ausgewählten Spieler",
       "missile_silo": "Ermöglicht den Einsatz von Atomraketen",
       "port": "Sendet Handelsschiffe, um Gold zu generieren",
@@ -2489,12 +2491,14 @@
     "title": "Tutorial"
   },
   "unit_type": {
+    "artillery": "Artillerie",
     "atom_bomb": "Atombombe",
     "boat": "Boot",
     "city": "Stadt",
     "defense_post": "Verteidigungsposten",
     "factory": "Fabrik",
     "hydrogen_bomb": "Wasserstoffbombe",
+    "infantry": "Infanterie",
     "mirv": "MIRV-Rakete",
     "missile_silo": "Raketensilo",
     "port": "Hafen",

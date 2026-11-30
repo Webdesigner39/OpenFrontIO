@@ -1,5 +1,9 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { Cell, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  Cell,
+  GroundUnits,
+  UnitType,
+} from "@openfront/engine-api/game/GameTypes";
 import { EventBus } from "@openfront/shared/EventBus";
 import { Controller } from "../Controller";
 import {
@@ -15,7 +19,10 @@ import {
 } from "../InputHandler";
 import { MapRenderer } from "../render/gl";
 import { TransformHandler } from "../TransformHandler";
-import { MoveTankIntentEvent, MoveWarshipIntentEvent } from "../Transport";
+import {
+  MoveGroundUnitsIntentEvent,
+  MoveWarshipIntentEvent,
+} from "../Transport";
 import { UIState } from "../UIState";
 import { GameView, UnitView } from "../view";
 
@@ -193,7 +200,7 @@ export class WarshipSelectionController implements Controller {
     if (!this.game.isWater(clickRef)) return;
 
     if (this.multiSelectedWarships.length > 0) {
-      const activeIds = this.selectedIds(UnitType.Warship);
+      const activeIds = this.selectedIds([UnitType.Warship]);
       if (activeIds.length > 0) {
         this.eventBus.emit(new MoveWarshipIntentEvent(activeIds, clickRef));
       }
@@ -216,7 +223,7 @@ export class WarshipSelectionController implements Controller {
   }
 
   /** The player's own active units of one type in the current selection. */
-  private selectedIds(type: UnitType): number[] {
+  private selectedIds(types: readonly UnitType[]): number[] {
     const myPlayer = this.game.myPlayer();
     const units =
       this.multiSelectedWarships.length > 0
@@ -226,7 +233,8 @@ export class WarshipSelectionController implements Controller {
           : [];
     return units
       .filter(
-        (u) => u.type() === type && u.isActive() && u.owner() === myPlayer,
+        (u) =>
+          types.includes(u.type()) && u.isActive() && u.owner() === myPlayer,
       )
       .map((u) => u.id());
   }
@@ -236,7 +244,7 @@ export class WarshipSelectionController implements Controller {
     const myPlayer = this.game.myPlayer();
     if (!myPlayer) return [];
     return this.game
-      .units(UnitType.Tank)
+      .units(...GroundUnits.types)
       .filter(
         (unit) =>
           unit.isActive() &&
@@ -258,9 +266,9 @@ export class WarshipSelectionController implements Controller {
    */
   private onLandClick(clickRef: TileRef): boolean {
     if (this.game.isWater(clickRef)) return false;
-    const tankIds = this.selectedIds(UnitType.Tank);
+    const tankIds = this.selectedIds(GroundUnits.types);
     if (tankIds.length > 0) {
-      this.eventBus.emit(new MoveTankIntentEvent(tankIds, clickRef));
+      this.eventBus.emit(new MoveGroundUnitsIntentEvent(tankIds, clickRef));
       this.eventBus.emit(new UnitSelectionEvent(null, false));
       return true;
     }
@@ -332,7 +340,7 @@ export class WarshipSelectionController implements Controller {
 
     // Lenno War: the box picks up tanks as well as warships.
     const selected = this.game
-      .units(UnitType.Warship, UnitType.Tank)
+      .units(UnitType.Warship, ...GroundUnits.types)
       .filter((unit) => {
         if (!unit.isActive() || unit.owner() !== myPlayer) return false;
         const screen = this.transformHandler.worldToScreenCoordinates(
