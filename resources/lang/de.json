@@ -198,6 +198,7 @@
       "atom_bomb": "Kleine Explosion",
       "city": "Erhöht die Bevölkerungsgrenze",
       "defense_post": "Erhöht die Verteidigung der umliegenden Grenzen",
+      "destroyer": "Wird in deinem nächsten Hafen gebaut. Schnelles Geleitschiff: das einzige Schiff, das U-Boote ortet, und stark gegen sie und Transportschiffe. Verliert gegen Kriegsschiffe.",
       "factory": "Baut Eisenbahnen und schickt Züge auf die Strecke",
       "hydrogen_bomb": "Große Explosion",
       "infantry": "Wird in deiner nächsten Stadt ausgebildet. Billig und langsam; erobert verteidigtes Gebiet mit wenig Verlusten. Schlägt Artillerie, verliert gegen Panzer.",
@@ -205,6 +206,7 @@
       "missile_silo": "Ermöglicht den Einsatz von Atomraketen",
       "port": "Sendet Handelsschiffe, um Gold zu generieren",
       "sam_launcher": "Verteidigt gegen eingehende Atomraketen",
+      "submarine": "Wird in deinem nächsten Hafen gebaut. Für Gegner unsichtbar, bis einer ihrer Zerstörer nah herankommt. Schwere Torpedos gegen Kriegs- und Transportschiffe.",
       "tank": "Wird in deiner nächsten Fabrik gebaut. Fährt über Land, erobert das Gebiet, durch das er fährt, und kämpft gegen feindliche Einheiten.",
       "warship": "Erobert Handelsschiffe, zerstört Schiffe und Boote"
     },
@@ -2496,6 +2498,7 @@
     "boat": "Boot",
     "city": "Stadt",
     "defense_post": "Verteidigungsposten",
+    "destroyer": "Zerstörer",
     "factory": "Fabrik",
     "hydrogen_bomb": "Wasserstoffbombe",
     "infantry": "Infanterie",
@@ -2503,6 +2506,7 @@
     "missile_silo": "Raketensilo",
     "port": "Hafen",
     "sam_launcher": "Flugabwehr-Raketenstellung",
+    "submarine": "U-Boot",
     "tank": "Panzer",
     "warship": "Kriegsschiff"
   },

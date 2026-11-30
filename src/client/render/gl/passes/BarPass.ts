@@ -12,7 +12,11 @@
  *   UnitState.veterancy → one instance per level (x, y, slot) → solid gold rect
  */
 
-import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  GroundUnits,
+  NavalUnits,
+  UnitType,
+} from "@openfront/engine-api/game/GameTypes";
 import type { Config } from "@openfront/engine-lib/configuration/Config";
 import { maxHealthWithVeterancy } from "@openfront/engine-lib/game/Veterancy";
 import type { RendererConfig, UnitState } from "../../types";
@@ -79,7 +83,7 @@ export class BarPass {
     this.mapW = header.mapWidth;
     this.warshipMaxHealth = config.unitInfo(UnitType.Warship).maxHealth ?? 0;
     // Lenno War: ground units have health too, each type its own maximum.
-    for (const type of GroundUnits.types) {
+    for (const type of [...GroundUnits.types, ...NavalUnits.types]) {
       this.maxHealthByType.set(type, config.unitInfo(type).maxHealth ?? 0);
     }
     this.veterancyHealthBonus = config.warshipVeterancyHealthBonus();

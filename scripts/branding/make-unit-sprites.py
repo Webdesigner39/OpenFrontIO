@@ -59,7 +59,43 @@ ARTILLERY = """
 ...........
 """
 
-LENNO_UNITS = [("tank", TANK), ("infantry", INFANTRY), ("artillery", ARTILLERY)]
+# Destroyer: slim fast hull with two gun turrets, bow up, 7x11.
+DESTROYER = """
+...O...
+..OTO..
+..ODO..
+.OTDTO.
+.ODDDO.
+.ODDDO.
+.ODDDO.
+.OTDTO.
+.ODDDO.
+..ODO..
+..OOO..
+"""
+
+# Submarine: rounded hull with a conning tower, 5x11.
+SUBMARINE = """
+..O..
+.ODO.
+.ODO.
+ODDDO
+ODTDO
+ODTDO
+ODDDO
+ODDDO
+.ODO.
+.ODO.
+..O..
+"""
+
+LENNO_UNITS = [
+    ("tank", TANK),
+    ("infantry", INFANTRY),
+    ("artillery", ARTILLERY),
+    ("destroyer", DESTROYER),
+    ("submarine", SUBMARINE),
+]
 
 
 def draw(art: str) -> Image.Image:

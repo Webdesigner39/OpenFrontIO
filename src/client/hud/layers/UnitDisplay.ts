@@ -110,6 +110,8 @@ export class UnitDisplay extends LitElement implements Controller {
   private _tanks = 0;
   private _infantry = 0;
   private _artillery = 0;
+  private _destroyers = 0;
+  private _submarines = 0;
   private _factories = 0;
   private _missileSilo = 0;
   private _port = 0;
@@ -622,6 +624,8 @@ export class UnitDisplay extends LitElement implements Controller {
         if (!needs.hasSilo) return "locked";
         break;
       case UnitType.Warship:
+      case UnitType.Destroyer:
+      case UnitType.Submarine:
         if (!needs.hasPort) return "locked";
         break;
       case UnitType.Tank:
@@ -647,7 +651,9 @@ export class UnitDisplay extends LitElement implements Controller {
     if (state === "poor") return translateText("build_menu.not_enough_money");
     return translateText("build_menu.requires", {
       unit: translateText(
-        item === UnitType.Warship
+        item === UnitType.Warship ||
+          item === UnitType.Destroyer ||
+          item === UnitType.Submarine
           ? "unit_type.port"
           : item === UnitType.Tank || item === UnitType.Artillery
             ? "unit_type.factory"
@@ -684,6 +690,8 @@ export class UnitDisplay extends LitElement implements Controller {
     this._tanks = player.units(UnitType.Tank).length;
     this._infantry = player.units(UnitType.Infantry).length;
     this._artillery = player.units(UnitType.Artillery).length;
+    this._destroyers = player.units(UnitType.Destroyer).length;
+    this._submarines = player.units(UnitType.Submarine).length;
     this.requestUpdate();
   }
 
@@ -782,6 +790,22 @@ export class UnitDisplay extends LitElement implements Controller {
               UnitType.Warship,
               "warship",
               this.getHotkey("buildWarship", "Digit7"),
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "destroyer",
+              this._destroyers,
+              UnitType.Destroyer,
+              "destroyer",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "submarine",
+              this._submarines,
+              UnitType.Submarine,
+              "submarine",
+              "",
               needs,
             )}
             ${this.renderUnitItem(

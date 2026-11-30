@@ -222,6 +222,7 @@
       "atom_bomb": "Small explosion",
       "city": "Increases max population",
       "defense_post": "Increases defenses of nearby borders",
+      "destroyer": "Built at your nearest port. Fast escort: the only ship that spots submarines, and strong against them and transport ships. Loses to warships.",
       "factory": "Creates railroads and spawns trains",
       "hydrogen_bomb": "Large explosion",
       "infantry": "Built in your nearest city. Cheap and slow; takes defended land with few losses. Beats artillery, loses to tanks.",
@@ -229,6 +230,7 @@
       "missile_silo": "Used to launch nukes",
       "port": "Sends trade ships to generate gold",
       "sam_launcher": "Defends against incoming nukes",
+      "submarine": "Built at your nearest port. Hidden from enemies until one of their destroyers comes close. Heavy torpedoes against warships and transport ships.",
       "tank": "Built at your nearest factory. Drives over land, takes the land it passes and fights enemy units.",
       "warship": "Captures trade ships, destroys ships and boats"
     },
@@ -3658,6 +3660,7 @@
     "boat": "Boat",
     "city": "City",
     "defense_post": "Defense Post",
+    "destroyer": "Destroyer",
     "factory": "Factory",
     "hydrogen_bomb": "Hydrogen Bomb",
     "infantry": "Infantry",
@@ -3665,6 +3668,7 @@
     "missile_silo": "Missile Silo",
     "port": "Port",
     "sam_launcher": "SAM Launcher",
+    "submarine": "Submarine",
     "tank": "Tank",
     "warship": "Warship"
   },

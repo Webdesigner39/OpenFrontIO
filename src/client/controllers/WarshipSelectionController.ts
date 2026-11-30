@@ -2,8 +2,12 @@ import { TileRef } from "@openfront/engine-api/game/GameMap";
 import {
   Cell,
   GroundUnits,
+  NavalUnits,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+
+// Ships steered with water clicks: the warship and the Lenno War ships.
+const SHIP_TYPES: UnitType[] = [UnitType.Warship, ...NavalUnits.types];
 import { EventBus } from "@openfront/shared/EventBus";
 import { Controller } from "../Controller";
 import {
@@ -163,7 +167,7 @@ export class WarshipSelectionController implements Controller {
     const myPlayer = this.game.myPlayer();
     if (!myPlayer) return [];
     return this.game
-      .units(UnitType.Warship)
+      .units(...SHIP_TYPES)
       .filter(
         (unit) =>
           unit.isActive() &&
@@ -200,7 +204,7 @@ export class WarshipSelectionController implements Controller {
     if (!this.game.isWater(clickRef)) return;
 
     if (this.multiSelectedWarships.length > 0) {
-      const activeIds = this.selectedIds([UnitType.Warship]);
+      const activeIds = this.selectedIds(SHIP_TYPES);
       if (activeIds.length > 0) {
         this.eventBus.emit(new MoveWarshipIntentEvent(activeIds, clickRef));
       }
@@ -208,7 +212,10 @@ export class WarshipSelectionController implements Controller {
       return;
     }
 
-    if (this.selectedUnit?.type() === UnitType.Warship) {
+    if (
+      this.selectedUnit !== null &&
+      SHIP_TYPES.includes(this.selectedUnit.type())
+    ) {
       this.eventBus.emit(
         new MoveWarshipIntentEvent([this.selectedUnit.id()], clickRef),
       );
@@ -340,7 +347,7 @@ export class WarshipSelectionController implements Controller {
 
     // Lenno War: the box picks up tanks as well as warships.
     const selected = this.game
-      .units(UnitType.Warship, ...GroundUnits.types)
+      .units(...SHIP_TYPES, ...GroundUnits.types)
       .filter((unit) => {
         if (!unit.isActive() || unit.owner() !== myPlayer) return false;
         const screen = this.transformHandler.worldToScreenCoordinates(
@@ -362,7 +369,7 @@ export class WarshipSelectionController implements Controller {
     const myPlayer = this.game.myPlayer();
     if (!myPlayer) return [];
     return this.game
-      .units(UnitType.Warship)
+      .units(...SHIP_TYPES)
       .filter((u) => u.isActive() && u.owner() === myPlayer);
   }
 

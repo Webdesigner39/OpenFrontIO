@@ -68,6 +68,8 @@ export const OF_ICONS = {
   tank: { file: "TankIconWhite.svg" },
   infantry: { file: "InfantryIconWhite.svg" },
   artillery: { file: "ArtilleryIconWhite.svg" },
+  destroyer: { file: "LennoDestroyerIconWhite.svg" },
+  submarine: { file: "SubmarineIconWhite.svg" },
   boat: { file: "BoatIconWhite.svg" },
   "atom-bomb": { file: "NukeIconWhite.svg" },
   "hydrogen-bomb": { file: "MushroomCloudIconWhite.svg", crop: true },

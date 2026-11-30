@@ -29,6 +29,8 @@
  *   Col 12: Tank (11×11, Lenno War; drawn by scripts/branding/make-unit-sprites.py)
  *   Col 13: Infantry (7×7, Lenno War)
  *   Col 14: Artillery (11×11, Lenno War)
+ *   Col 15: Destroyer (7×11, Lenno War)
+ *   Col 16: Submarine (5×11, Lenno War; enemy ones only while spotted)
  *
  * Data flow:
  *   FrameSnapshot.units → filter by typeToAtlasIdx → instance VBO → GPU
@@ -36,12 +38,15 @@
  */
 
 import type { Config } from "@openfront/engine-lib/configuration/Config";
+import { SUBMARINE_DETECTION_RANGE } from "@openfront/engine-lib/configuration/NavalUnits";
 import { assetUrl } from "@openfront/shared/AssetUrls";
 import type { RendererConfig, UnitState } from "../../types";
 import {
   SMOOTHED_NUKE_TYPES,
   UT_ARTILLERY,
+  UT_DESTROYER,
   UT_INFANTRY,
+  UT_SUBMARINE,
   TrainType,
   UT_ATOM_BOMB,
   UT_HYDROGEN_BOMB,
@@ -94,6 +99,8 @@ const UNIT_ORDER = [
   UT_TANK,
   UT_INFANTRY,
   UT_ARTILLERY,
+  UT_DESTROYER,
+  UT_SUBMARINE,
 ] as const;
 
 const ATLAS_COLS = UNIT_ORDER.length;
@@ -464,7 +471,39 @@ export class UnitPass {
     this.missileCount = 0;
     this.smoothSegs.length = 0;
 
+    // Lenno War: enemy submarines are drawn only while one of the local
+    // player's destroyers is close enough to spot them (same range as the
+    // engine's isVisibleTo).
+    const ownDestroyers: number[] = [];
     for (const unit of units.values()) {
+      if (
+        unit.isActive &&
+        unit.unitType === UT_DESTROYER &&
+        unit.ownerID === this.localPlayerID
+      ) {
+        ownDestroyers.push(unit.pos);
+      }
+    }
+    const spotted = (pos: number): boolean => {
+      const x = pos % this.mapW;
+      const y = (pos - x) / this.mapW;
+      return ownDestroyers.some((d) => {
+        const dx = d % this.mapW;
+        const dy = (d - dx) / this.mapW;
+        return Math.abs(dx - x) + Math.abs(dy - y) <= SUBMARINE_DETECTION_RANGE;
+      });
+    };
+
+    for (const unit of units.values()) {
+      if (
+        unit.unitType === UT_SUBMARINE &&
+        this.localPlayerID > 0 &&
+        unit.ownerID !== this.localPlayerID &&
+        !this.friendlyOwners.has(unit.ownerID) &&
+        !spotted(unit.pos)
+      ) {
+        continue;
+      }
       if (!unit.isActive || unit.waitTicks > 0) continue;
 
       let atlasIdx = this.typeToAtlasCol.get(unit.unitType);

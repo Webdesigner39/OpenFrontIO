@@ -139,6 +139,8 @@ export function highlightTypesForUnit(
     case UnitType.HydrogenBomb:
       return [UnitType.MissileSilo, UnitType.SAMLauncher];
     case UnitType.Warship:
+    case UnitType.Destroyer:
+    case UnitType.Submarine:
       return [UnitType.Port];
     case UnitType.Tank:
     case UnitType.Artillery:

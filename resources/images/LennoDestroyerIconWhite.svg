@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- Lenno War destroyer icon (own artwork): slim warship, side view. -->
+  <g fill="#fff">
+    <!-- hull -->
+    <path d="M8 58h84l-10 14H20z"/>
+    <!-- superstructure -->
+    <path d="M38 44h22v14H38z"/>
+    <path d="M44 34h8v10h-8z"/>
+    <!-- gun turrets with barrels -->
+    <rect x="20" y="50" width="10" height="8" rx="2"/>
+    <rect x="28" y="52" width="12" height="3" transform="rotate(-12 28 53)"/>
+    <rect x="66" y="50" width="10" height="8" rx="2"/>
+    <rect x="74" y="52" width="12" height="3" transform="rotate(-12 74 53)"/>
+  </g>
+</svg>

@@ -30,6 +30,8 @@ const warshipIcon = assetUrl("images/BattleshipIconWhite.svg");
 const tankIcon = assetUrl("images/TankIconWhite.svg");
 const infantryIcon = assetUrl("images/InfantryIconWhite.svg");
 const artilleryIcon = assetUrl("images/ArtilleryIconWhite.svg");
+const destroyerIcon = assetUrl("images/LennoDestroyerIconWhite.svg");
+const submarineIcon = assetUrl("images/SubmarineIconWhite.svg");
 const cityIcon = assetUrl("images/CityIconWhite.svg");
 const factoryIcon = assetUrl("images/FactoryIconWhite.svg");
 const goldCoinIcon = assetUrl("images/GoldCoinIcon.svg");
@@ -77,6 +79,20 @@ const buildTable: BuildItemDisplay[][] = [
       icon: warshipIcon,
       description: "build_menu.desc.warship",
       key: "unit_type.warship",
+      countable: true,
+    },
+    {
+      unitType: UnitType.Destroyer,
+      icon: destroyerIcon,
+      description: "build_menu.desc.destroyer",
+      key: "unit_type.destroyer",
+      countable: true,
+    },
+    {
+      unitType: UnitType.Submarine,
+      icon: submarineIcon,
+      description: "build_menu.desc.submarine",
+      key: "unit_type.submarine",
       countable: true,
     },
     {
