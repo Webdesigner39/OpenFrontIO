@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LobbyPresetControls } from "../../src/client/components/LobbyPresetControls";
 import {
   deleteLobbyPreset,
+  isBuiltinPreset,
   LOBBY_PRESETS_KEY,
   LobbyPreset,
   LobbyPresetConfig,
@@ -17,6 +18,10 @@ import {
   saveLobbyPreset,
 } from "../../src/client/LobbyPresets";
 import { UserSettings } from "../../src/client/UserSettings";
+
+function ownPresets(list: LobbyPreset[]): LobbyPreset[] {
+  return list.filter((p) => !isBuiltinPreset(p.name));
+}
 import { showToast } from "../../src/client/Utils";
 
 vi.mock("../../src/client/Utils", () => ({
@@ -1045,8 +1050,9 @@ describe("HostLobbyModal preset integration", () => {
       new CustomEvent("preset-save", { detail: "World 40 Bots" }),
     );
 
-    expect(modal.lobbyPresets).toHaveLength(1);
-    expect(modal.lobbyPresets[0].name).toBe("World 40 Bots");
+    // Lenno War: the built-in presets are listed first.
+    expect(ownPresets(modal.lobbyPresets)).toHaveLength(1);
+    expect(ownPresets(modal.lobbyPresets)[0].name).toBe("World 40 Bots");
     expect(modal.selectedPresetName).toBe("World 40 Bots");
 
     // Change map and reload preset
@@ -1063,7 +1069,7 @@ describe("HostLobbyModal preset integration", () => {
     modal.handlePresetDelete(
       new CustomEvent("preset-delete", { detail: "World 40 Bots" }),
     );
-    expect(modal.lobbyPresets).toHaveLength(0);
+    expect(ownPresets(modal.lobbyPresets)).toHaveLength(0);
     expect(modal.selectedPresetName).toBe("");
   });
 
@@ -1244,8 +1250,9 @@ describe("SinglePlayerModal preset integration", () => {
       new CustomEvent("preset-save", { detail: "SP FFA 12" }),
     );
 
-    expect(modal.lobbyPresets).toHaveLength(1);
-    expect(modal.lobbyPresets[0].name).toBe("SP FFA 12");
+    // Lenno War: the built-in presets are listed first.
+    expect(ownPresets(modal.lobbyPresets)).toHaveLength(1);
+    expect(ownPresets(modal.lobbyPresets)[0].name).toBe("SP FFA 12");
     expect(modal.selectedPresetName).toBe("SP FFA 12");
 
     modal.selectedMap = GameMapType.Europe;
@@ -1260,7 +1267,7 @@ describe("SinglePlayerModal preset integration", () => {
     modal.handlePresetDelete(
       new CustomEvent("preset-delete", { detail: "SP FFA 12" }),
     );
-    expect(modal.lobbyPresets).toHaveLength(0);
+    expect(ownPresets(modal.lobbyPresets)).toHaveLength(0);
     expect(modal.selectedPresetName).toBe("");
   });
 

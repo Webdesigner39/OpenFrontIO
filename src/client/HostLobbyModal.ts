@@ -56,6 +56,7 @@ import {
   LobbyPreset,
   LobbyPresetConfig,
   saveLobbyPreset,
+  withBuiltinPresets,
 } from "./LobbyPresets";
 import { JoinLobbyEvent } from "./Main";
 import { terrainMapFileLoader } from "./TerrainMapFileLoader";
@@ -92,7 +93,7 @@ export class HostLobbyModal extends BaseModal {
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.lobbyPresets = this.userSettings.getLobbyPresets();
+    this.lobbyPresets = withBuiltinPresets(this.userSettings.getLobbyPresets());
   }
   @state() private bots: number = 400;
   @state() private spawnImmunity: boolean = false;
@@ -937,7 +938,7 @@ export class HostLobbyModal extends BaseModal {
   }
 
   protected onOpen(args?: Record<string, unknown>): void {
-    this.lobbyPresets = this.userSettings.getLobbyPresets();
+    this.lobbyPresets = withBuiltinPresets(this.userSettings.getLobbyPresets());
     // Re-armed here (not in onClose's reset) so that once
     // closeWithoutLeaving() disarms it, no close cascade — e.g. another
     // modal's close() navigating via showPage, which force-closes this one —
@@ -1920,7 +1921,7 @@ export class HostLobbyModal extends BaseModal {
       showToast(translateText("lobby_config.preset.save_failed"), "red");
       return;
     }
-    this.lobbyPresets = updated;
+    this.lobbyPresets = withBuiltinPresets(updated);
     const saved = updated.find(
       (p) => p.name.toLowerCase() === name.trim().toLowerCase(),
     );
@@ -1935,7 +1936,7 @@ export class HostLobbyModal extends BaseModal {
       showToast(translateText("lobby_config.preset.delete_failed"), "red");
       return;
     }
-    this.lobbyPresets = updated;
+    this.lobbyPresets = withBuiltinPresets(updated);
     if (this.selectedPresetName.toLowerCase() === name.toLowerCase()) {
       this.selectedPresetName = "";
     }

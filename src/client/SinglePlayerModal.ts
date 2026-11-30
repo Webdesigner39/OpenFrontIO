@@ -46,6 +46,7 @@ import {
   LobbyPreset,
   LobbyPresetConfig,
   saveLobbyPreset,
+  withBuiltinPresets,
 } from "./LobbyPresets";
 import { JoinLobbyEvent } from "./Main";
 import { fallbackPlayerName, ResolvedPlayerName } from "./PlayerName";
@@ -284,7 +285,7 @@ export class SinglePlayerModal extends BaseModal {
 
   connectedCallback() {
     super.connectedCallback();
-    this.lobbyPresets = this.userSettings.getLobbyPresets();
+    this.lobbyPresets = withBuiltinPresets(this.userSettings.getLobbyPresets());
     document.addEventListener(
       "userMeResponse",
       this.handleUserMeResponse as EventListener,
@@ -861,7 +862,7 @@ export class SinglePlayerModal extends BaseModal {
   }
 
   protected onOpen(args?: Record<string, unknown>): void {
-    this.lobbyPresets = this.userSettings.getLobbyPresets();
+    this.lobbyPresets = withBuiltinPresets(this.userSettings.getLobbyPresets());
     const save = args?.save;
     this.sharedSaveId = typeof save === "string" ? savedGameIdFrom(save) : null;
     // Saves made since the list last loaded (a game played in between).
@@ -968,7 +969,7 @@ export class SinglePlayerModal extends BaseModal {
       showToast(translateText("lobby_config.preset.save_failed"), "red");
       return;
     }
-    this.lobbyPresets = updated;
+    this.lobbyPresets = withBuiltinPresets(updated);
     const saved = updated.find(
       (p) => p.name.toLowerCase() === name.trim().toLowerCase(),
     );
@@ -983,7 +984,7 @@ export class SinglePlayerModal extends BaseModal {
       showToast(translateText("lobby_config.preset.delete_failed"), "red");
       return;
     }
-    this.lobbyPresets = updated;
+    this.lobbyPresets = withBuiltinPresets(updated);
     if (this.selectedPresetName.toLowerCase() === name.toLowerCase()) {
       this.selectedPresetName = "";
     }

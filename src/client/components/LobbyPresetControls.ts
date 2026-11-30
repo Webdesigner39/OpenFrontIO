@@ -1,6 +1,10 @@
 import { html, LitElement, PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { LobbyPreset, MAX_PRESET_NAME_LENGTH } from "../LobbyPresets";
+import {
+  isBuiltinPreset,
+  LobbyPreset,
+  MAX_PRESET_NAME_LENGTH,
+} from "../LobbyPresets";
 import { translateText } from "../Utils";
 import "./baseComponents/Button";
 
@@ -129,7 +133,7 @@ export class LobbyPresetControls extends LitElement {
 
   private handleDelete() {
     const name = this.selectedName.trim();
-    if (!name || this.disabled) return;
+    if (!name || this.disabled || isBuiltinPreset(name)) return;
     this.dispatchEvent(
       new CustomEvent<string>("preset-delete", {
         detail: name,
@@ -153,7 +157,7 @@ export class LobbyPresetControls extends LitElement {
 
   private handleSave() {
     const name = this.nameInput.trim().slice(0, MAX_PRESET_NAME_LENGTH);
-    if (!name || this.disabled) return;
+    if (!name || this.disabled || isBuiltinPreset(name)) return;
     this.dispatchEvent(
       new CustomEvent<string>("preset-save", {
         detail: name,
@@ -221,7 +225,13 @@ export class LobbyPresetControls extends LitElement {
   private renderControls() {
     const hasPresets = this.presets.length > 0;
     const canLoadOrDelete = !this.disabled && Boolean(this.selectedName);
-    const canSave = !this.disabled && Boolean(this.nameInput.trim());
+    // Lenno War: built-in (★) presets can be loaded but not deleted or
+    // overwritten.
+    const canDelete = canLoadOrDelete && !isBuiltinPreset(this.selectedName);
+    const canSave =
+      !this.disabled &&
+      Boolean(this.nameInput.trim()) &&
+      !isBuiltinPreset(this.nameInput);
 
     return html`
       <div class="flex flex-col gap-4">
@@ -271,7 +281,7 @@ export class LobbyPresetControls extends LitElement {
               title=${translateText("lobby_config.preset.delete")}
               variant="danger"
               size="sm"
-              ?disable=${!canLoadOrDelete}
+              ?disable=${!canDelete}
               @click=${this.handleDelete}
             ></o-button>
           </div>

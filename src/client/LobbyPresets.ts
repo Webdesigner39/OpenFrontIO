@@ -1,5 +1,6 @@
 import {
   Difficulty,
+  Duos,
   GameMapType,
   GameMode,
   UnitType,
@@ -80,6 +81,88 @@ export const LobbyPresetSchema = z.object({
 });
 
 export type LobbyPreset = z.infer<typeof LobbyPresetSchema>;
+
+// Lenno War: ready-made presets for rounds with friends, listed before the
+// player's own saved ones. Slow pace plus overtime (the win bar starts
+// dropping at 40 minutes) and a 60 minute timer aim for 45-60 minute rounds.
+// The ★ keeps their names apart from presets a player saves.
+const FRIENDS_ROUND = {
+  difficulty: Difficulty.Medium,
+  bots: 0,
+  donateGold: true,
+  donateTroops: true,
+  gameSpeed: "slow",
+  overtime: true,
+  overtimeStartMinutes: 40,
+  maxTimer: true,
+  maxTimerValue: 60,
+} as const satisfies Partial<LobbyPresetConfig>;
+
+export const BUILTIN_LOBBY_PRESETS: readonly LobbyPreset[] = [
+  {
+    name: "★ 2v2 Europa",
+    config: {
+      ...FRIENDS_ROUND,
+      gameMap: GameMapType.Europe,
+      gameMode: GameMode.Team,
+      teamCount: Duos,
+      nations: "disabled",
+    },
+  },
+  {
+    name: "★ 2v2 Weltkarte",
+    config: {
+      ...FRIENDS_ROUND,
+      gameMap: GameMapType.World,
+      gameMode: GameMode.Team,
+      teamCount: Duos,
+      nations: "disabled",
+    },
+  },
+  {
+    name: "★ Jeder gegen jeden Europa",
+    config: {
+      ...FRIENDS_ROUND,
+      donateGold: false,
+      donateTroops: false,
+      gameMap: GameMapType.Europe,
+      gameMode: GameMode.FFA,
+      teamCount: 2,
+      nations: "default",
+    },
+  },
+  {
+    name: "★ Jeder gegen jeden Weltkarte",
+    config: {
+      ...FRIENDS_ROUND,
+      donateGold: false,
+      donateTroops: false,
+      gameMap: GameMapType.World,
+      gameMode: GameMode.FFA,
+      teamCount: 2,
+      nations: "default",
+    },
+  },
+];
+
+/**
+ * The presets a lobby offers: the built-in ones first, then the player's
+ * own (a saved preset with a built-in's name is hidden behind it).
+ */
+export function withBuiltinPresets(userPresets: LobbyPreset[]): LobbyPreset[] {
+  const builtinNames = new Set(
+    BUILTIN_LOBBY_PRESETS.map((p) => p.name.toLowerCase()),
+  );
+  return [
+    ...BUILTIN_LOBBY_PRESETS,
+    ...userPresets.filter((p) => !builtinNames.has(p.name.toLowerCase())),
+  ];
+}
+
+export function isBuiltinPreset(name: string): boolean {
+  const key = name.trim().toLowerCase();
+  return BUILTIN_LOBBY_PRESETS.some((p) => p.name.toLowerCase() === key);
+}
 
 /**
  * Safely parses raw JSON from storage into an array of validated LobbyPreset objects.
