@@ -1,5 +1,9 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  groundUnitDamageVs,
+  groundUnitStats,
+} from "@openfront/engine-lib/configuration/GroundUnits";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   zInt,
@@ -96,7 +100,16 @@ export class ShellExecution implements Execution {
 
   private effectOnTarget(): number {
     const { damage } = this.mg.config().unitInfo(UnitType.Shell);
-    const baseDamage = damage ?? 250;
+    let baseDamage = damage ?? 250;
+    // Lenno War: a ground unit's shot does its own damage, scaled by how well
+    // it fares against the target's type (GroundUnits.ts).
+    const shooter = this.ownerUnit.type();
+    if (GroundUnits.has(shooter)) {
+      baseDamage = Math.round(
+        groundUnitStats(shooter).shotDamage *
+          groundUnitDamageVs(shooter, this.target.type()),
+      );
+    }
 
     const roll = this.random.nextInt(1, 6);
     let damageMultiplier = (roll - 1) * 25 + 200;

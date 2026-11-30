@@ -1,15 +1,21 @@
 /**
- * Lenno War tanks (TankExecution, MoveTankExecution, GroundUnits.ts): built
- * at a factory, drive over land, take land as they advance, fight.
+ * Lenno War ground units (GroundUnitExecution, MoveGroundUnitsExecution,
+ * GroundUnits.ts). Tanks in detail: built
+ * at a factory, drive over land, take land as they advance, fight. Then
+ * infantry, artillery and their rock-paper-scissors matchups.
  */
 import {
   PlayerInfo,
   PlayerType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
-import { groundUnitStats } from "@openfront/engine-lib/configuration/GroundUnits";
+import {
+  groundUnitStats,
+  GroundUnitType,
+} from "@openfront/engine-lib/configuration/GroundUnits";
 import { ConstructionExecution } from "@openfront/engine/execution/ConstructionExecution";
-import { MoveTankExecution } from "@openfront/engine/execution/MoveTankExecution";
+import { GroundUnitExecution } from "@openfront/engine/execution/GroundUnitExecution";
+import { MoveGroundUnitsExecution } from "@openfront/engine/execution/MoveGroundUnitsExecution";
 import { Game, Player, Unit } from "@openfront/engine/game/Game";
 import { setup } from "./util/Setup";
 import { expectSnapshotRoundTrip } from "./util/Snapshot";
@@ -132,7 +138,7 @@ describe("Tank movement and conquest", () => {
   test("takes empty land as it advances, for free", () => {
     const tank = buildTank(red, 20, 100);
     game.addExecution(
-      new MoveTankExecution(red, [tank.id()], game.ref(70, 100)),
+      new MoveGroundUnitsExecution(red, [tank.id()], game.ref(70, 100)),
     );
     const before = red.numTilesOwned();
     executeTicks(game, 55 * stats.ticksPerTile);
@@ -145,7 +151,7 @@ describe("Tank movement and conquest", () => {
   test("taking enemy land costs health and the enemy troops", () => {
     const tank = buildTank(red, 20, 100);
     game.addExecution(
-      new MoveTankExecution(red, [tank.id()], game.ref(140, 100)),
+      new MoveGroundUnitsExecution(red, [tank.id()], game.ref(140, 100)),
     );
     const blueTroops = blue.troops();
     const blueTiles = blue.numTilesOwned();
@@ -162,7 +168,7 @@ describe("Tank movement and conquest", () => {
     executeTicks(game, 5);
     expect(red.numTilesOwned()).toBe(tiles);
     // Out of the map's land: an invalid ref is ignored.
-    game.addExecution(new MoveTankExecution(red, [tank.id()], -5));
+    game.addExecution(new MoveGroundUnitsExecution(red, [tank.id()], -5));
     executeTicks(game, 2);
     expect(tank.isActive()).toBe(true);
   });
@@ -171,7 +177,9 @@ describe("Tank movement and conquest", () => {
     const tank = buildTank(red, 20, 100);
     executeTicks(game, 10);
     const at = tank.tile();
-    game.addExecution(new MoveTankExecution(blue, [tank.id()], game.ref(5, 5)));
+    game.addExecution(
+      new MoveGroundUnitsExecution(blue, [tank.id()], game.ref(5, 5)),
+    );
     executeTicks(game, 10);
     expect(tank.targetTile()).toBeUndefined();
     expect(tank.tile()).toBe(at);
@@ -210,7 +218,7 @@ describe("Tank snapshots", () => {
   test("a driving tank survives a snapshot round trip in sync", async () => {
     const tank = buildTank(red, 20, 100);
     game.addExecution(
-      new MoveTankExecution(red, [tank.id()], game.ref(90, 100)),
+      new MoveGroundUnitsExecution(red, [tank.id()], game.ref(90, 100)),
     );
     executeTicks(game, 10);
     expect(tank.targetTile()).toBe(game.ref(90, 100));
@@ -221,12 +229,149 @@ describe("Tank snapshots", () => {
     const tank = buildTank(red, 20, 100);
     // Both stored before their init runs.
     game.addExecution(
-      new MoveTankExecution(red, [tank.id()], game.ref(60, 120)),
+      new MoveGroundUnitsExecution(red, [tank.id()], game.ref(60, 120)),
     );
     game.addExecution(
       new ConstructionExecution(red, UnitType.Tank, game.ref(30, 30)),
     );
     await expectSnapshotRoundTrip(game, MAP, 40);
     expect(red.units(UnitType.Tank)).toHaveLength(2);
+  });
+});
+
+/** Builds a ground unit through the normal build order; returns the new unit. */
+function build(
+  owner: Player,
+  type: GroundUnitType,
+  x: number,
+  y: number,
+): Unit {
+  const before = new Set(owner.units(type));
+  game.addExecution(new ConstructionExecution(owner, type, game.ref(x, y)));
+  executeTicks(game, 3);
+  const unit = owner.units(type).find((u) => !before.has(u));
+  if (unit === undefined) throw new Error(`no ${type} was built`);
+  return unit;
+}
+
+/** Puts a ground unit straight onto a tile (no factory needed). */
+function place(
+  owner: Player,
+  type: GroundUnitType,
+  x: number,
+  y: number,
+): Unit {
+  const unit = owner.buildUnit(type, game.ref(x, y), {});
+  game.addExecution(new GroundUnitExecution(unit));
+  return unit;
+}
+
+describe("Infantry and artillery", () => {
+  test("infantry is built in a city, artillery at a factory", () => {
+    expect(red.canBuild(UnitType.Infantry, game.ref(60, 100))).toBe(false);
+    constructionExecution(game, red, 20, 40, UnitType.City);
+    const city = red.units(UnitType.City)[0];
+    expect(red.canBuild(UnitType.Infantry, game.ref(25, 45))).toBe(city.tile());
+    const factory = red.units(UnitType.Factory)[0];
+    expect(red.canBuild(UnitType.Artillery, game.ref(25, 105))).toBe(
+      factory.tile(),
+    );
+    const infantry = build(red, UnitType.Infantry, 30, 45);
+    expect(infantry.health()).toBe(
+      groundUnitStats(UnitType.Infantry).maxHealth,
+    );
+  });
+
+  test("artillery takes no land, infantry does", () => {
+    const art = place(red, UnitType.Artillery, 60, 60);
+    const inf = place(red, UnitType.Infantry, 60, 140);
+    game.addExecution(
+      new MoveGroundUnitsExecution(red, [art.id()], game.ref(70, 60)),
+      new MoveGroundUnitsExecution(red, [inf.id()], game.ref(70, 140)),
+    );
+    executeTicks(game, 120);
+    expect(game.manhattanDist(art.tile(), game.ref(70, 60))).toBeLessThan(3);
+    expect(game.owner(game.ref(65, 60))).not.toBe(red);
+    expect(game.owner(game.ref(65, 140))).toBe(red);
+  });
+
+  test("infantry loses less health than a tank taking the same defended land", () => {
+    // Blue holds its land densely.
+    blue.addTroops(2_000_000);
+    const tank = place(red, UnitType.Tank, 118, 60);
+    const inf = place(red, UnitType.Infantry, 118, 140);
+    game.addExecution(
+      new MoveGroundUnitsExecution(red, [tank.id()], game.ref(126, 60)),
+      new MoveGroundUnitsExecution(red, [inf.id()], game.ref(126, 140)),
+    );
+    executeTicks(game, 80);
+    const tankLoss = groundUnitStats(UnitType.Tank).maxHealth - tank.health();
+    const infLoss = groundUnitStats(UnitType.Infantry).maxHealth - inf.health();
+    expect(tankLoss).toBeGreaterThan(0);
+    expect(infLoss).toBeGreaterThan(0);
+    expect(infLoss).toBeLessThan(tankLoss);
+  });
+
+  test("a unit aims at the enemy it hurts most", () => {
+    // Artillery hurts tanks most: with infantry nearer, it still shells the tank.
+    const art = place(red, UnitType.Artillery, 80, 100);
+    const inf = place(blue, UnitType.Infantry, 92, 100);
+    const tank = place(blue, UnitType.Tank, 95, 100);
+    executeTicks(game, 40);
+    expect(tank.health()).toBeLessThan(
+      groundUnitStats(UnitType.Tank).maxHealth,
+    );
+    expect(inf.health()).toBe(groundUnitStats(UnitType.Infantry).maxHealth);
+    expect(art.isActive()).toBe(true);
+  });
+});
+
+describe("Rock-paper-scissors", () => {
+  // Two units of different types meet in the middle; the winner survives.
+  const duels: [GroundUnitType, GroundUnitType][] = [
+    [UnitType.Tank, UnitType.Infantry],
+    [UnitType.Infantry, UnitType.Artillery],
+    [UnitType.Artillery, UnitType.Tank],
+  ];
+  for (const [winner, loser] of duels) {
+    for (const side of ["red", "blue"] as const) {
+      test(`${winner} beats ${loser} (${winner} is ${side})`, () => {
+        const [wOwner, lOwner] = side === "red" ? [red, blue] : [blue, red];
+        const [wx, lx] = side === "red" ? [70, 110] : [110, 70];
+        const w = place(wOwner, winner, wx, 100);
+        const l = place(lOwner, loser, lx, 100);
+        // Both head for the middle, except that artillery holds its ground
+        // and the other unit drives at it instead.
+        const art = [w, l].find((u) => u.type() === UnitType.Artillery);
+        for (const [u, owner] of [
+          [w, wOwner],
+          [l, lOwner],
+        ] as const) {
+          if (u === art) continue;
+          const goal = art !== undefined ? art.tile() : game.ref(90, 100);
+          game.addExecution(
+            new MoveGroundUnitsExecution(owner, [u.id()], goal),
+          );
+        }
+        for (let i = 0; i < 1500 && w.isActive() && l.isActive(); i++) {
+          game.executeNextTick();
+        }
+        expect(l.isActive()).toBe(false);
+        expect(w.isActive()).toBe(true);
+      });
+    }
+  }
+});
+
+describe("Ground unit snapshots", () => {
+  test("all three types round-trip in sync while fighting", async () => {
+    place(red, UnitType.Tank, 80, 90);
+    place(red, UnitType.Artillery, 70, 100);
+    const inf = place(blue, UnitType.Infantry, 100, 100);
+    game.addExecution(
+      new MoveGroundUnitsExecution(blue, [inf.id()], game.ref(75, 100)),
+    );
+    executeTicks(game, 20);
+    await expectSnapshotRoundTrip(game, MAP, 40);
   });
 });

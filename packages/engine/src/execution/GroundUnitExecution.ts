@@ -1,6 +1,10 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { UnitType } from "@openfront/engine-api/game/GameTypes";
-import { groundUnitStats } from "@openfront/engine-lib/configuration/GroundUnits";
+import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
+import {
+  groundUnitDamageVs,
+  groundUnitStats,
+  GroundUnitType,
+} from "@openfront/engine-lib/configuration/GroundUnits";
 import {
   zInt,
   zPlayerRef,
@@ -9,15 +13,7 @@ import {
   zTiles,
 } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { z } from "zod";
-import {
-  Execution,
-  Game,
-  isUnit,
-  OwnerComp,
-  Player,
-  Unit,
-  UnitParams,
-} from "../game/Game";
+import { Execution, Game, isUnit, Player, Unit } from "../game/Game";
 import { sharedLandChain } from "../pathfinding/PathFinder";
 import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
 import type {
@@ -27,25 +23,33 @@ import type {
 } from "../snapshot/SnapshotContext";
 import { ShellExecution } from "./ShellExecution";
 
-// Units a tank shoots at, most important first.
-const TARGET_TYPES = [
-  UnitType.Tank,
+// Units a ground unit can shoot at.
+const TARGET_TYPES: UnitType[] = [
+  ...GroundUnits.types,
   UnitType.Warship,
   UnitType.TransportShip,
-] as const;
+];
+
+/** What to build: a ground unit type, its owner and where it should drive. */
+export interface GroundUnitOrder {
+  type: GroundUnitType;
+  owner: Player;
+  targetTile: TileRef;
+}
 
 /**
- * Lenno War tank: drives over land to its target tile, takes the land it
- * passes (see GroundUnits.ts for the rules and all numbers) and shoots enemy
- * units in range. MoveTankExecution changes its target tile; this execution
- * notices and plans a new route.
+ * Lenno War ground unit (tank, infantry, artillery): drives over land to its
+ * target tile, takes the land it passes if its type does (see GroundUnits.ts
+ * for the rules and all numbers) and shoots enemy units in range.
+ * MoveGroundUnitsExecution changes its target tile; this execution notices
+ * and plans a new route.
  *
  * Deterministic: integer tick counters, a path from the shared land A*, tiles
  * visited in a fixed order. No randomness.
  */
-export class TankExecution implements Execution {
+export class GroundUnitExecution implements Execution {
   private mg: Game | undefined;
-  private tank: Unit | undefined;
+  private unit: Unit | undefined;
   /** Remaining route, next tile first. */
   private path: TileRef[] = [];
   /** The target tile `path` was planned for. */
@@ -53,46 +57,59 @@ export class TankExecution implements Execution {
   private moveCooldown = 0;
   private lastShotTick = -1_000_000;
 
-  constructor(private input: (UnitParams<UnitType.Tank> & OwnerComp) | Unit) {}
+  constructor(private input: GroundUnitOrder | Unit) {}
+
+  private get type(): GroundUnitType {
+    return (
+      isUnit(this.input) ? this.input.type() : this.input.type
+    ) as GroundUnitType;
+  }
 
   init(mg: Game, _ticks: number): void {
     this.mg = mg;
     if (isUnit(this.input)) {
-      this.tank = this.input;
+      this.unit = this.input;
       return;
     }
-    const { owner, targetTile } = this.input;
-    if (targetTile === undefined) return;
-    const spawn = owner.canBuild(UnitType.Tank, targetTile);
+    const { type, owner, targetTile } = this.input;
+    const spawn = owner.canBuild(type, targetTile);
     if (spawn === false) {
-      console.warn(`Failed to build a tank for ${owner.name()}`);
+      console.warn(`Failed to build a ${type} for ${owner.name()}`);
       return;
     }
-    this.tank = owner.buildUnit(UnitType.Tank, spawn, { targetTile });
+    this.unit = owner.buildUnit(type, spawn, { targetTile });
     this.capture();
   }
 
   tick(ticks: number): void {
-    const mg = this.mg;
-    const tank = this.tank;
-    if (mg === undefined || tank === undefined || !tank.isActive()) return;
-    if (tank.health() <= 0) {
-      tank.delete();
+    const unit = this.unit;
+    if (this.mg === undefined || unit === undefined || !unit.isActive()) {
+      return;
+    }
+    if (unit.health() <= 0) {
+      unit.delete();
       return;
     }
     this.fight(ticks);
     if (this.drive()) {
       this.capture();
-      // Taking defended land costs health, so it can finish the tank.
-      if (tank.health() <= 0) tank.delete();
+      // Taking defended land costs health, so it can finish the unit.
+      if (unit.health() <= 0) unit.delete();
     }
+  }
+
+  private arrive(): void {
+    this.unit!.setTargetTile(undefined);
+    this.unit!.touch(); // clients show where units are headed
+    this.path = [];
+    this.pathTarget = undefined;
   }
 
   /** One step along the route when the move timer allows. True if moved. */
   private drive(): boolean {
     const mg = this.mg!;
-    const tank = this.tank!;
-    const target = tank.targetTile();
+    const unit = this.unit!;
+    const target = unit.targetTile();
     if (target === undefined) {
       this.path = [];
       this.pathTarget = undefined;
@@ -100,7 +117,7 @@ export class TankExecution implements Execution {
     }
     if (target !== this.pathTarget) {
       this.plan(target);
-      if (tank.targetTile() === undefined) return false;
+      if (unit.targetTile() === undefined) return false;
     }
     if (this.moveCooldown > 0) {
       this.moveCooldown--;
@@ -109,7 +126,7 @@ export class TankExecution implements Execution {
     // Skip route points the minimap upscaling put on water or rock.
     while (
       this.path.length > 0 &&
-      (this.path[0] === tank.tile() ||
+      (this.path[0] === unit.tile() ||
         !mg.isLand(this.path[0]) ||
         mg.isImpassable(this.path[0]))
     ) {
@@ -117,52 +134,43 @@ export class TankExecution implements Execution {
     }
     const next = this.path.shift();
     if (next === undefined) {
-      tank.setTargetTile(undefined);
-      tank.touch(); // the client shows where tanks are headed
-      this.pathTarget = undefined;
+      this.arrive();
       return false;
     }
-    tank.move(next);
-    this.moveCooldown = groundUnitStats(UnitType.Tank).ticksPerTile - 1;
-    if (this.path.length === 0) {
-      tank.setTargetTile(undefined);
-      tank.touch(); // the client shows where tanks are headed
-      this.pathTarget = undefined;
-    }
+    unit.move(next);
+    this.moveCooldown = groundUnitStats(this.type).ticksPerTile - 1;
+    if (this.path.length === 0) this.arrive();
     return true;
   }
 
   private plan(target: TileRef): void {
     const mg = this.mg!;
-    const tank = this.tank!;
-    this.pathTarget = target;
     const route =
       mg.isValidRef(target) && mg.isLand(target) && !mg.isImpassable(target)
-        ? sharedLandChain(mg).findPath(tank.tile(), target)
+        ? sharedLandChain(mg).findPath(this.unit!.tile(), target)
         : null;
     if (route === null) {
       // Unreachable (e.g. across the sea): stay put.
-      tank.setTargetTile(undefined);
-      tank.touch(); // the client shows where tanks are headed
-      this.path = [];
-      this.pathTarget = undefined;
+      this.arrive();
       return;
     }
     this.path = route;
+    this.pathTarget = target;
   }
 
   /**
    * Take every attackable tile within captureRadius: free for empty land;
-   * enemy land costs the tank health and the enemy that tile's troops.
+   * enemy land costs the unit health and the enemy that tile's troops.
    */
   private capture(): void {
+    const stats = groundUnitStats(this.type);
+    if (!stats.takesLand) return;
     const mg = this.mg!;
-    const tank = this.tank!;
-    const owner = tank.owner();
-    const stats = groundUnitStats(UnitType.Tank);
+    const unit = this.unit!;
+    const owner = unit.owner();
     const r = stats.captureRadius;
-    const cx = mg.x(tank.tile());
-    const cy = mg.y(tank.tile());
+    const cx = mg.x(unit.tile());
+    const cy = mg.y(unit.tile());
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         if (Math.abs(dx) + Math.abs(dy) > r) continue;
@@ -185,51 +193,49 @@ export class TankExecution implements Execution {
             1,
             Math.round(troopsPerTile * stats.damagePerDefenderTroop),
           );
-          tank.modifyHealth(-damage, defender);
+          unit.modifyHealth(-damage, defender);
         }
         owner.conquer(tile);
       }
     }
   }
 
-  /** Shoot the most important enemy unit in range, once per reload. */
+  /** Shoot the enemy unit in range this unit hurts most, once per reload. */
   private fight(ticks: number): void {
     const mg = this.mg!;
-    const tank = this.tank!;
-    const stats = groundUnitStats(UnitType.Tank);
+    const unit = this.unit!;
+    const stats = groundUnitStats(this.type);
     if (ticks - this.lastShotTick < stats.reloadTicks) return;
-    const owner = tank.owner();
+    const owner = unit.owner();
     let best: Unit | undefined;
-    let bestPriority = 0;
+    let bestFactor = 0;
     let bestDist = 0;
-    for (const { unit, distSquared } of mg.nearbyUnits(
-      tank.tile(),
+    for (const { unit: other, distSquared } of mg.nearbyUnits(
+      unit.tile(),
       stats.range,
-      [...TARGET_TYPES],
+      TARGET_TYPES,
     )) {
-      if (unit === tank || unit.owner() === owner) continue;
-      if (!owner.canAttackPlayer(unit.owner(), true)) continue;
-      const priority = TARGET_TYPES.indexOf(
-        unit.type() as (typeof TARGET_TYPES)[number],
-      );
+      if (other === unit || other.owner() === owner) continue;
+      if (!owner.canAttackPlayer(other.owner(), true)) continue;
+      const factor = groundUnitDamageVs(this.type, other.type());
       if (
         best === undefined ||
-        priority < bestPriority ||
-        (priority === bestPriority && distSquared < bestDist)
+        factor > bestFactor ||
+        (factor === bestFactor && distSquared < bestDist)
       ) {
-        best = unit;
-        bestPriority = priority;
+        best = other;
+        bestFactor = factor;
         bestDist = distSquared;
       }
     }
     if (best === undefined) return;
     this.lastShotTick = ticks;
-    mg.addExecution(new ShellExecution(tank.tile(), owner, tank, best));
+    mg.addExecution(new ShellExecution(unit.tile(), owner, unit, best));
   }
 
   isActive(): boolean {
     if (this.mg === undefined) return true;
-    return this.tank?.isActive() ?? false;
+    return this.unit?.isActive() ?? false;
   }
 
   activeDuringSpawnPhase(): boolean {
@@ -237,15 +243,16 @@ export class TankExecution implements Execution {
   }
 
   snapshot(w: SnapshotWriter): ExecRecord {
-    return TankExecutionSnapshot.write({
+    return GroundUnitExecutionSnapshot.write({
       input: isUnit(this.input)
         ? { unit: w.unit(this.input) }
         : {
+            type: this.input.type,
             owner: w.player(this.input.owner),
             targetTile: this.input.targetTile,
           },
       initialized: this.mg !== undefined,
-      tank: this.tank === undefined ? null : w.unit(this.tank),
+      unit: this.unit === undefined ? null : w.unit(this.unit),
       path: w.tiles(this.path),
       pathTarget: this.pathTarget,
       moveCooldown: this.moveCooldown,
@@ -253,13 +260,17 @@ export class TankExecution implements Execution {
     });
   }
 
-  restoreSnapshot(s: TankExecutionState, r: SnapshotReader): void {
+  restoreSnapshot(s: GroundUnitExecutionState, r: SnapshotReader): void {
     this.input =
       "unit" in s.input
         ? r.unit(s.input.unit)
-        : { owner: r.player(s.input.owner), targetTile: s.input.targetTile };
+        : {
+            type: s.input.type,
+            owner: r.player(s.input.owner),
+            targetTile: s.input.targetTile,
+          };
     if (s.initialized) this.mg = r.game;
-    if (s.tank !== null) this.tank = r.unit(s.tank);
+    if (s.unit !== null) this.unit = r.unit(s.unit);
     this.path = Array.from(s.path);
     this.pathTarget = s.pathTarget;
     this.moveCooldown = s.moveCooldown;
@@ -267,25 +278,29 @@ export class TankExecution implements Execution {
   }
 }
 
-const TankExecutionStateSchema = z.object({
-  /** An existing tank, or the params to build one in init(). */
+const GroundUnitExecutionStateSchema = z.object({
+  /** An existing unit, or the order to build one in init(). */
   input: z.union([
     z.object({ unit: zRef() }),
-    z.object({ owner: zPlayerRef(), targetTile: zTile().optional() }),
+    z.object({
+      type: z.enum(GroundUnits.types),
+      owner: zPlayerRef(),
+      targetTile: zTile(),
+    }),
   ]),
   initialized: z.boolean(),
   /** Null before init() or when the build failed. */
-  tank: zRef().nullable(),
+  unit: zRef().nullable(),
   path: zTiles(),
   pathTarget: zTile().optional(),
   moveCooldown: zInt(),
   lastShotTick: zInt(),
 });
-type TankExecutionState = z.infer<typeof TankExecutionStateSchema>;
+type GroundUnitExecutionState = z.infer<typeof GroundUnitExecutionStateSchema>;
 
-export const TankExecutionSnapshot = execSnapshotType({
-  name: "Tank",
+export const GroundUnitExecutionSnapshot = execSnapshotType({
+  name: "GroundUnit",
   version: 1,
-  schema: TankExecutionStateSchema,
-  cls: () => TankExecution,
+  schema: GroundUnitExecutionStateSchema,
+  cls: () => GroundUnitExecution,
 });

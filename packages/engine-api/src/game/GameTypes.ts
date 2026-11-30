@@ -222,6 +222,8 @@ export enum UnitType {
   Factory = "Factory",
   // Lenno War ground units (see engine-lib/configuration/GroundUnits.ts).
   Tank = "Tank",
+  Infantry = "Infantry",
+  Artillery = "Artillery",
 }
 
 export enum TrainType {
@@ -243,11 +245,17 @@ export const BuildableAttacks = unitTypeGroup([
   UnitType.MIRV,
   UnitType.Warship,
   UnitType.Tank,
+  UnitType.Infantry,
+  UnitType.Artillery,
 ] as const);
 
 // Lenno War: units that drive over land, take territory as they advance and
 // fight other units. Stats in engine-lib/configuration/GroundUnits.ts.
-export const GroundUnits = unitTypeGroup([UnitType.Tank] as const);
+export const GroundUnits = unitTypeGroup([
+  UnitType.Tank,
+  UnitType.Infantry,
+  UnitType.Artillery,
+] as const);
 
 export const Structures = unitTypeGroup([
   UnitType.City,

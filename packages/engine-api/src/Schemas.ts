@@ -40,7 +40,7 @@ export type Intent =
   | EmbargoIntent
   | QuickChatIntent
   | MoveWarshipIntent
-  | MoveTankIntent
+  | MoveGroundUnitsIntent
   | MarkDisconnectedIntent
   | EmbargoAllIntent
   | UpgradeStructureIntent
@@ -69,7 +69,7 @@ export type UpgradeStructureIntent = z.infer<
   typeof UpgradeStructureIntentSchema
 >;
 export type MoveWarshipIntent = z.infer<typeof MoveWarshipIntentSchema>;
-export type MoveTankIntent = z.infer<typeof MoveTankIntentSchema>;
+export type MoveGroundUnitsIntent = z.infer<typeof MoveGroundUnitsIntentSchema>;
 export type QuickChatIntent = z.infer<typeof QuickChatIntentSchema>;
 export type MarkDisconnectedIntent = z.infer<
   typeof MarkDisconnectedIntentSchema
@@ -537,9 +537,10 @@ export const MoveWarshipIntentSchema = z.object({
   tile: zb.uint(),
 });
 
-// Lenno War: send selected tanks to a land tile.
-export const MoveTankIntentSchema = z.object({
-  type: z.literal("move_tank"),
+// Lenno War: send selected ground units (tanks, infantry, artillery) to a
+// land tile.
+export const MoveGroundUnitsIntentSchema = z.object({
+  type: z.literal("move_ground_units"),
   unitIds: z.array(zb.int()).nonempty(),
   tile: zb.uint(),
 });
@@ -618,7 +619,7 @@ export const IntentSchema = z.compile(
     UpdateGameConfigIntentSchema,
     ToggleGameStartTimerIntentSchema,
     // Lenno War: appended last so the existing wire indices stay put.
-    MoveTankIntentSchema,
+    MoveGroundUnitsIntentSchema,
   ]),
 );
 

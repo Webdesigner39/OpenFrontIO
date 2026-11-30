@@ -283,6 +283,8 @@ export class Config {
         info = {};
         break;
       case UnitType.Tank:
+      case UnitType.Infantry:
+      case UnitType.Artillery:
         info = { maxHealth: groundUnitStats(type).maxHealth };
         break;
       default:

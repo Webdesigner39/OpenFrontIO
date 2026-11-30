@@ -20,6 +20,7 @@ import {
   PlayerInfo,
   PlayerProfile,
   PlayerType,
+  GroundUnits,
   Structures,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
@@ -44,10 +45,10 @@ import { applyEditorCommand } from "./editor/EditorCommands";
 import { structureExecution } from "./execution/ConstructionExecution";
 import { DoomsdayClockExecution } from "./execution/DoomsdayClockExecution";
 import { Executor } from "./execution/ExecutionManager";
+import { GroundUnitExecution } from "./execution/GroundUnitExecution";
 import { PlayerExecution } from "./execution/PlayerExecution";
 import { RecomputeRailClusterExecution } from "./execution/RecomputeRailClusterExecution";
 import { SpawnTimerExecution } from "./execution/SpawnTimerExecution";
-import { TankExecution } from "./execution/TankExecution";
 import { WarshipExecution } from "./execution/WarshipExecution";
 import { WinCheckExecution } from "./execution/WinCheckExecution";
 import { Game, Player } from "./game/Game";
@@ -440,9 +441,9 @@ export class GameRunner {
     for (const warship of this.game.units(UnitType.Warship)) {
       this.game.addExecution(new WarshipExecution(warship));
     }
-    // Lenno War: tanks placed in a scenario, standing until ordered.
-    for (const tank of this.game.units(UnitType.Tank)) {
-      this.game.addExecution(new TankExecution(tank));
+    // Lenno War: ground units placed in a scenario, standing until ordered.
+    for (const unit of this.game.units(GroundUnits.types)) {
+      this.game.addExecution(new GroundUnitExecution(unit));
     }
     this.game.endSpawnPhase();
   }

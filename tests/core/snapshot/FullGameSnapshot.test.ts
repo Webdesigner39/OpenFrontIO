@@ -198,7 +198,7 @@ describe.each(VARIANTS)("full game snapshots: %s", (_, overrides) => {
       // alive at a tick boundary. BasicExecutions.test.ts covers it directly.
       // Lenno War: the scripted game (shared with fixture-based tests) builds
       // no tanks; Tank.test.ts round-trips both tank executions instead.
-      const neverStored = new Set(["Pause", "Tank", "MoveTank"]);
+      const neverStored = new Set(["Pause", "GroundUnit", "MoveGroundUnits"]);
       const missing = EXECUTION_SNAPSHOT_TYPES.map((t) => t.name).filter(
         (name) => !reference.execTypes.has(name) && !neverStored.has(name),
       );

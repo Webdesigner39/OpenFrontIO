@@ -33,6 +33,10 @@ import {
 } from "@openfront/engine-api/game/GameUpdates";
 import { ReadonlyTileSet } from "@openfront/engine-api/game/ReadViews";
 import { ClientID } from "@openfront/engine-api/Schemas";
+import {
+  groundUnitStats,
+  GroundUnitType,
+} from "@openfront/engine-lib/configuration/GroundUnits";
 import { andFN, manhattanDistFN } from "@openfront/engine-lib/game/GameMapImpl";
 import { TileSet } from "@openfront/engine-lib/game/TileSet";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
@@ -1631,7 +1635,9 @@ export class PlayerImpl implements Player {
       case UnitType.Warship:
         return this.warshipSpawn(targetTile);
       case UnitType.Tank:
-        return this.tankSpawn(targetTile);
+      case UnitType.Infantry:
+      case UnitType.Artillery:
+        return this.groundUnitSpawn(unitType, targetTile);
       case UnitType.Shell:
       case UnitType.SAMMissile:
         return targetTile;
@@ -1734,19 +1740,20 @@ export class PlayerImpl implements Player {
   }
 
   /**
-   * Lenno War: a tank is built at the owner's finished factory nearest to the
-   * clicked land tile, and drives there from it.
+   * Lenno War: a ground unit is built at the owner's finished factory or city
+   * (GroundUnits.ts `builtAt`) nearest to the clicked land tile, and drives
+   * there from it.
    */
-  tankSpawn(tile: TileRef): TileRef | false {
+  groundUnitSpawn(type: GroundUnitType, tile: TileRef): TileRef | false {
     if (!this.mg.isLand(tile) || this.mg.isImpassable(tile)) {
       return false;
     }
-    const factory = findClosestBy(
-      this.units(UnitType.Factory),
-      (f) => this.mg.manhattanDist(f.tile(), tile),
-      (f) => f.isActive() && !f.isUnderConstruction(),
+    const site = findClosestBy(
+      this.units(groundUnitStats(type).builtAt),
+      (s) => this.mg.manhattanDist(s.tile(), tile),
+      (s) => s.isActive() && !s.isUnderConstruction(),
     );
-    return factory?.tile() ?? false;
+    return site?.tile() ?? false;
   }
 
   landBasedUnitSpawn(tile: TileRef): TileRef | false {

@@ -398,7 +398,9 @@ export class EngineConfig extends Config {
           UnitType.Factory,
           UnitType.Port,
         );
-      case UnitType.Tank: {
+      case UnitType.Tank:
+      case UnitType.Infantry:
+      case UnitType.Artillery: {
         const { baseCost, maxCost } = groundUnitStats(type);
         return this.costWrapper(
           (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),

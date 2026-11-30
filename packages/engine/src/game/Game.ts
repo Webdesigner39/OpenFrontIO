@@ -116,9 +116,15 @@ export interface UnitParamsMap {
 
   [UnitType.City]: Record<string, never>;
 
-  // Lenno War: where a new tank drives once built (the tile the player
-  // clicked); it starts at the nearest factory.
+  // Lenno War ground units: where a new one drives once built (the tile the
+  // player clicked); it starts at its nearest factory or city.
   [UnitType.Tank]: {
+    targetTile?: TileRef;
+  };
+  [UnitType.Infantry]: {
+    targetTile?: TileRef;
+  };
+  [UnitType.Artillery]: {
     targetTile?: TileRef;
   };
 }

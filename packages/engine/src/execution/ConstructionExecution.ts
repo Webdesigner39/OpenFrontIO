@@ -21,12 +21,12 @@ import type {
 import { CityExecution } from "./CityExecution";
 import { DefensePostExecution } from "./DefensePostExecution";
 import { FactoryExecution } from "./FactoryExecution";
+import { GroundUnitExecution } from "./GroundUnitExecution";
 import { MirvExecution } from "./MIRVExecution";
 import { MissileSiloExecution } from "./MissileSiloExecution";
 import { NukeExecution } from "./NukeExecution";
 import { PortExecution } from "./PortExecution";
 import { SAMLauncherExecution } from "./SAMLauncherExecution";
-import { TankExecution } from "./TankExecution";
 import { WarshipExecution } from "./WarshipExecution";
 
 /**
@@ -174,9 +174,16 @@ export class ConstructionExecution implements Execution {
         );
         break;
       case UnitType.Tank:
-        // Built at the nearest factory, then drives to the clicked tile.
+      case UnitType.Infantry:
+      case UnitType.Artillery:
+        // Built at the nearest factory or city, then drives to the clicked
+        // tile.
         this.mg.addExecution(
-          new TankExecution({ owner: player, targetTile: this.tile }),
+          new GroundUnitExecution({
+            type: this.constructionType,
+            owner: player,
+            targetTile: this.tile,
+          }),
         );
         break;
       case UnitType.Port:

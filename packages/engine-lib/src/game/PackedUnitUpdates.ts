@@ -47,6 +47,8 @@ export const PACKED_UNIT_TYPES: readonly UnitType[] = [
   UnitType.Train, // 15
   UnitType.Factory, // 16
   UnitType.Tank, // 17 (Lenno War)
+  UnitType.Infantry, // 18 (Lenno War)
+  UnitType.Artillery, // 19 (Lenno War)
 ] as const;
 
 const UNIT_TYPE_TO_INT = new Map<UnitType, number>(
