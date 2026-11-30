@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 15 15">
+  <!-- Lenno War favicon. Same -2 -2 15 15 framing as the original, which
+       src/client/TabAttention.ts relies on. -->
+  <rect x="-2" y="-2" width="15" height="15" rx="2" fill="#18181b"/>
+  <text x="5.5" y="9" text-anchor="middle" font-family="Arial, sans-serif"
+        font-weight="900" font-size="8.5" fill="#e11d48">L</text>
+</svg>

@@ -23,7 +23,9 @@ COPY vite.config.ts ./
 COPY index.html ./
 COPY client-api.json ./
 COPY resources ./resources
-COPY proprietary ./proprietary
+# Lenno War: proprietary/ is "All Rights Reserved" (see LICENSING.md) and is
+# not shipped. Our own replacements live in resources/ (images, icons); the
+# title font falls back to Inter and the music/start sound are simply absent.
 COPY src ./src
 COPY packages ./packages
 # build-prod runs scripts/buildAssetHashes.ts after vite, to emit

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1364 259">
+  <!-- Lenno War wordmark for light backgrounds. -->
+  <text x="682" y="195" text-anchor="middle"
+        font-family="Overpass, Inter, Arial, sans-serif" font-weight="900"
+        font-size="190" letter-spacing="4" textLength="1300" lengthAdjust="spacingAndGlyphs">
+    <tspan fill="#18181b">LENNO</tspan><tspan fill="#e11d48" dx="40">WAR</tspan>
+  </text>
+</svg>
