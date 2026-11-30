@@ -40,6 +40,8 @@ describe("WinCheckExecution", () => {
       })),
       percentageTilesOwnedToWin: vi.fn(() => 50),
       percentageTilesOwnedToWinTenths: vi.fn(() => 500),
+      // Lenno War: read by the battle-royale last-side check; off here.
+      doomsdayClockConfig: vi.fn(() => ({ enabled: false })),
     }));
     winCheck.init(mg, 0);
     const spy = vi.spyOn(winCheck as any, "checkWinnerTeam");

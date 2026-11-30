@@ -797,6 +797,9 @@
     "hold": "Halten ≥ {pct}%",
     "next_wave": "Steigt auf {pct}% in {time}",
     "stable": "Stabil",
+    "sudden_death": "Sudden Death!",
+    "sudden_death_active": "Nur wer am meisten Land hat, überlebt",
+    "sudden_death_in": "Sudden Death in {time}",
     "title": "Weltuntergangs Uhr",
     "unstable": "Instabil",
     "you": "du{pct} %",
@@ -2374,6 +2377,10 @@
     "browse": "Abonnements ansehen",
     "none": "Sie haben kein aktives Abonnement.",
     "title": "Dein Abonnement"
+  },
+  "sudden_death": {
+    "at": "Sudden Death ab Minute {min}",
+    "off": "Kein Sudden Death"
   },
   "team_colors": {
     "blue": "Blau",

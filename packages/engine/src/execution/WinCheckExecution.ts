@@ -5,8 +5,9 @@ import {
   RankedType,
   Team,
 } from "@openfront/engine-api/game/GameTypes";
+import { doomsdayClockArmed } from "@openfront/engine-lib/game/DoomsdayClock";
 import { z } from "zod";
-import { Execution, Game } from "../game/Game";
+import { Execution, Game, Player } from "../game/Game";
 import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
 import type { ExecRecord, SnapshotReader } from "../snapshot/SnapshotContext";
 
@@ -37,11 +38,54 @@ export class WinCheckExecution implements Execution {
       return;
     }
 
+    if (this.checkLastSideStanding()) {
+      return;
+    }
+
     if (this.mg.config().gameConfig().gameMode === GameMode.FFA) {
       this.checkWinnerFFA();
     } else {
       this.checkWinnerTeam();
     }
+  }
+
+  // Lenno War battle royale: with the Doomsday Clock on, the last side left
+  // (a player in FFA, a team otherwise) wins at once instead of having to
+  // reach the territory share. Map bots don't count, as in the clock itself.
+  // Only once the clock's grace is over, so a lobby that starts with a single
+  // side (e.g. solo against bots) is not won on the first second.
+  private checkLastSideStanding(): boolean {
+    if (this.mg === null) throw new Error("Not initialized");
+    const config = this.mg.config();
+    const clock = config.doomsdayClockConfig();
+    if (!clock.enabled) return false;
+    const ffa = config.gameConfig().gameMode === GameMode.FFA;
+    if (
+      !doomsdayClockArmed(
+        { ...clock, teamGame: !ffa },
+        this.mg.elapsedGameSeconds(),
+      )
+    ) {
+      return false;
+    }
+    const contenders: Player[] = this.mg
+      .players()
+      .filter((p) => p.type() !== PlayerType.Bot);
+    if (ffa) {
+      if (contenders.length !== 1) return false;
+      this.mg.setWinner(contenders[0], this.mg.stats().stats());
+    } else {
+      const teams = new Set<Team>();
+      for (const p of contenders) {
+        const team = p.team();
+        if (team !== null && team !== ColoredTeams.Bot) teams.add(team);
+      }
+      if (teams.size !== 1) return false;
+      const [team] = teams;
+      this.mg.setWinner(team, this.mg.stats().stats());
+    }
+    this.active = false;
+    return true;
   }
 
   // A ranked 2v2 or clan wars match is void unless every matched player

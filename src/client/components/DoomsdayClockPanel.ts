@@ -8,6 +8,8 @@ import {
   doomsdayClockDrain,
   doomsdayClockRequiredTiles,
   doomsdayClockRotQuota,
+  doomsdayClockSecondsToSuddenDeath,
+  doomsdayClockSuddenDeath,
   doomsdayClockTroopFloor,
   doomsdayClockWaveState,
 } from "@openfront/engine-lib/game/DoomsdayClock";
@@ -124,21 +126,28 @@ export class DoomsdayClockPanel extends LitElement {
     // In danger (caught/draining) or about to be: everything red.
     const redAlert = flagged || nearDanger;
 
+    // Lenno War Sudden Death: once on, only the leader is safe, so the zone
+    // readout says that instead of a share; before it, a countdown line.
+    const suddenDeath = doomsdayClockSuddenDeath(sd, elapsed);
+    const toSuddenDeath = doomsdayClockSecondsToSuddenDeath(sd, elapsed);
+
     // The zone's own progress, independent of your status. Shown while stable
     // AND while collapsing, so you can still see the bar rising as you bleed.
-    const zoneDetail = wave.done
-      ? translateText("doomsday_clock.final", {
-          pct: wave.currentPercent,
-        })
-      : wave.growing
-        ? translateText("doomsday_clock.growing", {
-            pct: wave.targetPercent,
-            time: this.secondsToHms(wave.secondsToTarget),
+    const zoneDetail = suddenDeath
+      ? translateText("doomsday_clock.sudden_death_active")
+      : wave.done
+        ? translateText("doomsday_clock.final", {
+            pct: wave.currentPercent,
           })
-        : translateText("doomsday_clock.next_wave", {
-            pct: wave.targetPercent,
-            time: this.secondsToHms(wave.secondsToNextGrowth),
-          });
+        : wave.growing
+          ? translateText("doomsday_clock.growing", {
+              pct: wave.targetPercent,
+              time: this.secondsToHms(wave.secondsToTarget),
+            })
+          : translateText("doomsday_clock.next_wave", {
+              pct: wave.targetPercent,
+              time: this.secondsToHms(wave.secondsToNextGrowth),
+            });
 
     // Status word + detail line. Spectators, replay viewers, and eliminated /
     // not-spawned players have no live side, so they see just the zone readout
@@ -240,10 +249,14 @@ export class DoomsdayClockPanel extends LitElement {
           ></div>
         </div>
         <div class="flex items-center justify-between gap-3 text-gray-300">
-          <span>
-            ${translateText("doomsday_clock.hold", {
-              pct: requiredPct.toFixed(1),
-            })}
+          <span class=${suddenDeath ? "font-bold text-red-400" : ""}>
+            ${
+              suddenDeath
+                ? translateText("doomsday_clock.sudden_death")
+                : translateText("doomsday_clock.hold", {
+                    pct: requiredPct.toFixed(1),
+                  })
+            }
           </span>
           ${
             live
@@ -266,6 +279,15 @@ export class DoomsdayClockPanel extends LitElement {
         </div>
         ${
           detail ? html`<div class="text-xs text-gray-400">${detail}</div>` : ""
+        }
+        ${
+          toSuddenDeath !== null
+            ? html`<div class="text-xs font-bold text-orange-300">
+                ${translateText("doomsday_clock.sudden_death_in", {
+                  time: this.secondsToHms(toSuddenDeath),
+                })}
+              </div>`
+            : ""
         }
       </div>
     `;

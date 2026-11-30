@@ -35,6 +35,9 @@ export const SAM_CONSTRUCTION_TICKS = 30 * 10;
 const DOOMSDAY_CLOCK_DEFAULTS = {
   enabled: false,
   speed: "normal" as DoomsdayClockSpeed,
+  // Lenno War: game minute Sudden Death starts (0 = off). From then on only
+  // the territory leader is safe; everyone else is doomed as if below the bar.
+  suddenDeathMinutes: 0,
   warnSeconds: 30, // cooldown (the flashing danger cue) before decay begins
   drainStartPercent: 2, // starts bleeding at once (already beats troop income)
   drainMaxPercent: 5,
@@ -127,6 +130,7 @@ export class Config {
     return {
       enabled: c?.enabled ?? d.enabled,
       speed: c?.speed ?? d.speed,
+      suddenDeathMinutes: c?.suddenDeathMinutes ?? d.suddenDeathMinutes,
       // Drain/warn tuning is internal (not wire-configurable): always defaults.
       warnSeconds: d.warnSeconds,
       drainStartPercent: d.drainStartPercent,

@@ -168,6 +168,7 @@ const DEFAULT_OPTIONS = {
   waterNukes: false,
   doomsdayClock: false,
   doomsdayClockSpeed: "normal" as DoomsdayClockSpeed,
+  doomsdaySuddenDeathMinutes: 0,
   overtime: false,
   overtimeStartMinutes: undefined as number | undefined,
   // Lenno War: slow by default, for 45-60 minute rounds.
@@ -261,6 +262,8 @@ export class SinglePlayerModal extends BaseModal {
   @state() private doomsdayClockSpeed: DoomsdayClockSpeed =
     DEFAULT_OPTIONS.doomsdayClockSpeed;
   @state() private gameSpeed: GameSpeed = DEFAULT_OPTIONS.gameSpeed;
+  @state() private doomsdaySuddenDeathMinutes: number =
+    DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
   @state() private overtime: boolean = DEFAULT_OPTIONS.overtime;
   @state() private overtimeStartMinutes: number | undefined =
     DEFAULT_OPTIONS.overtimeStartMinutes;
@@ -650,6 +653,7 @@ export class SinglePlayerModal extends BaseModal {
                     labelKey: "game_settings.doomsday_clock",
                     checked: this.doomsdayClock,
                     doomsdayClockSpeed: this.doomsdayClockSpeed,
+                    suddenDeathMinutes: this.doomsdaySuddenDeathMinutes,
                   },
                 ],
                 inputCards,
@@ -668,6 +672,7 @@ export class SinglePlayerModal extends BaseModal {
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @game-speed-selected=${this.handleConfigGameSpeedSelected}
+            @sudden-death-selected=${this.handleConfigSuddenDeathSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
             @option-toggle-changed=${this.handleConfigOptionToggleChanged}
@@ -725,6 +730,9 @@ export class SinglePlayerModal extends BaseModal {
       // Pace only matters when the mode is on (startGame drops it when off).
       (this.doomsdayClock &&
         this.doomsdayClockSpeed !== DEFAULT_OPTIONS.doomsdayClockSpeed) ||
+      (this.doomsdayClock &&
+        this.doomsdaySuddenDeathMinutes !==
+          DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes) ||
       this.overtime !== DEFAULT_OPTIONS.overtime ||
       this.disabledUnits.length > 0
     );
@@ -857,6 +865,8 @@ export class SinglePlayerModal extends BaseModal {
     this.doomsdayClock = DEFAULT_OPTIONS.doomsdayClock;
     this.doomsdayClockSpeed = DEFAULT_OPTIONS.doomsdayClockSpeed;
     this.gameSpeed = DEFAULT_OPTIONS.gameSpeed;
+    this.doomsdaySuddenDeathMinutes =
+      DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
     this.overtime = DEFAULT_OPTIONS.overtime;
     this.overtimeStartMinutes = DEFAULT_OPTIONS.overtimeStartMinutes;
   }
@@ -903,6 +913,7 @@ export class SinglePlayerModal extends BaseModal {
       waterNukes: this.waterNukes,
       doomsdayClock: this.doomsdayClock,
       doomsdayClockSpeed: this.doomsdayClockSpeed,
+      doomsdaySuddenDeathMinutes: this.doomsdaySuddenDeathMinutes,
       gameSpeed: this.gameSpeed,
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
@@ -934,6 +945,9 @@ export class SinglePlayerModal extends BaseModal {
     this.doomsdayClock = config.doomsdayClock ?? false;
     this.doomsdayClockSpeed = config.doomsdayClockSpeed ?? "normal";
     this.gameSpeed = config.gameSpeed ?? DEFAULT_OPTIONS.gameSpeed;
+    this.doomsdaySuddenDeathMinutes =
+      config.doomsdaySuddenDeathMinutes ??
+      DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
     this.overtime = config.overtime ?? false;
     this.overtimeStartMinutes = config.overtimeStartMinutes;
 
@@ -1024,6 +1038,11 @@ export class SinglePlayerModal extends BaseModal {
   private handleConfigDoomsdayClockSpeedSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ speed: DoomsdayClockSpeed }>;
     this.doomsdayClockSpeed = customEvent.detail.speed;
+  };
+
+  private handleConfigSuddenDeathSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ minutes: number }>;
+    this.doomsdaySuddenDeathMinutes = customEvent.detail.minutes;
   };
 
   private handleConfigGameSpeedSelected = (e: Event) => {
@@ -1414,6 +1433,9 @@ export class SinglePlayerModal extends BaseModal {
                   doomsdayClock: {
                     enabled: true,
                     speed: this.doomsdayClockSpeed,
+                    ...(this.doomsdaySuddenDeathMinutes > 0
+                      ? { suddenDeathMinutes: this.doomsdaySuddenDeathMinutes }
+                      : {}),
                   },
                 }
               : {}),

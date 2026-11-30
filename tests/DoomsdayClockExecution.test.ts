@@ -9,6 +9,8 @@ import {
   doomsdayClockDrain,
   doomsdayClockRequiredTiles,
   doomsdayClockRotQuota,
+  doomsdayClockSecondsToSuddenDeath,
+  doomsdayClockSuddenDeath,
   doomsdayClockTroopFloor,
   doomsdayClockWaveState,
   ROT_NOISE_SCALE,
@@ -43,6 +45,7 @@ function sdConfig(over: Partial<SDConfig> = {}): SDConfig {
   return {
     enabled: true,
     speed: "veryfast", // waves rise to 30% by 15:00
+    suddenDeathMinutes: 0, // Lenno War Sudden Death off unless a test asks
     warnSeconds: 1,
     drainStartPercent: 10,
     drainMaxPercent: 80,
@@ -428,6 +431,89 @@ describe("DoomsdayClockExecution (logic)", () => {
 // attrition they drop to the 5% floor in ~2s (never sunk). Damage carries no
 // attacker (environmental, never a credited kill); the leader's fleet is spared.
 // ---------------------------------------------------------------------------
+
+// Lenno War: from the Sudden Death minute every side but the leader counts
+// as below the bar, whatever its share.
+describe("DoomsdayClockExecution (Lenno War sudden death)", () => {
+  // land 1000, bar 250 at WAVE_TICK (elapsed 860s = minute 14:20).
+  function threeSides(suddenDeathMinutes: number) {
+    const game = new FakeGame(1000, sdConfig({ suddenDeathMinutes }), []);
+    const a = new FakePlayer(game, 600, 1000); // leader
+    const b = new FakePlayer(game, 300, 1000); // above the bar
+    const c = new FakePlayer(game, 200, 1000); // below the bar
+    game.ps = [a, b, c];
+    return { game, a, b, c };
+  }
+
+  it("before the Sudden Death minute only sides below the bar are doomed", () => {
+    const { game, a, b, c } = threeSides(20);
+    const exec = makeExec(game);
+    runAt(exec, game, WAVE_TICK);
+    expect(a.inDoomsdayClock()).toBe(false);
+    expect(b.inDoomsdayClock()).toBe(false);
+    expect(c.inDoomsdayClock()).toBe(true);
+  });
+
+  it("from the Sudden Death minute everyone but the leader is doomed", () => {
+    const { game, a, b, c } = threeSides(14);
+    const exec = makeExec(game);
+    runAt(exec, game, WAVE_TICK);
+    expect(a.inDoomsdayClock()).toBe(false);
+    expect(b.inDoomsdayClock()).toBe(true);
+    expect(c.inDoomsdayClock()).toBe(true);
+    runAt(exec, game, WAVE_TICK + 30);
+    expect(a.troops()).toBe(1000);
+    expect(b.troops()).toBeLessThan(1000);
+  });
+
+  it("works even before the first wave", () => {
+    const { game, b } = threeSides(1);
+    const exec = makeExec(game);
+    runAt(exec, game, 600); // minute 1, still inside the clock's grace
+    expect(b.inDoomsdayClock()).toBe(true);
+  });
+
+  it("overtaking the leader flips who is safe", () => {
+    const { game, a, b } = threeSides(14);
+    const exec = makeExec(game);
+    runAt(exec, game, WAVE_TICK);
+    expect(b.inDoomsdayClock()).toBe(true);
+    b.tileCount = 700;
+    runAt(exec, game, WAVE_TICK + 10);
+    expect(b.inDoomsdayClock()).toBe(false);
+    expect(a.inDoomsdayClock()).toBe(true);
+  });
+
+  it("is off at 0 minutes", () => {
+    // Same moment as above: b (30%) is above the 25% bar and, with Sudden
+    // Death off, stays safe.
+    const { game, b } = threeSides(0);
+    const exec = makeExec(game);
+    runAt(exec, game, WAVE_TICK);
+    expect(b.inDoomsdayClock()).toBe(false);
+  });
+});
+
+describe("doomsdayClockSuddenDeath", () => {
+  it("starts exactly at the configured minute", () => {
+    const cfg = { suddenDeathMinutes: 50 };
+    expect(doomsdayClockSuddenDeath(cfg, 50 * 60 - 1)).toBe(false);
+    expect(doomsdayClockSuddenDeath(cfg, 50 * 60)).toBe(true);
+    expect(doomsdayClockSuddenDeath({ suddenDeathMinutes: 0 }, 1e6)).toBe(
+      false,
+    );
+  });
+
+  it("counts down to the start, then reports nothing", () => {
+    const cfg = { suddenDeathMinutes: 50 };
+    expect(doomsdayClockSecondsToSuddenDeath(cfg, 0)).toBe(3000);
+    expect(doomsdayClockSecondsToSuddenDeath(cfg, 2999.5)).toBe(1);
+    expect(doomsdayClockSecondsToSuddenDeath(cfg, 3000)).toBeNull();
+    expect(
+      doomsdayClockSecondsToSuddenDeath({ suddenDeathMinutes: 0 }, 0),
+    ).toBeNull();
+  });
+});
 
 describe("DoomsdayClockExecution (warship decay)", () => {
   // b (100 tiles) is below the 200 bar at WAVE_TICK and is flagged; a (400) is

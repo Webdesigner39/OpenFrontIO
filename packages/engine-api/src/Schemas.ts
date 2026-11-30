@@ -216,6 +216,9 @@ export type TeamCountConfig = z.infer<typeof TeamCountConfigSchema>;
 export const DoomsdayClockConfigSchema = z.object({
   enabled: z.boolean().optional(),
   speed: z.enum(["slow", "normal", "fast", "veryfast"]).optional(),
+  // Lenno War: Sudden Death. From this game minute every side but the
+  // territory leader counts as below the bar (see DoomsdayClockExecution).
+  suddenDeathMinutes: zb.uint({ min: 1, max: 120 }).optional(),
 });
 
 // Overtime (anti-stalemate). After startMinutes of game time the tile share

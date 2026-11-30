@@ -1191,6 +1191,9 @@
     "hold": "Hold ≥ {pct}%",
     "next_wave": "Starts rising to {pct}% in {time}",
     "stable": "Stable",
+    "sudden_death": "Sudden Death!",
+    "sudden_death_active": "Only the territory leader survives",
+    "sudden_death_in": "Sudden Death in {time}",
     "title": "Doomsday Clock",
     "unstable": "Unstable",
     "you": "You {pct}%",
@@ -3532,6 +3535,10 @@
     "browse": "Browse Subscriptions",
     "none": "You don't have an active subscription.",
     "title": "Your Subscription"
+  },
+  "sudden_death": {
+    "at": "Sudden Death from minute {min}",
+    "off": "No Sudden Death"
   },
   "tab_attention": {
     "pick_spawn": "Choose your spawn!",

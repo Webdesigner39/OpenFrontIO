@@ -120,6 +120,8 @@ export class HostLobbyModal extends BaseModal {
   @state() private customAllianceMinutes: number | undefined = undefined;
   @state() private doomsdayClock: boolean = false;
   @state() private doomsdayClockSpeed: DoomsdayClockSpeed = "normal";
+  // Lenno War: Sudden Death minute, 0 = off.
+  @state() private doomsdaySuddenDeathMinutes: number = 0;
   @state() private overtime: boolean = false;
   @state() private overtimeStartMinutes: number | undefined = undefined;
   // Lenno War: slow by default, for 45-60 minute rounds.
@@ -780,6 +782,7 @@ export class HostLobbyModal extends BaseModal {
                     labelKey: "game_settings.doomsday_clock",
                     checked: this.doomsdayClock,
                     doomsdayClockSpeed: this.doomsdayClockSpeed,
+                    suddenDeathMinutes: this.doomsdaySuddenDeathMinutes,
                   },
                   // Host cheats and public listing are mutually exclusive
                   // (the server rejects both combinations), so the controls
@@ -821,6 +824,7 @@ export class HostLobbyModal extends BaseModal {
             @doomsday-clock-speed-selected=${
               this.handleConfigDoomsdayClockSpeedSelected
             }
+            @sudden-death-selected=${this.handleConfigSuddenDeathSelected}
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @game-speed-selected=${this.handleConfigGameSpeedSelected}
@@ -1135,6 +1139,7 @@ export class HostLobbyModal extends BaseModal {
     this.customAllianceMinutes = undefined;
     this.doomsdayClock = false;
     this.doomsdayClockSpeed = "normal";
+    this.doomsdaySuddenDeathMinutes = 0;
     this.overtime = false;
     this.overtimeStartMinutes = undefined;
     this.gameSpeed = "slow";
@@ -1196,6 +1201,12 @@ export class HostLobbyModal extends BaseModal {
   private handleConfigDoomsdayClockSpeedSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ speed: DoomsdayClockSpeed }>;
     this.doomsdayClockSpeed = customEvent.detail.speed;
+    void this.putGameConfig();
+  };
+
+  private handleConfigSuddenDeathSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ minutes: number }>;
+    this.doomsdaySuddenDeathMinutes = customEvent.detail.minutes;
     void this.putGameConfig();
   };
 
@@ -1788,6 +1799,7 @@ export class HostLobbyModal extends BaseModal {
       waterNukes: this.waterNukes,
       doomsdayClock: this.doomsdayClock,
       doomsdayClockSpeed: this.doomsdayClockSpeed,
+      doomsdaySuddenDeathMinutes: this.doomsdaySuddenDeathMinutes,
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
       gameSpeed: this.gameSpeed,
@@ -1836,6 +1848,7 @@ export class HostLobbyModal extends BaseModal {
     this.waterNukes = config.waterNukes ?? false;
     this.doomsdayClock = config.doomsdayClock ?? false;
     this.doomsdayClockSpeed = config.doomsdayClockSpeed ?? "normal";
+    this.doomsdaySuddenDeathMinutes = config.doomsdaySuddenDeathMinutes ?? 0;
     this.overtime = config.overtime ?? false;
     this.overtimeStartMinutes = config.overtimeStartMinutes;
     this.gameSpeed = config.gameSpeed ?? "slow";
@@ -2007,7 +2020,14 @@ export class HostLobbyModal extends BaseModal {
             // by JSON.stringify, so the server's "!== undefined" merge would keep a
             // previously-enabled config and the toggle could never turn off.
             doomsdayClock: this.doomsdayClock
-              ? { enabled: true, speed: this.doomsdayClockSpeed }
+              ? {
+                  enabled: true,
+                  speed: this.doomsdayClockSpeed,
+                  suddenDeathMinutes:
+                    this.doomsdaySuddenDeathMinutes > 0
+                      ? this.doomsdaySuddenDeathMinutes
+                      : undefined,
+                }
               : { enabled: false },
             // Same {enabled:false} rule as doomsdayClock above: undefined is
             // dropped by JSON.stringify, so the toggle could never turn off.

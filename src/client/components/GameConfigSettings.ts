@@ -194,7 +194,12 @@ export interface ToggleOptionConfig {
   hidden?: boolean;
   // When set, this toggle's card expands to a pace dropdown while it is checked.
   doomsdayClockSpeed?: DoomsdayClockSpeed;
+  // Lenno War: with the pace dropdown, a Sudden Death minute (0 = off).
+  suddenDeathMinutes?: number;
 }
+
+// Lenno War: Sudden Death choices in the Doomsday Clock card (0 = off).
+const SUDDEN_DEATH_MINUTES = [0, 40, 45, 50, 55, 60];
 
 export interface GameConfigSettingsData {
   map: {
@@ -325,6 +330,11 @@ export class GameConfigSettings extends LitElement {
     this.emit("doomsday-clock-speed-selected", { speed });
   };
 
+  private handleSuddenDeathChange = (e: Event) => {
+    const minutes = Number((e.target as HTMLSelectElement).value);
+    this.emit("sudden-death-selected", { minutes });
+  };
+
   private handleGameModeSelect = (mode: GameMode) => {
     this.emit("game-mode-selected", { mode });
   };
@@ -440,6 +450,31 @@ export class GameConfigSettings extends LitElement {
                     `,
                   )}
                 </select>
+                ${
+                  toggle.suddenDeathMinutes !== undefined
+                    ? html`<select
+                        data-sudden-death-select
+                        class="max-w-full bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-white text-xs"
+                        @click=${(e: Event) => e.stopPropagation()}
+                        @change=${this.handleSuddenDeathChange}
+                      >
+                        ${SUDDEN_DEATH_MINUTES.map(
+                          (min) => html`
+                            <option
+                              value=${min}
+                              ?selected=${toggle.suddenDeathMinutes === min}
+                            >
+                              ${
+                                min === 0
+                                  ? translateText("sudden_death.off")
+                                  : translateText("sudden_death.at", { min })
+                              }
+                            </option>
+                          `,
+                        )}
+                      </select>`
+                    : nothing
+                }
               `
             : nothing
         }

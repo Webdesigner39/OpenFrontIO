@@ -36,12 +36,27 @@ describe("Lenno War built-in lobby presets", () => {
     const duos = BUILTIN_LOBBY_PRESETS.filter(
       (p) => p.config.gameMode === GameMode.Team && p.config.teamCount === Duos,
     );
-    expect(duos.map((p) => p.config.gameMap).sort()).toEqual(
-      [GameMapType.Europe, GameMapType.World].sort(),
-    );
+    const duoMaps = new Set(duos.map((p) => p.config.gameMap));
+    expect(duoMaps.has(GameMapType.Europe)).toBe(true);
+    expect(duoMaps.has(GameMapType.World)).toBe(true);
     for (const p of BUILTIN_LOBBY_PRESETS) {
       expect(p.config.gameSpeed).toBe("slow");
       expect(p.config.bots).toBe(0);
+    }
+  });
+
+  it("battle royale presets use the zone with Sudden Death", () => {
+    const br = BUILTIN_LOBBY_PRESETS.filter((p) =>
+      p.name.includes("Battle Royale"),
+    );
+    expect(br.length).toBeGreaterThanOrEqual(3);
+    for (const p of br) {
+      expect(p.config.doomsdayClock).toBe(true);
+      expect(p.config.doomsdaySuddenDeathMinutes).toBeGreaterThan(0);
+      // Sudden Death must come before the fallback timer ends the round.
+      expect(p.config.doomsdaySuddenDeathMinutes).toBeLessThan(
+        p.config.maxTimerValue ?? Infinity,
+      );
     }
   });
 

@@ -145,6 +145,41 @@ export function doomsdayClockRequiredTiles(
   return Math.floor((requiredBasisPoints(profile, elapsed) * land) / 10000);
 }
 
+/**
+ * True once the clock has left its opening grace (the bar is above 0 or about
+ * to be). Before that, a side being alone is not a battle-royale win.
+ */
+export function doomsdayClockArmed(
+  profile: DoomsdayClockProfile,
+  elapsed: number,
+): boolean {
+  return elapsed > schedule(profile).graceSeconds;
+}
+
+/** Lenno War: Sudden Death settings, as resolved by Config. */
+export interface DoomsdayClockSuddenDeathConfig {
+  /** Game minute Sudden Death starts; 0 = off. */
+  suddenDeathMinutes: number;
+}
+
+/** True from the Sudden Death minute on (never when it is off). */
+export function doomsdayClockSuddenDeath(
+  cfg: DoomsdayClockSuddenDeathConfig,
+  elapsed: number,
+): boolean {
+  return cfg.suddenDeathMinutes > 0 && elapsed >= cfg.suddenDeathMinutes * 60;
+}
+
+/** Whole seconds until Sudden Death starts; null when off or already on. */
+export function doomsdayClockSecondsToSuddenDeath(
+  cfg: DoomsdayClockSuddenDeathConfig,
+  elapsed: number,
+): number | null {
+  if (cfg.suddenDeathMinutes <= 0) return null;
+  const left = cfg.suddenDeathMinutes * 60 - Math.floor(elapsed);
+  return left > 0 ? left : null;
+}
+
 export interface DoomsdayClockWaveState {
   /** Required share right now, as a percent of the map (ramps during a wave). */
   currentPercent: number;

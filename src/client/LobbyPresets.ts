@@ -50,6 +50,7 @@ export const LobbyPresetConfigSchema = z.object({
   waterNukes: z.boolean().optional(),
   doomsdayClock: z.boolean().optional(),
   doomsdayClockSpeed: z.enum(DOOMSDAY_CLOCK_SPEEDS).optional(),
+  doomsdaySuddenDeathMinutes: z.number().int().min(0).max(120).optional(),
   gameSpeed: GameSpeedSchema.optional(),
   overtime: z.boolean().optional(),
   overtimeStartMinutes: z.number().int().min(1).max(120).optional(),
@@ -98,6 +99,24 @@ const FRIENDS_ROUND = {
   maxTimerValue: 60,
 } as const satisfies Partial<LobbyPresetConfig>;
 
+// Battle royale: the Doomsday Clock zone on its slow schedule (10 min grace,
+// then waves up to 35% of the map at minute 45), Sudden Death at minute 50
+// (only the territory leader survives) and the last side standing wins. The
+// 60 minute timer is only a fallback. No overtime: the zone decides.
+const BATTLE_ROYALE = {
+  difficulty: Difficulty.Medium,
+  bots: 0,
+  gameSpeed: "slow",
+  gameMode: GameMode.FFA,
+  teamCount: 2,
+  nations: "default",
+  doomsdayClock: true,
+  doomsdayClockSpeed: "slow",
+  doomsdaySuddenDeathMinutes: 50,
+  maxTimer: true,
+  maxTimerValue: 60,
+} as const satisfies Partial<LobbyPresetConfig>;
+
 export const BUILTIN_LOBBY_PRESETS: readonly LobbyPreset[] = [
   {
     name: "★ 2v2 Europa",
@@ -141,6 +160,26 @@ export const BUILTIN_LOBBY_PRESETS: readonly LobbyPreset[] = [
       gameMode: GameMode.FFA,
       teamCount: 2,
       nations: "default",
+    },
+  },
+  {
+    name: "★ Battle Royale Europa",
+    config: { ...BATTLE_ROYALE, gameMap: GameMapType.Europe },
+  },
+  {
+    name: "★ Battle Royale Weltkarte",
+    config: { ...BATTLE_ROYALE, gameMap: GameMapType.World },
+  },
+  {
+    name: "★ Battle Royale 2v2 Weltkarte",
+    config: {
+      ...BATTLE_ROYALE,
+      gameMap: GameMapType.World,
+      gameMode: GameMode.Team,
+      teamCount: Duos,
+      nations: "disabled",
+      donateGold: true,
+      donateTroops: true,
     },
   },
 ];
