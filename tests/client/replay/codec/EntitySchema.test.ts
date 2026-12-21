@@ -52,6 +52,7 @@ const basePlayer: PlayerState = {
   isDecaying: false,
   markedDoomsdayClockTick: -1,
   betrayals: 0,
+  country: null,
   hasSpawned: true,
   spawnTile: 4242,
   lastDeleteUnitTick: -1,
@@ -68,6 +69,7 @@ const basePlayer: PlayerState = {
 const playerAlternatives: { [K in keyof PlayerFields]: PlayerFields[K] } = {
   isAlive: false,
   isDisconnected: true,
+  country: "de",
   killedBy: "client_abc",
   deathPosition: 123_456,
   tilesOwned: 1205,

@@ -205,6 +205,12 @@ export class HeadsUpMessage extends LitElement implements Controller {
         ? translateText("heads_up_message.random_spawn_spectator")
         : translateText("heads_up_message.choose_spawn_spectator");
     }
+    if (
+      this.game.config().countryMode() &&
+      !this.game.config().isRandomSpawn()
+    ) {
+      return translateText("country_mode.pick_hint");
+    }
     return this.game.config().isRandomSpawn()
       ? translateText("heads_up_message.random_spawn")
       : translateText("heads_up_message.choose_spawn");

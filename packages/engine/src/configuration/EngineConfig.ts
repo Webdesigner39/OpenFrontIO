@@ -13,6 +13,7 @@ import { PlayerLike } from "@openfront/engine-api/game/ReadViews";
 import { TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { NukeType } from "@openfront/engine-api/StatsSchemas";
 import { Config } from "@openfront/engine-lib/configuration/Config";
+import { CountryStructure } from "@openfront/engine-lib/configuration/Countries";
 import { groundUnitStats } from "@openfront/engine-lib/configuration/GroundUnits";
 import { navalUnitStats } from "@openfront/engine-lib/configuration/NavalUnits";
 import { exp, log, pow2 } from "@openfront/engine-lib/DetMath";
@@ -167,7 +168,7 @@ export class EngineConfig extends Config {
   }
 
   spawnNations(): boolean {
-    return this._gameConfig.nations !== "disabled";
+    return this._gameConfig.nations !== "disabled" || this.countryMode();
   }
 
   bots(): number {
@@ -270,7 +271,8 @@ export class EngineConfig extends Config {
     }
     const distPenalty = citiesVisited * 5_000;
     const gold = Math.max(5000, baseGold - distPenalty);
-    return toInt(gold * this.goldMultiplierFor(player));
+    const trains = this.countryOf(player)?.trains ?? 1;
+    return toInt(gold * trains * this.goldMultiplierFor(player));
   }
 
   trainStationMinRange(): number {
@@ -284,7 +286,10 @@ export class EngineConfig extends Config {
     // Sigmoid: concave start, sharp S-curve middle, linear end - heavily punishes trades under range debuff.
     const debuff = this.tradeShipShortRangeDebuff();
     const baseGold = 75_000 / (1 + exp(-0.03 * (dist - debuff))) + 50 * dist;
-    return BigInt(Math.floor(baseGold * this.goldMultiplierFor(player)));
+    const trade = this.countryOf(player)?.trade ?? 1;
+    return BigInt(
+      Math.floor(baseGold * trade * this.goldMultiplierFor(player)),
+    );
   }
 
   /**
@@ -442,11 +447,12 @@ export class EngineConfig extends Config {
   // pace (Lenno War) scales the whole gold economy at once.
   private goldMultiplierFor(player: PlayerLike): number {
     const base = this.goldMultiplier();
+    const rate = this.gamePace() * (this.countryOf(player)?.gold ?? 1);
     const hc = this._gameConfig.hostCheats;
     if (hc?.goldMultiplier && player.isLobbyCreator()) {
-      return hc.goldMultiplier * this.gamePace();
+      return hc.goldMultiplier * rate;
     }
-    return base * this.gamePace();
+    return base * rate;
   }
 
   public conquerGoldAmount(captured: PlayerLike): Gold {
@@ -469,6 +475,15 @@ export class EngineConfig extends Config {
     return base;
   }
 
+  /** Build time of a structure in ticks, for the player building it. */
+  constructionTicks(type: UnitType, player: PlayerLike): Tick {
+    const ticks = this.unitInfo(type).constructionDuration ?? 0;
+    const factor =
+      this.countryOf(player)?.buildTime?.[type as CountryStructure] ?? 1;
+    return Math.round(ticks * factor);
+  }
+
+  // `types` starts with the type being priced; the rest raise its price too.
   private costWrapper(
     costFn: (units: number) => number,
     ...types: UnitType[]
@@ -486,7 +501,8 @@ export class EngineConfig extends Config {
           Math.min(player.unitsOwned(type), player.unitsConstructed(type)),
         0,
       );
-      return BigInt(costFn(numUnits + extraUnits));
+      const country = this.countryOf(player)?.cost?.[types[0]] ?? 1;
+      return BigInt(Math.round(costFn(numUnits + extraUnits) * country));
     };
   }
 

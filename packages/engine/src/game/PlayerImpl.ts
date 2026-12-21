@@ -204,6 +204,7 @@ export class PlayerImpl implements Player {
   private _isDisconnected = false;
   private _disconnectSnapshot: DisconnectSnapshot | null = null;
   private _playable = false;
+  private _country: string | null = null;
 
   /**
    * Last PlayerUpdate emitted for this player on the worker→main channel.
@@ -422,6 +423,7 @@ export class PlayerImpl implements Player {
       lastDeleteUnitTick: this.lastDeleteUnitTick,
       isLobbyCreator: this.isLobbyCreator(),
       playable: this._playable,
+      country: this._country,
     };
   }
 
@@ -749,6 +751,14 @@ export class PlayerImpl implements Player {
 
   setPlayable(playable: boolean): void {
     this._playable = playable;
+  }
+
+  country(): string | null {
+    return this._country;
+  }
+
+  setCountry(country: string | null): void {
+    this._country = country;
   }
 
   isAlive(): boolean {
@@ -2064,6 +2074,7 @@ export class PlayerImpl implements Player {
         ? { ...this._disconnectSnapshot }
         : null,
       playable: this._playable,
+      country: this._country,
       // Never assigned until the first PlayerExecution tick; keep that apart
       // from an explicit null.
       largestClusterBoundingBox: box
@@ -2142,6 +2153,7 @@ export class PlayerImpl implements Player {
       ? { ...s.disconnectSnapshot }
       : null;
     this._playable = s.playable;
+    this._country = s.country;
     this.lastSentUpdate = undefined;
     const box = s.largestClusterBoundingBox;
     this.largestClusterBoundingBox = box
@@ -2157,10 +2169,12 @@ export class PlayerImpl implements Player {
 
 export const PlayerSnapshot = snapshotType({
   name: "Player",
-  version: 2,
+  version: 3,
   migrations: {
     // v1 had no scenario nations, so none was playable.
     1: (d) => ({ ...d, playable: false }),
+    // v2 had no nations mode.
+    2: (d) => ({ ...d, country: null }),
   },
   schema: z.object({
     smallID: zInt(),
@@ -2221,6 +2235,7 @@ export const PlayerSnapshot = snapshotType({
       })
       .nullable(),
     playable: z.boolean(),
+    country: z.string().nullable(),
     largestClusterBoundingBox: z
       .object({ minX: zInt(), minY: zInt(), maxX: zInt(), maxY: zInt() })
       .nullable()

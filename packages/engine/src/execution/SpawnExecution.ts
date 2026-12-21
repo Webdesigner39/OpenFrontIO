@@ -10,6 +10,7 @@ import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import { zNum, zRandom } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { simpleHash } from "@openfront/engine-lib/Util";
 import { z } from "zod";
+import { freeCountries, takeCountry } from "../game/CountryStart";
 import { Execution, Game, Player } from "../game/Game";
 import {
   PlayerInfoSchema,
@@ -91,6 +92,16 @@ export class SpawnExecution implements Execution {
       return;
     }
 
+    // Nations mode: a human takes over a whole country. Only once all are
+    // taken do the rest spawn on free land like everyone else.
+    if (player.type() === PlayerType.Human && freeCountries(this.mg, player)) {
+      const tile = this.mg.config().isRandomSpawn() ? undefined : this.tile;
+      if (takeCountry(this.mg, player, tile, this.random)) {
+        this.endSingleplayerSpawnPhase();
+      }
+      return;
+    }
+
     const prevTiles = Array.from(player.tiles());
     prevTiles.forEach((t) => player.relinquish(t));
     const spawn = this.getSpawn(
@@ -117,6 +128,10 @@ export class SpawnExecution implements Execution {
     player.setSpawnTile(spawn.center);
     this.mg.stats().recordSpawnTile(player, spawn.center);
 
+    this.endSingleplayerSpawnPhase();
+  }
+
+  private endSingleplayerSpawnPhase(): void {
     if (
       this.mg.config().gameConfig().gameType === GameType.Singleplayer &&
       this.playerInfo.playerType === PlayerType.Human

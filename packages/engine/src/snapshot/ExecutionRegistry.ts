@@ -7,6 +7,7 @@ import { AttackExecutionSnapshot } from "../execution/AttackExecution";
 import { BoatRetreatExecutionSnapshot } from "../execution/BoatRetreatExecution";
 import { CityExecutionSnapshot } from "../execution/CityExecution";
 import { ConstructionExecutionSnapshot } from "../execution/ConstructionExecution";
+import { CountryStartExecutionSnapshot } from "../execution/CountryStartExecution";
 import { DefensePostExecutionSnapshot } from "../execution/DefensePostExecution";
 import { DeleteUnitExecutionSnapshot } from "../execution/DeleteUnitExecution";
 import { DonateGoldExecutionSnapshot } from "../execution/DonateGoldExecution";
@@ -92,6 +93,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   SAMMissileExecutionSnapshot,
   ShellExecutionSnapshot,
   SpawnExecutionSnapshot,
+  CountryStartExecutionSnapshot,
   SpawnTimerExecutionSnapshot,
   GroundUnitExecutionSnapshot,
   TargetPlayerExecutionSnapshot,

@@ -2757,5 +2757,78 @@
     "you_won": "Du hast gewonnen!",
     "your_team": "Dein Team hat gewonnen!",
     "youtube_tutorial": "Brauchst du Hilfe?"
+  },
+  "country_mode": {
+    "description": "Echte Länder: Jeder übernimmt ein Land mit echten Grenzen, Städten und Häfen. Jedes hat eigene Stärken und Schwächen.",
+    "off": "Freier Start",
+    "on": "Echte Länder",
+    "pick": "Wähle dein Land",
+    "pick_hint": "Wähle ein Land aus der Liste oder auf der Karte",
+    "take": "Übernehmen",
+    "taken": "Vergeben",
+    "title": "Start",
+    "yours": "Du"
+  },
+  "country": {
+    "au": {
+      "name": "Australien",
+      "strength": "U-Boote 40 % billiger mit 25 % mehr Schaden, 20 % mehr Einkommen, verlustreich anzugreifen",
+      "weakness": "Wenig Bevölkerung, Truppen wachsen 20 % langsamer nach"
+    },
+    "br": {
+      "name": "Brasilien",
+      "strength": "Riesiges Land, 20 % mehr Einkommen, im Dschungel helfen feindliche Panzer nicht",
+      "weakness": "Langsame Angriffe, wenige Städte und am Anfang keine Fabrik"
+    },
+    "de": {
+      "name": "Deutschland",
+      "strength": "Beste Panzer: 25 % billiger und 25 % mehr Schaden. Starke Industrie und Bahn",
+      "weakness": "Mittellage: von allen Seiten angreifbar und leichter zu überrennen"
+    },
+    "eg": {
+      "name": "Ägypten",
+      "strength": "Wüste bremst Angreifer um 35 %, 40 % mehr Handelsgold",
+      "weakness": "20 % weniger Einkommen, durchschnittliche Armee"
+    },
+    "fr": {
+      "name": "Frankreich",
+      "strength": "Artillerie 25 % billiger mit 20 % mehr Schaden, günstige Verteidigungsposten, Truppen wachsen schnell",
+      "weakness": "Langsame Angriffe, viele Nachbarn"
+    },
+    "gb": {
+      "name": "Großbritannien",
+      "strength": "Kriegsschiffe 25 % billiger und stärker, 30 % mehr Handelsgold, schwer anzugreifen",
+      "weakness": "10 % kleinere Armee, jeder Krieg braucht Schiffe"
+    },
+    "it": {
+      "name": "Italien",
+      "strength": "Baut Städte und Häfen 25 % schneller, 25 % mehr Handelsgold, günstige U-Boote",
+      "weakness": "Schwache Panzer, lange Küste"
+    },
+    "jp": {
+      "name": "Japan",
+      "strength": "Baut 30 % schneller, starke Kriegsschiffe und Zerstörer, 60 % mehr Handelsgold",
+      "weakness": "20 % weniger Einkommen, abhängig von seinen Häfen"
+    },
+    "pt": {
+      "name": "Portugal",
+      "strength": "Schiffe 25 % billiger, Häfen doppelt so schnell gebaut, 50 % mehr Handelsgold",
+      "weakness": "Klein, schwache Armee, teure Panzer"
+    },
+    "ru": {
+      "name": "Russland",
+      "strength": "Riesige Armee, Infanterie 40 % billiger, Winter bremst Angreifer um 35 %",
+      "weakness": "25 % weniger Einkommen, langsamer Bau, schwache und teure Marine"
+    },
+    "tr": {
+      "name": "Türkei",
+      "strength": "Gebirge bremst Angreifer um 20 %, Infanterie und Verteidigungsposten 20 % billiger",
+      "weakness": "10 % weniger Einkommen, Grenzen auf drei Seiten"
+    },
+    "us": {
+      "name": "USA",
+      "strength": "30 % mehr Einkommen, günstige Flugabwehr, zwei Ozeane Abstand",
+      "weakness": "Truppen wachsen langsamer nach, jeder Krieg braucht Schiffe"
+    }
   }
 }

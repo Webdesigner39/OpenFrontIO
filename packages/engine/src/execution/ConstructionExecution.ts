@@ -89,7 +89,6 @@ export class ConstructionExecution implements Execution {
 
   tick(ticks: number): void {
     if (this.structure === null) {
-      const info = this.mg.unitInfo(this.constructionType);
       // For non-structure units (nukes/warship), charge once and delegate to specialized executions.
       const isStructure = this.isStructure(this.constructionType);
       if (!isStructure) {
@@ -111,7 +110,9 @@ export class ConstructionExecution implements Execution {
         spawnTile,
         {},
       );
-      const duration = info.constructionDuration ?? 0;
+      const duration = this.mg
+        .config()
+        .constructionTicks(this.constructionType, this.player);
       if (duration > 0) {
         this.structure.setUnderConstruction(true);
         this.ticksUntilComplete = duration;

@@ -52,6 +52,7 @@ export const LobbyPresetConfigSchema = z.object({
   doomsdayClockSpeed: z.enum(DOOMSDAY_CLOCK_SPEEDS).optional(),
   doomsdaySuddenDeathMinutes: z.number().int().min(0).max(120).optional(),
   gameSpeed: GameSpeedSchema.optional(),
+  countryMode: z.boolean().optional(),
   overtime: z.boolean().optional(),
   overtimeStartMinutes: z.number().int().min(1).max(120).optional(),
 
@@ -136,6 +137,28 @@ export const BUILTIN_LOBBY_PRESETS: readonly LobbyPreset[] = [
       gameMode: GameMode.Team,
       teamCount: Duos,
       nations: "disabled",
+    },
+  },
+  {
+    name: "★ Nationen Europa",
+    config: {
+      ...FRIENDS_ROUND,
+      gameMap: GameMapType.Europe,
+      gameMode: GameMode.FFA,
+      teamCount: 2,
+      nations: "default",
+      countryMode: true,
+    },
+  },
+  {
+    name: "★ Nationen Weltkarte",
+    config: {
+      ...FRIENDS_ROUND,
+      gameMap: GameMapType.World,
+      gameMode: GameMode.FFA,
+      teamCount: 2,
+      nations: "default",
+      countryMode: true,
     },
   },
   {

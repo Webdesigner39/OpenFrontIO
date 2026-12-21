@@ -289,6 +289,9 @@ export const GameConfigSchema = z.compile(
     doomsdayClock: DoomsdayClockConfigSchema.optional(),
     overtime: OvertimeConfigSchema.optional(),
     gameSpeed: GameSpeedSchema.optional(),
+    // Lenno War nations mode: players take over real countries
+    // (engine-lib Countries.ts). Ignored on maps without borders.
+    countryMode: z.boolean().optional(),
     publicGameModifiers: z
       .object({
         isCompact: z.boolean().optional(),

@@ -73,3 +73,40 @@ export function frontSupport(
   }
   return { cost, loss };
 }
+
+/**
+ * Everything beyond terrain and numbers that shapes an attack on one tile:
+ * the ground units around it and, in nations mode, the attacker's pace and
+ * the defender's home land (Countries.ts). Undefined when nothing applies.
+ */
+export function attackSupport(
+  mg: Game,
+  tile: TileRef,
+  attacker: Player,
+  defender: Player,
+  flags: SupportFlags | null,
+): { cost: number; loss: number } | undefined {
+  const config = mg.config();
+  const defending = config.countryOf(defender);
+  const home =
+    defending?.home !== undefined &&
+    config.countryBorders()?.countryAt(mg, tile) === defender.country()
+      ? defending.home
+      : undefined;
+  const pace = config.countryOf(attacker)?.attackSpeed ?? 1;
+  if (flags === null && home === undefined && pace === 1) return undefined;
+  const units =
+    flags === null
+      ? { cost: 1, loss: 1 }
+      : frontSupport(
+          mg,
+          tile,
+          attacker,
+          defender,
+          home?.noTanks ? { ...flags, tank: false } : flags,
+        );
+  return {
+    cost: (units.cost * (home?.slow ?? 1)) / pace,
+    loss: units.loss * (home?.losses ?? 1),
+  };
+}

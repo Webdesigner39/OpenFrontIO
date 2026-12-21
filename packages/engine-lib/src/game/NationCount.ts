@@ -5,6 +5,7 @@ import {
   HumansVsNations,
 } from "@openfront/engine-api/game/GameTypes";
 import { GameConfig } from "@openfront/engine-api/Schemas";
+import { countriesOn, hasCountries, replacedNations } from "./CountryBorders";
 
 // Which nations a game gets: the rules createNationsForGame (engine
 // NationCreation.ts) follows, here so code outside the simulation can count
@@ -58,6 +59,15 @@ export function nationCountForGame(
   manifestNationCount: number,
   numHumans: number,
 ): number {
+  // Nations mode: the playable countries, and as many others as usual out of
+  // the map's nations that are not inside one of them.
+  if (config.countryMode === true && hasCountries(config.gameMap)) {
+    const others = manifestNationCount - replacedNations(config.gameMap).length;
+    return (
+      countriesOn(config.gameMap).length +
+      nationCountForGame({ ...config, countryMode: false }, others, numHumans)
+    );
+  }
   const pick = nationPickForGame(config, manifestNationCount, numHumans);
   switch (pick.kind) {
     case "none":

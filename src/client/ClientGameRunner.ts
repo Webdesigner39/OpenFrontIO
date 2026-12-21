@@ -40,6 +40,7 @@ import { isDesktopShell } from "./DesktopShell";
 import { GameHealth } from "./GameHealth";
 import { GameMetrics } from "./GameMetrics";
 import { createRenderer, GameRenderer } from "./hud/GameRenderer";
+import { SelectCountryEvent } from "./hud/layers/CountryPicker";
 import { GameHealthIndicators } from "./hud/layers/GameHealthIndicators";
 import { goldRateTracker } from "./hud/layers/lib/GoldRateTracker";
 import { OnboardingOverlay } from "./hud/layers/OnboardingOverlay";
@@ -1427,6 +1428,17 @@ export class ClientGameRunner {
     }
     console.log(`clicked cell ${cell}`);
     const tile = this.gameView.ref(cell.x, cell.y);
+    // Lenno War nations mode: a click on a country shows it in the picker.
+    if (this.gameView.inSpawnPhase()) {
+      const country = this.gameView
+        .config()
+        .countryBorders()
+        ?.countryAt(this.gameView, tile);
+      if (country && this.gameView.isLand(tile)) {
+        this.eventBus.emit(new SelectCountryEvent(country));
+        return;
+      }
+    }
     if (
       this.gameView.isLand(tile) &&
       !this.gameView.hasOwner(tile) &&

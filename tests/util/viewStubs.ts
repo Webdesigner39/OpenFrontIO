@@ -149,6 +149,7 @@ export function makePlayerUpdate(
     alliances: [],
     hasSpawned: true,
     betrayals: 0,
+    country: null,
     lastDeleteUnitTick: 0,
     isLobbyCreator: false,
     ...overrides,

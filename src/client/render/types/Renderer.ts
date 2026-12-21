@@ -81,6 +81,8 @@ export interface PlayerState {
   isDecaying: boolean;
   markedDoomsdayClockTick: number;
   betrayals: number;
+  /** Nations mode: the country this player leads (engine-lib Countries.ts). */
+  country: string | null;
   hasSpawned: boolean;
   /** TileRef the player picked as their spawn (undefined if not yet spawned). */
   spawnTile?: number;

@@ -44,6 +44,7 @@ import { simpleHash } from "@openfront/engine-lib/Util";
 import { EngineConfig } from "./configuration/EngineConfig";
 import { applyEditorCommand } from "./editor/EditorCommands";
 import { structureExecution } from "./execution/ConstructionExecution";
+import { CountryStartExecution } from "./execution/CountryStartExecution";
 import { DoomsdayClockExecution } from "./execution/DoomsdayClockExecution";
 import { Executor } from "./execution/ExecutionManager";
 import { GroundUnitExecution } from "./execution/GroundUnitExecution";
@@ -259,6 +260,14 @@ export class GameRunner {
   init() {
     if (this.game.config().gameConfig().gameType !== GameType.Singleplayer) {
       this.game.addExecution(new SpawnTimerExecution());
+    }
+    // First of all: everyone else spawns around the countries.
+    if (this.game.config().countryMode()) {
+      this.game.addExecution(
+        new CountryStartExecution(
+          new PseudoRandom(simpleHash(this.execManager.gameID()) + 7),
+        ),
+      );
     }
     if (this.game.config().spawnNations()) {
       this.game.addExecution(...this.execManager.nationExecutions());

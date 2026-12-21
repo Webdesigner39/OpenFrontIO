@@ -33,7 +33,7 @@ import type {
 } from "../snapshot/SnapshotContext";
 import { FlatBinaryHeap } from "./utils/FlatBinaryHeap"; // adjust path if needed
 import {
-  frontSupport,
+  attackSupport,
   supportFlags,
   type SupportFlags,
 } from "./utils/FrontSupport";
@@ -419,9 +419,9 @@ export class AttackExecution implements Execution {
         : null,
       borderSize,
       support:
-        support === null || defender === null
+        defender === null
           ? undefined
-          : frontSupport(this.mg, tile, this._owner, defender, support),
+          : attackSupport(this.mg, tile, this._owner, defender, support),
     };
   }
 

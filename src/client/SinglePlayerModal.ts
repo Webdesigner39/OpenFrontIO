@@ -13,6 +13,7 @@ import {
   MAX_BOTS,
   TeamCountConfig,
 } from "@openfront/engine-api/Schemas";
+import { hasCountries } from "@openfront/engine-lib/game/CountryBorders";
 import { DoomsdayClockSpeed } from "@openfront/engine-lib/game/DoomsdayClock";
 import { UserMeResponse } from "@openfront/shared/ApiSchemas";
 import { assetUrl } from "@openfront/shared/AssetUrls";
@@ -261,6 +262,7 @@ export class SinglePlayerModal extends BaseModal {
   @state() private doomsdayClock: boolean = DEFAULT_OPTIONS.doomsdayClock;
   @state() private doomsdayClockSpeed: DoomsdayClockSpeed =
     DEFAULT_OPTIONS.doomsdayClockSpeed;
+  @state() private countryMode = false;
   @state() private gameSpeed: GameSpeed = DEFAULT_OPTIONS.gameSpeed;
   @state() private doomsdaySuddenDeathMinutes: number =
     DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
@@ -612,6 +614,9 @@ export class SinglePlayerModal extends BaseModal {
               gameSpeed: {
                 selected: this.gameSpeed,
               },
+              countryMode: hasCountries(this.selectedMap)
+                ? { selected: this.countryMode }
+                : undefined,
               options: {
                 bots: {
                   value: this.bots,
@@ -672,6 +677,7 @@ export class SinglePlayerModal extends BaseModal {
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @game-speed-selected=${this.handleConfigGameSpeedSelected}
+            @country-mode-selected=${this.handleConfigCountryModeSelected}
             @sudden-death-selected=${this.handleConfigSuddenDeathSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
@@ -865,6 +871,7 @@ export class SinglePlayerModal extends BaseModal {
     this.doomsdayClock = DEFAULT_OPTIONS.doomsdayClock;
     this.doomsdayClockSpeed = DEFAULT_OPTIONS.doomsdayClockSpeed;
     this.gameSpeed = DEFAULT_OPTIONS.gameSpeed;
+    this.countryMode = false;
     this.doomsdaySuddenDeathMinutes =
       DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
     this.overtime = DEFAULT_OPTIONS.overtime;
@@ -915,6 +922,7 @@ export class SinglePlayerModal extends BaseModal {
       doomsdayClockSpeed: this.doomsdayClockSpeed,
       doomsdaySuddenDeathMinutes: this.doomsdaySuddenDeathMinutes,
       gameSpeed: this.gameSpeed,
+      countryMode: this.countryMode,
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
     };
@@ -945,6 +953,7 @@ export class SinglePlayerModal extends BaseModal {
     this.doomsdayClock = config.doomsdayClock ?? false;
     this.doomsdayClockSpeed = config.doomsdayClockSpeed ?? "normal";
     this.gameSpeed = config.gameSpeed ?? DEFAULT_OPTIONS.gameSpeed;
+    this.countryMode = config.countryMode ?? false;
     this.doomsdaySuddenDeathMinutes =
       config.doomsdaySuddenDeathMinutes ??
       DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
@@ -1043,6 +1052,11 @@ export class SinglePlayerModal extends BaseModal {
   private handleConfigSuddenDeathSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ minutes: number }>;
     this.doomsdaySuddenDeathMinutes = customEvent.detail.minutes;
+  };
+
+  private handleConfigCountryModeSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ enabled: boolean }>;
+    this.countryMode = customEvent.detail.enabled;
   };
 
   private handleConfigGameSpeedSelected = (e: Event) => {
@@ -1428,6 +1442,7 @@ export class SinglePlayerModal extends BaseModal {
               : {}),
             ...(this.waterNukes ? { waterNukes: true } : {}),
             gameSpeed: this.gameSpeed,
+            countryMode: this.countryMode && hasCountries(this.selectedMap),
             ...(this.doomsdayClock
               ? {
                   doomsdayClock: {

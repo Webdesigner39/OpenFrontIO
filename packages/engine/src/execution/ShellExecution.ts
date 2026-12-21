@@ -124,6 +124,10 @@ export class ShellExecution implements Execution {
       );
     }
 
+    // Nations mode: some countries' units hit harder than others'.
+    const country = this.mg.config().countryOf(this.ownerUnit.owner());
+    baseDamage = Math.round(baseDamage * (country?.damage?.[shooter] ?? 1));
+
     const roll = this.random.nextInt(1, 6);
     let damageMultiplier = (roll - 1) * 25 + 200;
 

@@ -354,6 +354,9 @@ export interface Player extends PlayerLike {
   /** A scenario nation a human may be assigned (docs/ScenarioEditor.md). */
   playable(): boolean;
   setPlayable(playable: boolean): void;
+  /** Nations mode: the country this player leads (Countries.ts). */
+  country(): string | null;
+  setCountry(country: string | null): void;
 
   // State & Properties
   isAlive(): boolean;

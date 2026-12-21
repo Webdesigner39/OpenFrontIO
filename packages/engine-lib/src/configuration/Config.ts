@@ -1,5 +1,7 @@
 import {
   Difficulty,
+  GameMapSize,
+  GameMapType,
   GameType,
   PlayerType,
   Tick,
@@ -9,8 +11,14 @@ import {
 import { PlayerLike } from "@openfront/engine-api/game/ReadViews";
 import { GameConfig, GameSpeed } from "@openfront/engine-api/Schemas";
 import { pow } from "../DetMath";
+import {
+  countryBorders,
+  CountryBorders,
+  hasCountries,
+} from "../game/CountryBorders";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
 import { assertNever } from "../Util";
+import { COUNTRIES, Country, CountryId } from "./Countries";
 import { groundUnitStats } from "./GroundUnits";
 import { navalUnitStats } from "./NavalUnits";
 
@@ -179,6 +187,38 @@ export class Config {
   /** Lenno War: economy/expansion multiplier for this game (see GAME_PACE). */
   gamePace(): number {
     return GAME_PACE[this._gameConfig.gameSpeed ?? "normal"];
+  }
+
+  /** Nations mode: players lead real countries (Countries.ts). */
+  countryMode(): boolean {
+    return (
+      this._gameConfig.countryMode === true &&
+      hasCountries(this._gameConfig.gameMap)
+    );
+  }
+
+  /** The original borders of this game's countries, null outside nations mode. */
+  countryBorders(): CountryBorders | null {
+    if (!this.countryMode()) return null;
+    return countryBorders(
+      this._gameConfig.gameMap,
+      this._gameConfig.gameMapSize === GameMapSize.Compact,
+    );
+  }
+
+  /** The country a player leads, with its strengths and weaknesses. */
+  countryOf(player: PlayerLike): Country | null {
+    const id = player.country?.() ?? null;
+    if (id === null) return null;
+    return COUNTRIES[id as CountryId] ?? null;
+  }
+
+  private countryTroops(player: PlayerLike): number {
+    const troops = this.countryOf(player)?.troops ?? 1;
+    if (typeof troops === "number") return troops;
+    return this._gameConfig.gameMap === GameMapType.Europe
+      ? troops.Europe
+      : troops.World;
   }
 
   // Construction time for a base duration in ticks, stretched by the pace.
@@ -387,7 +427,8 @@ export class Config {
     const maxTroops =
       player.type() === PlayerType.Human && this.hasInfiniteTroopsFor(player)
         ? 1_000_000_000
-        : 2 * (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) + cityTroops;
+        : (2 * (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) + cityTroops) *
+          this.countryTroops(player);
 
     // The tutorial's nation and tribe never spend troops on attacks: at their
     // usual cap they'd bank more than a new player could beat.
@@ -424,7 +465,7 @@ export class Config {
 
     const ratio = 1 - player.troops() / max;
     toAdd *= ratio;
-    toAdd *= this.gamePace();
+    toAdd *= this.gamePace() * (this.countryOf(player)?.growth ?? 1);
 
     if (player.type() === PlayerType.Bot) {
       toAdd *= 0.5;

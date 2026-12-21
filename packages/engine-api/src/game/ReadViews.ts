@@ -23,6 +23,8 @@ export interface PlayerLike {
   isPlayer(): boolean;
   type(): PlayerType;
   isLobbyCreator(): boolean;
+  /** Nations mode: the id of the country this player leads, else null. */
+  country?(): string | null;
   numTilesOwned(): number;
   troops(): number;
   gold(): Gold;

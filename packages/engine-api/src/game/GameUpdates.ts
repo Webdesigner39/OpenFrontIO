@@ -290,6 +290,8 @@ export interface PlayerUpdate {
   isLobbyCreator?: boolean;
   /** Scenario nations: a human may be assigned this one. */
   playable?: boolean;
+  /** Nations mode: the id of the country this player leads. */
+  country?: string | null;
 }
 
 export interface AllianceView {

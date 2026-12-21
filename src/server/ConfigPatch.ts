@@ -31,6 +31,7 @@ const COPIED_KEYS = [
   "doomsdayClock",
   "overtime",
   "gameSpeed",
+  "countryMode",
   "anonymizeNames",
   "nameReveals",
   "nameRevealPublicIds",

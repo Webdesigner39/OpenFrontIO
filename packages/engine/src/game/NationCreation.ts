@@ -1,5 +1,6 @@
 import {
   Cell,
+  GameMapSize,
   Nation,
   PlayerInfo,
   PlayerType,
@@ -9,6 +10,11 @@ import {
   Nation as ManifestNation,
 } from "@openfront/engine-api/game/MapFiles";
 import { GameStartInfo } from "@openfront/engine-api/Schemas";
+import { COUNTRIES } from "@openfront/engine-lib/configuration/Countries";
+import {
+  countryBorders,
+  replacedNations,
+} from "@openfront/engine-lib/game/CountryBorders";
 import { nationPickForGame } from "@openfront/engine-lib/game/NationCount";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 
@@ -43,6 +49,36 @@ export function createNationsForGame(
         n.flag ?? null,
       ),
     );
+
+  const { countryMode, gameMap, gameMapSize } = gameStart.config;
+  const borders =
+    countryMode === true
+      ? countryBorders(gameMap, gameMapSize === GameMapSize.Compact)
+      : null;
+  if (borders !== null) {
+    // Nations mode: every playable country, run by an AI until a human takes
+    // it over, then the usual nations from the rest of the map.
+    const countries = borders.countries.map((id) => {
+      const { name, flag, start } = COUNTRIES[id];
+      const { x, y } = borders.position(start[0].lat, start[0].lon);
+      return toNation({ name, flag, coordinates: [x, y] });
+    });
+    const replaced = replacedNations(gameMap);
+    const outside = (n: { name: string }) => !replaced.includes(n.name);
+    return [
+      ...countries,
+      ...createNationsForGame(
+        {
+          ...gameStart,
+          config: { ...gameStart.config, countryMode: false },
+        },
+        (manifestNations ?? []).filter(outside),
+        additionalNations.filter(outside),
+        numHumans,
+        random,
+      ),
+    ];
+  }
 
   // `?.`: a manifest can leave out `nations` (the plains test map does),
   // which only a game with nations disabled gets away with.

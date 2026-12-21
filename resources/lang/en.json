@@ -1047,6 +1047,79 @@
     "verified_name": "Verified username",
     "verified_name_info": "Your username is reserved for your account and shows a verified badge in-game."
   },
+  "country": {
+    "au": {
+      "name": "Australia",
+      "strength": "Submarines 40% cheaper with 25% more damage, 20% more income, costly to invade",
+      "weakness": "Few people, troops grow back 20% slower"
+    },
+    "br": {
+      "name": "Brazil",
+      "strength": "Vast land, 20% more income, enemy tanks don't help in the jungle",
+      "weakness": "Slow attacks, few cities and no factories to start with"
+    },
+    "de": {
+      "name": "Germany",
+      "strength": "Best tanks: 25% cheaper and 25% more damage. Strong industry and trains",
+      "weakness": "In the middle of everyone, its land is easier to overrun"
+    },
+    "eg": {
+      "name": "Egypt",
+      "strength": "Desert slows attackers by 35%, 40% more trade income",
+      "weakness": "20% less income, ordinary army"
+    },
+    "fr": {
+      "name": "France",
+      "strength": "Artillery 25% cheaper with 20% more damage, cheap defense posts, troops grow fast",
+      "weakness": "Slow attacks, borders with many neighbours"
+    },
+    "gb": {
+      "name": "United Kingdom",
+      "strength": "Warships 25% cheaper and stronger, 30% more trade income, hard to invade",
+      "weakness": "10% smaller army, every war needs ships"
+    },
+    "it": {
+      "name": "Italy",
+      "strength": "Builds cities and ports 25% faster, 25% more trade income, cheap submarines",
+      "weakness": "Weak tanks, long coast to defend"
+    },
+    "jp": {
+      "name": "Japan",
+      "strength": "Builds 30% faster, strong warships and destroyers, 60% more trade income",
+      "weakness": "20% less income, depends on its ports"
+    },
+    "pt": {
+      "name": "Portugal",
+      "strength": "Ships 25% cheaper, ports built twice as fast, 50% more trade income",
+      "weakness": "Small, weak army, expensive tanks"
+    },
+    "ru": {
+      "name": "Russia",
+      "strength": "Huge army, infantry 40% cheaper, winter slows attackers by 35%",
+      "weakness": "25% less income, slow construction, weak and expensive navy"
+    },
+    "tr": {
+      "name": "Türkiye",
+      "strength": "Mountains slow attackers by 20%, infantry and defense posts 20% cheaper",
+      "weakness": "10% less income, borders on three sides"
+    },
+    "us": {
+      "name": "United States",
+      "strength": "30% more income, cheap SAM launchers, two oceans of distance",
+      "weakness": "Troops grow back slower, every war needs ships"
+    }
+  },
+  "country_mode": {
+    "description": "Real countries: everyone takes over a country with its real borders, cities and ports. Each has its own strengths and weaknesses.",
+    "off": "Free start",
+    "on": "Real countries",
+    "pick": "Pick your country",
+    "pick_hint": "Pick a country from the list or on the map",
+    "take": "Take over",
+    "taken": "Taken",
+    "title": "Start",
+    "yours": "You"
+  },
   "creator_code": {
     "change": "Change",
     "confirm_lock": "Confirm — locks for 7 days",

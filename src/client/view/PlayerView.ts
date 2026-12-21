@@ -491,6 +491,14 @@ export class PlayerView implements PlayerLike {
     return this.smallID() === this.game.myPlayer()?.smallID();
   }
 
+  spawnTile(): TileRef | undefined {
+    return this.state.spawnTile;
+  }
+
+  country(): string | null {
+    return this.state.country;
+  }
+
   isLobbyCreator(): boolean {
     return this.static.isLobbyCreator;
   }

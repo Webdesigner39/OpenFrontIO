@@ -12,6 +12,7 @@ import {
   MAX_BOTS,
   TeamCountConfig,
 } from "@openfront/engine-api/Schemas";
+import { hasCountries } from "@openfront/engine-lib/game/CountryBorders";
 import { DoomsdayClockSpeed } from "@openfront/engine-lib/game/DoomsdayClock";
 import { GameEnv } from "@openfront/shared/configuration/Env";
 import { EventBus } from "@openfront/shared/EventBus";
@@ -125,6 +126,7 @@ export class HostLobbyModal extends BaseModal {
   @state() private overtime: boolean = false;
   @state() private overtimeStartMinutes: number | undefined = undefined;
   // Lenno War: slow by default, for 45-60 minute rounds.
+  @state() private countryMode = false;
   @state() private gameSpeed: GameSpeed = "slow";
   @state() private anonymizeNames: boolean = false;
   @state() private nameReveals: string[] = [];
@@ -729,6 +731,9 @@ export class HostLobbyModal extends BaseModal {
               gameSpeed: {
                 selected: this.gameSpeed,
               },
+              countryMode: hasCountries(this.selectedMap)
+                ? { selected: this.countryMode }
+                : undefined,
               options: {
                 bots: {
                   value: this.bots,
@@ -828,6 +833,7 @@ export class HostLobbyModal extends BaseModal {
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @game-speed-selected=${this.handleConfigGameSpeedSelected}
+            @country-mode-selected=${this.handleConfigCountryModeSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
             @option-toggle-changed=${this.handleConfigOptionToggleChanged}
@@ -1143,6 +1149,7 @@ export class HostLobbyModal extends BaseModal {
     this.overtime = false;
     this.overtimeStartMinutes = undefined;
     this.gameSpeed = "slow";
+    this.countryMode = false;
     this.anonymizeNames = false;
     this.nameReveals = [];
     this.whitelistEnabled = false;
@@ -1207,6 +1214,12 @@ export class HostLobbyModal extends BaseModal {
   private handleConfigSuddenDeathSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ minutes: number }>;
     this.doomsdaySuddenDeathMinutes = customEvent.detail.minutes;
+    void this.putGameConfig();
+  };
+
+  private handleConfigCountryModeSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ enabled: boolean }>;
+    this.countryMode = customEvent.detail.enabled;
     void this.putGameConfig();
   };
 
@@ -1803,6 +1816,7 @@ export class HostLobbyModal extends BaseModal {
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
       gameSpeed: this.gameSpeed,
+      countryMode: this.countryMode,
       spawnImmunity: this.spawnImmunity,
       spawnImmunityDurationMinutes: this.spawnImmunityDurationMinutes,
       playerLimit: this.playerLimit,
@@ -1852,6 +1866,7 @@ export class HostLobbyModal extends BaseModal {
     this.overtime = config.overtime ?? false;
     this.overtimeStartMinutes = config.overtimeStartMinutes;
     this.gameSpeed = config.gameSpeed ?? "slow";
+    this.countryMode = config.countryMode ?? false;
 
     if (config.spawnImmunity !== undefined) {
       this.spawnImmunity = config.spawnImmunity;
@@ -2038,6 +2053,7 @@ export class HostLobbyModal extends BaseModal {
                 }
               : { enabled: false },
             gameSpeed: this.gameSpeed,
+            countryMode: this.countryMode && hasCountries(this.selectedMap),
             anonymizeNames: this.anonymizeNames,
             nameReveals: this.nameReveals,
             allowedPublicIds: this.whitelistEnabled

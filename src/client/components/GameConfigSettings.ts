@@ -141,6 +141,7 @@ const MODE_ICON = svg`<path
 />`;
 
 // Lenno War: game pace (a clock face).
+const COUNTRY_ICON = svg`<path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8" d="M5 21V4m0 0c4-2 7 2 14 0v10c-7 2-10-2-14 0" />`;
 const SPEED_ICON = svg`<path
   fill-rule="evenodd"
   d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z"
@@ -222,6 +223,10 @@ export interface GameConfigSettingsData {
   // Lenno War: shown as its own section when set.
   gameSpeed?: {
     selected: GameSpeed;
+  };
+  // Lenno War nations mode: set only on maps with real country borders.
+  countryMode?: {
+    selected: boolean;
   };
   options: {
     bots: {
@@ -366,6 +371,30 @@ export class GameConfigSettings extends LitElement {
         </div>
         <p class="text-xs text-white/50 text-center">
           ${translateText("game_speed.description")}
+        </p>
+      `,
+    );
+  }
+
+  private renderCountryModeSection(selected: boolean): TemplateResult {
+    return renderSection(
+      COUNTRY_ICON,
+      "text-amber-300",
+      "bg-amber-500/20",
+      "country_mode.title",
+      html`
+        <div class="grid grid-cols-2 gap-4">
+          ${[false, true].map((enabled) =>
+            renderTextCardButton(
+              translateText(enabled ? "country_mode.on" : "country_mode.off"),
+              selected === enabled,
+              () => this.emit("country-mode-selected", { enabled }),
+              "py-6 text-center",
+            ),
+          )}
+        </div>
+        <p class="text-xs text-white/50 text-center">
+          ${translateText("country_mode.description")}
         </p>
       `,
     );
@@ -678,6 +707,11 @@ export class GameConfigSettings extends LitElement {
                     </div>
                   </section>
                 `
+          }
+          ${
+            settings.countryMode
+              ? this.renderCountryModeSection(settings.countryMode.selected)
+              : nothing
           }
           ${
             settings.gameSpeed

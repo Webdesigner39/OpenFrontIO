@@ -20,6 +20,7 @@ import {
 } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { assertNever, simpleHash } from "@openfront/engine-lib/Util";
 import { z } from "zod";
+import { countryOfNation } from "../game/CountryStart";
 import { Execution, Game, Player } from "../game/Game";
 import {
   NationSchema,
@@ -149,6 +150,8 @@ export class NationExecution implements Execution {
     }
 
     if (this.mg.inSpawnPhase()) {
+      // Nations mode: a country stays where it is (CountryStartExecution).
+      if (countryOfNation(this.mg, this.player) !== null) return;
       if (this.player.hasSpawned()) {
         // Already on the map — periodically re-spawn so the nation
         // visibly hops to different locations during the spawn phase.
