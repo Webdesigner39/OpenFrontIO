@@ -82,6 +82,18 @@ export const NAVAL_UNITS: Readonly<Record<NavalUnitType, NavalUnitStats>> = {
   },
 };
 
+/**
+ * Ports: more enemy fighting ships than own ones within `blockadeRange` tiles
+ * blockade a port. It then sends and receives no trade ships and repairs no
+ * ships. It can still build them: that is how a blockade gets broken. Own destroyers and submarines within `repairRange` of an
+ * open port recover `repairPercentPerSecond` of their health.
+ */
+export const PORT_RULES = {
+  blockadeRange: 16,
+  repairRange: 10,
+  repairPercentPerSecond: 3,
+} as const;
+
 export function navalUnitStats(type: NavalUnitType): NavalUnitStats {
   return NAVAL_UNITS[type];
 }

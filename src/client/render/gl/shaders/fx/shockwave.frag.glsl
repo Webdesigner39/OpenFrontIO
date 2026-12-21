@@ -225,9 +225,40 @@ void emberScatter() {
   fragColor = vec4(col, a);
 }
 
+// Lenno War fireball (style 4): shell hits, muzzle flashes and wrecks. White-hot
+// core cooling through orange into smoke, on a half-tile grid like the sprites.
+void fireball() {
+  vec2 p = (floor(vLocalPos * vRadius * 2.0) + 0.5) / (vRadius * 2.0);
+  float dist = length(p);
+  float t = 1.0 - vAlpha;
+  float ang = atan(p.y, p.x);
+  float ragged = 0.72 + 0.28 * vnoise(ang * 3.2 + vCell * 57.0)
+                      * (0.6 + 0.8 * vnoise(ang * 9.0 - vCell * 31.0));
+  float body = 1.0 - smoothstep(ragged - 0.12, ragged, dist);
+  float heat = 1.25 - dist * 0.9 - t * 1.25;
+  vec3 col = mix(vec3(0.13, 0.12, 0.12), vec3(0.95, 0.30, 0.06), smoothstep(0.0, 0.4, heat));
+  col = mix(col, vec3(1.0, 0.93, 0.70), smoothstep(0.45, 0.9, heat));
+  float a = body * smoothstep(0.0, 0.45, vAlpha) * mix(0.55, 1.0, smoothstep(0.0, 0.3, heat));
+  if (a < 0.02) discard;
+  fragColor = vec4(col, a);
+}
+
+// Lenno War ripple (style 5): the soft ring a ship leaves on the water.
+void ripple(float dist) {
+  float w = 0.9 / max(vRadius, 0.9);
+  float ring = 1.0 - smoothstep(0.0, w, abs(dist - 0.9));
+  float a = ring * vAlpha * vAlpha * 0.38;
+  if (a < 0.01) discard;
+  fragColor = vec4(0.72, 0.88, 0.92, a);
+}
+
 void main() {
   float dist = length(vLocalPos);
-  if (vStyle > 2.5) {
+  if (vStyle > 4.5) {
+    ripple(dist);
+  } else if (vStyle > 3.5) {
+    fireball();
+  } else if (vStyle > 2.5) {
     emberScatter();
   } else if (vStyle > 1.5) {
     sparkles();

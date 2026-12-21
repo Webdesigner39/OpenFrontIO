@@ -5,9 +5,27 @@
     "overrides": {}
   },
   {
+    "nameKey": "graphics_setting.preset_daylight",
+    "descKey": "graphics_setting.preset_daylight_desc",
+    "overrides": {
+      "terrain": {
+        "backgroundColor": "#3c3c3c",
+        "oceanColor": "#4785b5",
+        "sandColor": "#CCCB9E",
+        "plainsColor": "#BEDC8A",
+        "highlandColor": "#DCCB9E",
+        "mountainColor": "#e6e6e6"
+      }
+    }
+  },
+  {
     "nameKey": "graphics_setting.preset_night",
     "descKey": "graphics_setting.preset_night_desc",
-    "overrides": { "lighting": { "ambient": 0.36 } }
+    "overrides": {
+      "lighting": {
+        "ambient": 0.36
+      }
+    }
   },
   {
     "nameKey": "graphics_setting.preset_evans_pick",

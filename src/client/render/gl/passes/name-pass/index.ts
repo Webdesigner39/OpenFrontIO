@@ -672,7 +672,7 @@ export class NamePass {
     // Column 3: nameLen, troopLen, nameShade, nameHalfWidth
     // Name fill darkens by type: human black, nation a bit gray, bot greyer.
     const ns = this.settings.name;
-    let nameShade = 0.0;
+    let nameShade = ns.nameShadeHuman;
     if (slot.static.playerType === PlayerTypeEnum.Nation) {
       nameShade = ns.nameShadeNation;
     } else if (slot.static.playerType === PlayerTypeEnum.Bot) {

@@ -43,6 +43,8 @@ export interface AttackLogicInput {
   falloutRatio: number | null;
   /** Tiles on the attack front this tick (plus jitter); fixed for the tick. */
   borderSize: number;
+  /** Lenno War combined arms (FrontSupport.ts); absent = no units nearby. */
+  support?: { cost: number; loss: number };
 }
 
 export interface AttackLogicResult {
@@ -559,6 +561,10 @@ export class EngineConfig extends Config {
     if (defender !== null && input.defenderHasDefensePost) {
       mag *= this.defensePostDefenseBonus();
       tileCost *= this.defensePostSpeedBonus();
+    }
+    if (defender !== null && input.support !== undefined) {
+      mag *= input.support.loss;
+      tileCost *= input.support.cost;
     }
     if (input.falloutRatio !== null) {
       const fallout = this.falloutDefenseModifier(input.falloutRatio);

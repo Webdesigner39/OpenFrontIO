@@ -56,5 +56,9 @@ void main() {
     if (destroyed > 0u) discard;
   }
 
-  fragColor = vec4(layer.rgb, layer.a * uAlpha);
+  // Lenno War: grade the satellite layers down to the war-room palette and let
+  // the relief underneath show through.
+  float luma = dot(layer.rgb, vec3(0.299, 0.587, 0.114));
+  vec3 graded = mix(vec3(luma), layer.rgb, 0.65) * vec3(0.46, 0.50, 0.46);
+  fragColor = vec4(graded, layer.a * uAlpha * 0.6);
 }

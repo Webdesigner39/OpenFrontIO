@@ -375,3 +375,14 @@ describe("Ground unit snapshots", () => {
     await expectSnapshotRoundTrip(game, MAP, 40);
   });
 });
+
+test("a unit worn down by defended land dies once, without crashing the game", () => {
+  blue.addTroops(3_000_000);
+  const tank = place(red, UnitType.Tank, 118, 100);
+  tank.modifyHealth(1 - tank.health());
+  game.addExecution(
+    new MoveGroundUnitsExecution(red, [tank.id()], game.ref(130, 100)),
+  );
+  expect(() => executeTicks(game, 60)).not.toThrow();
+  expect(tank.isActive()).toBe(false);
+});

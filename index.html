@@ -24,7 +24,7 @@
       html.preload {
         visibility: visible !important;
         opacity: 1 !important;
-        background-color: #111827 !important;
+        background-color: #0b0f12 !important;
       }
 
       html.preload body {
@@ -333,37 +333,6 @@
       });
     </script>
 
-    <!-- Analytics -->
-    <script>
-      __loadThirdPartyScript(
-        "https://www.googletagmanager.com/gtag/js?id=AW-16702609763",
-      );
-    </script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-
-      gtag("js", new Date());
-      gtag("config", "AW-16702609763");
-    </script>
-    <!-- Google tag (gtag.js) -->
-    <script>
-      __loadThirdPartyScript(
-        "https://www.googletagmanager.com/gtag/js?id=G-WQGQQ8RDN4",
-      );
-    </script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-WQGQQ8RDN4");
-    </script>
   </head>
 
   <body
@@ -393,7 +362,7 @@
     <div id="hex-grid" class="fixed inset-0 -z-50 pointer-events-none">
       <div
         id="background-layer"
-        class="absolute inset-x-0 top-0 -bottom-[4cm] bg-cover opacity-30 [filter:brightness(1.0)] dark:[filter:sepia(0.2)_saturate(1.2)_hue-rotate(180deg)_brightness(0.9)]"
+        class="absolute inset-x-0 top-0 -bottom-[4cm] bg-cover"
         style="
           background-image: var(--background-image-url);
           background-position: center top;
@@ -772,20 +741,6 @@
       });
     </script>
 
-    <!-- Analytics -->
-    <script>
-      __loadThirdPartyScript(
-        "https://static.cloudflareinsights.com/beacon.min.js",
-        { "data-cf-beacon": '{"token": "03d93e6fefb349c28ee69b408fa25a13"}' },
-      );
-    </script>
     <script type="module" src="/src/client/Main.ts"></script>
-    <footer>
-      <script data-cfasync="false">
-        __loadThirdPartyScript("//cdn.intergient.com/1025558/75940/ramp.js", {
-          "data-cfasync": "false",
-        });
-      </script>
-    </footer>
   </body>
 </html>

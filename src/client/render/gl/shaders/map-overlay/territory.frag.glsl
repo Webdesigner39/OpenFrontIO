@@ -33,6 +33,10 @@ uniform float uAltFillAlpha;       // alt-view translucent fill opacity
 in vec2 vWorldPos;
 out vec4 fragColor;
 
+ivec2 clampTile(ivec2 p) {
+  return clamp(p, ivec2(0), ivec2(uMapSize) - 1);
+}
+
 void main() {
   ivec2 tc = ivec2(floor(vWorldPos));
   if (tc.x < 0 || tc.y < 0 || tc.x >= int(uMapSize.x) || tc.y >= int(uMapSize.y))
@@ -138,6 +142,23 @@ void main() {
   }
 
   color.a = uTerritoryAlpha;
+
+  // Lenno War: the fill glows towards the front and thins out inland, so the
+  // relief stays readable and front lines stand out.
+  float rim = 0.0;
+  for (int d = 1; d <= 4; d++) {
+    float hit = max(
+      max(texelFetch(uBorderTex, clampTile(tc + ivec2(d, 0)), 0).r,
+          texelFetch(uBorderTex, clampTile(tc - ivec2(d, 0)), 0).r),
+      max(texelFetch(uBorderTex, clampTile(tc + ivec2(0, d)), 0).r,
+          texelFetch(uBorderTex, clampTile(tc - ivec2(0, d)), 0).r));
+    if (hit > 0.25) {
+      rim = 1.0 - float(d - 1) / 4.0;
+      break;
+    }
+  }
+  color.rgb = mix(color.rgb, min(color.rgb * 1.15, vec3(1.0)), rim);
+  color.a = mix(color.a, min(1.0, color.a + 0.28), rim);
 
   fragColor = color;
 }

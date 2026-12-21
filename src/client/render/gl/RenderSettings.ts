@@ -79,6 +79,8 @@ export interface RenderSettings {
     plainsColor: string;
     highlandColor: string;
     mountainColor: string;
+    /** Relief, sea and surf strength: 0 = flat colours, 1 = full. */
+    relief: number;
   };
   falloutBloom: {
     broilSpeedCold: number;
@@ -286,6 +288,7 @@ export interface RenderSettings {
     outlineUsePlayerColor: boolean;
     fillUsePlayerColor: boolean;
     /** Name fill grayscale shade by player type (0 = black). Human is always 0. */
+    nameShadeHuman: number;
     nameShadeNation: number;
     nameShadeBot: number;
     emojiRowOffset: number;

@@ -1,6 +1,7 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
 import {
+  GROUND_REPAIR,
   groundUnitDamageVs,
   groundUnitStats,
   GroundUnitType,
@@ -113,11 +114,30 @@ export class GroundUnitExecution implements Execution {
       unit.delete();
       return;
     }
-    if (this.leg !== "sea") this.fight(ticks);
-    if (this.drive()) {
-      this.capture();
-      // Taking defended land costs health, so it can finish the unit.
-      if (unit.health() <= 0) unit.delete();
+    if (this.leg !== "sea") {
+      if (ticks % 10 === 0) this.repair();
+      this.fight(ticks);
+    }
+    if (this.drive()) this.capture();
+  }
+
+  /** A resting unit recovers near a structure of the type it is built at. */
+  private repair(): void {
+    const unit = this.unit!;
+    const { maxHealth, builtAt } = groundUnitStats(this.type);
+    if (unit.targetTile() !== undefined || unit.health() >= maxHealth) return;
+    if (unit.owner().inDoomsdayClock()) return;
+    if (
+      this.mg!.hasUnitNearby(
+        unit.tile(),
+        GROUND_REPAIR.range,
+        builtAt,
+        unit.owner().id(),
+      )
+    ) {
+      unit.modifyHealth(
+        Math.ceil((maxHealth * GROUND_REPAIR.percentPerSecond) / 100),
+      );
     }
   }
 
@@ -320,6 +340,9 @@ export class GroundUnitExecution implements Execution {
             Math.round(troopsPerTile * stats.damagePerDefenderTroop),
           );
           unit.modifyHealth(-damage, defender);
+          // Defended land can finish the unit: modifyHealth then removes it,
+          // and it takes nothing more.
+          if (!unit.isActive()) return;
         }
         owner.conquer(tile);
       }

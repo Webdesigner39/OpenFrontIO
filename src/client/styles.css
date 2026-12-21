@@ -27,34 +27,35 @@
   --default-ring-color: var(--color-malibu-blue);
   --font-display: "OpenFront", Inter, Arial, sans-serif;
 
-  /* Openfront.io brand palette — see Openfront_Brand_Guidelines.pdf §4 */
-  --color-malibu-blue: #0084d1;
-  --color-aquarius: #3fa9f5;
+  /* Lenno War palette: signal red-orange on near-black steel. The token names
+     are upstream's (76 files use them); only the values are ours. */
+  --color-malibu-blue: #d2432a;
+  --color-aquarius: #ff7a4d;
   --color-dawn-blue: #cccccc;
   --color-bright-white: #ffffff;
-  --color-bright-blue: #1e90ff;
+  --color-bright-blue: #ff6a3d;
 
   /* Openfront Masters sub-brand */
   --color-cyber-yellow: #ffd700;
   --color-limestone: #999999;
 
   /* Background & decorative — not for standalone UI use */
-  --color-deep-navy: #0a1628;
-  --color-hex-cyan: #00c8ff;
+  --color-deep-navy: #0d1215;
+  --color-hex-cyan: #ff9a62;
   --color-frame-orange: #f97316;
 
   /* App-specific surface colors */
-  --color-surface: #0a1628;
+  --color-surface: #10171b;
 
-  --shadow-malibu-blue: 0 0 15px rgba(0, 132, 209, 0.2);
-  --shadow-malibu-blue-soft: 0 0 12px rgba(0, 132, 209, 0.2);
-  --shadow-malibu-blue-strong: 0 0 15px rgba(0, 132, 209, 0.3);
-  --shadow-malibu-blue-pill: 0 0 6px rgba(0, 132, 209, 0.35);
-  --shadow-malibu-blue-ring-sm: 0 0 0 4px rgba(0, 132, 209, 0.2);
-  --shadow-malibu-blue-ring-lg: 0 0 0 6px rgba(0, 132, 209, 0.3);
-  --shadow-lobby-card-hover: 0 0 0 2px #0084d1, 0 0 20px rgba(0, 132, 209, 0.5);
+  --shadow-malibu-blue: 0 0 15px rgba(210, 67, 42, 0.2);
+  --shadow-malibu-blue-soft: 0 0 12px rgba(210, 67, 42, 0.2);
+  --shadow-malibu-blue-strong: 0 0 15px rgba(210, 67, 42, 0.3);
+  --shadow-malibu-blue-pill: 0 0 6px rgba(210, 67, 42, 0.35);
+  --shadow-malibu-blue-ring-sm: 0 0 0 4px rgba(210, 67, 42, 0.2);
+  --shadow-malibu-blue-ring-lg: 0 0 0 6px rgba(210, 67, 42, 0.3);
+  --shadow-lobby-card-hover: 0 0 0 2px #d2432a, 0 0 20px rgba(210, 67, 42, 0.5);
   --shadow-action-card-hover:
-    0 0 0 1px #0084d1, 0 0 12px rgba(0, 132, 209, 0.35);
+    0 0 0 1px #d2432a, 0 0 12px rgba(210, 67, 42, 0.35);
 }
 
 /* Match the in-game HUD surface; opacity affects the surface, not the controls. */
@@ -307,8 +308,8 @@ body.page-open {
 }
 
 .option-card.selected {
-  border-color: #4a9eff;
-  background: rgba(74, 158, 255, 0.1);
+  border-color: #ff7a4d;
+  background: rgba(255, 122, 77, 0.1);
 }
 
 .option-card.disabled {
@@ -359,8 +360,8 @@ label.option-card:hover {
 }
 
 .option-card.selected .checkbox-icon {
-  border-color: #4a9eff;
-  background: #4a9eff;
+  border-color: #ff7a4d;
+  background: #ff7a4d;
 }
 
 .option-card.selected .checkbox-icon::after {
@@ -441,8 +442,8 @@ label.option-card:hover {
 }
 
 .player-tag.current-player {
-  background: rgba(14, 165, 233, 0.15);
-  border: 1px solid rgba(14, 165, 233, 0.4);
+  background: rgba(210, 67, 42, 0.15);
+  border: 1px solid rgba(210, 67, 42, 0.4);
 }
 
 #bots-count,
@@ -464,14 +465,14 @@ label.option-card:hover {
 #bots-count::-moz-range-progress,
 #private-lobby-bots-count::-moz-range-progress {
   height: 8px;
-  background-color: #0075ff;
+  background-color: #d2432a;
 }
 
 #bots-count::-moz-range-thumb,
 #private-lobby-bots-count::-moz-range-thumb {
   height: 16px;
   width: 16px;
-  background: #0075ff;
+  background: #d2432a;
   border: none;
   border-radius: 50%;
 }
@@ -482,7 +483,7 @@ label.option-card:hover {
   height: 8px;
   background: linear-gradient(
     to right,
-    #0075ff var(--progress, 0%),
+    #d2432a var(--progress, 0%),
     white var(--progress, 0%)
   );
 }
@@ -492,7 +493,7 @@ label.option-card:hover {
   -webkit-appearance: none;
   height: 16px;
   width: 16px;
-  background: #0075ff;
+  background: #d2432a;
   border: none;
   border-radius: 50%;
   margin-top: -4px;
@@ -504,8 +505,8 @@ label.option-card:hover {
 }
 
 .random-map.selected {
-  border: 2px solid #4a9eff;
-  background: rgba(74, 158, 255, 0.1);
+  border: 2px solid #ff7a4d;
+  background: rgba(255, 122, 77, 0.1);
 }
 
 #helpModal table {

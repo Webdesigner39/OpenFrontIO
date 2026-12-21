@@ -781,6 +781,8 @@ export class WinModal extends LitElement implements Controller {
   }
 
   innerHtml() {
+    // Lenno War promotes nothing here (Main.ts sets the flag to false).
+    if (window.adsEnabled === false) return html``;
     // Poki doesn't allow promoting other platforms (see SteamWishlist), and
     // an outbound Discord link is the same kind of thing.
     if (gamePortal.name() === "poki") return nothing;

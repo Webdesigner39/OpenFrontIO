@@ -192,6 +192,9 @@ export function buildTerrainRGBA(
   const pixels = new Uint8Array(w * h * 4);
   for (let i = 0; i < w * h; i++) {
     encodeTerrainTile(terrainBytes[i], pixels, i * 4, colors);
+    // The terrain shader reads the raw byte from alpha to shade the map; the
+    // quad is drawn without blending, so it never shows as transparency.
+    pixels[i * 4 + 3] = terrainBytes[i];
   }
   return pixels;
 }

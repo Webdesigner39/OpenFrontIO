@@ -925,6 +925,7 @@ export class GPURenderer {
     this.samRadiusPass.setTick(gameTick);
     this.barPass.updateBars(units, this.lastStructures, gameTick);
     this.pointLightPass.updateLights(units);
+    this.fxPass.applyUnitMotion(units);
     this.heatManager.decayHeat();
   }
 
@@ -1337,7 +1338,12 @@ export class GPURenderer {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.disable(gl.BLEND);
     if (pe.terrain) {
-      this.terrainPass.draw(cam);
+      this.terrainPass.draw(
+        cam,
+        // Wrapped so the shader keeps float precision in long sessions.
+        (performance.now() / 1000) % 3600,
+        this.settings.terrain.relief,
+      );
     }
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

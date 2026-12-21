@@ -117,6 +117,26 @@ export function groundUnitStats(type: GroundUnitType): GroundUnitStats {
   return GROUND_UNITS[type];
 }
 
+/**
+ * Combined arms: how ground units sway the ordinary troop attacks around them.
+ * Only attacks between players; ranges in tiles from the tile being taken.
+ * `cost` multiplies the time a tile takes, `loss` the attacker's troop loss.
+ */
+export const FRONT_SUPPORT = {
+  /** Attacker's tank close by: the front breaks through faster. */
+  tank: { range: 14, cost: 0.65, loss: 1 },
+  /** Attacker's artillery in range: the bombardment saves troops. */
+  artillery: { range: 22, cost: 1, loss: 0.7 },
+  /** Defender's infantry standing still is dug in and holds the line. */
+  infantry: { range: 9, cost: 1.5, loss: 1.35 },
+} as const;
+
+/**
+ * Repairs: a ground unit standing near one of its owner's structures of the
+ * type it is built at recovers this share of its health per second.
+ */
+export const GROUND_REPAIR = { range: 10, percentPerSecond: 2 } as const;
+
 /** Damage factor of a ground unit's shot against a target type. */
 export function groundUnitDamageVs(
   attacker: GroundUnitType,

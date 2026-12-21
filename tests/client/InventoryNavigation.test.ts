@@ -32,20 +32,20 @@ async function mount<T extends LitElement>(element: T): Promise<T> {
 afterEach(() => document.body.replaceChildren());
 
 describe("Inventory navigation", () => {
-  it("renders Inventory in desktop and mobile navigation", async () => {
+  it("shows no page that needs the closed upstream API", async () => {
     const desktop = await mount(new DesktopNavBar());
     const mobile = await mount(new MobileNavBar());
-    expect(
-      desktop.querySelector(
-        '[data-page="page-inventory"][data-i18n="main.inventory"]',
-      ),
-    ).toBeTruthy();
-    expect(mobile.querySelector('[data-page="page-inventory"]')).toBeTruthy();
-    expect(
-      mobile.querySelector(
-        '[data-page="page-inventory"] [data-i18n="main.inventory"], [data-page="page-inventory"][data-i18n="main.inventory"]',
-      ),
-    ).toBeTruthy();
+    for (const bar of [desktop, mobile]) {
+      expect(bar.querySelector('[data-page="page-play"]')).toBeTruthy();
+      for (const page of [
+        "page-item-store",
+        "page-inventory",
+        "page-leaderboard",
+        "page-clan",
+      ]) {
+        expect(bar.querySelector(`[data-page="${page}"]`)).toBeNull();
+      }
+    }
   });
 
   it("removes cosmetic and flag selectors from the play page", async () => {
@@ -93,7 +93,12 @@ describe("Inventory navigation", () => {
       loadFailed: false,
     });
     document.body.appendChild(inventory);
-    const desktop = await mount(new DesktopNavBar());
+    // Lenno War's own bars have no Inventory item; the page and its routing
+    // stay, so drive them with a stand-in nav item.
+    const desktop = document.createElement("nav");
+    desktop.innerHTML =
+      '<button class="nav-menu-item" data-page="page-inventory"></button>';
+    document.body.appendChild(desktop);
     modalRouter.register("inventory", {
       tag: "inventory-modal",
       pageId: "page-inventory",

@@ -32,6 +32,8 @@ export class TerrainPass {
   private tex: WebGLTexture;
   private vao: WebGLVertexArrayObject;
   private uCamera: WebGLUniformLocation;
+  private uTime: WebGLUniformLocation | null;
+  private uRelief: WebGLUniformLocation | null;
   private mapW: number;
   private mapH: number;
   // Base ocean (deep water) color; reused by applyTerrainRects and rebuilds.
@@ -58,10 +60,12 @@ export class TerrainPass {
     this.program = createProgram(
       gl,
       shaderSrc(terrainVertSrc, { MAP_W: mapW, MAP_H: mapH }),
-      terrainFragSrc,
+      shaderSrc(terrainFragSrc, { MAP_W: mapW, MAP_H: mapH }),
       "TerrainPass",
     );
     this.uCamera = gl.getUniformLocation(this.program, "uCamera")!;
+    this.uTime = gl.getUniformLocation(this.program, "uTime");
+    this.uRelief = gl.getUniformLocation(this.program, "uRelief");
 
     this.tex = createTexture2D(gl, {
       width: mapW,
@@ -129,6 +133,8 @@ export class TerrainPass {
           i * 4,
           this.terrainColors,
         );
+        // Alpha carries the raw byte for the shader (see buildTerrainRGBA).
+        this.rgbaScratch[i * 4 + 3] = bytes[offset + i];
       }
       gl.texSubImage2D(
         gl.TEXTURE_2D,
@@ -146,11 +152,17 @@ export class TerrainPass {
     }
   }
 
-  /** Render the terrain. Call with depth test disabled, no blending. */
-  draw(cameraMatrix: Float32Array): void {
+  /**
+   * Render the terrain. Call with depth test disabled, no blending.
+   * `timeSec` moves the sea; `relief` 0..1 blends from flat colours to the
+   * shaded map.
+   */
+  draw(cameraMatrix: Float32Array, timeSec = 0, relief = 1): void {
     const gl = this.gl;
     gl.useProgram(this.program);
     gl.uniformMatrix3fv(this.uCamera, false, cameraMatrix);
+    gl.uniform1f(this.uTime, timeSec);
+    gl.uniform1f(this.uRelief, relief);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.tex);

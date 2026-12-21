@@ -26,18 +26,24 @@ type RGB = readonly [number, number, number];
 // SAM interception keeps the classic white ring (color fields go unused there).
 const WHITE: RGB = [1, 1, 1];
 
+const STYLE_FIREBALL = 4;
+const STYLE_RIPPLE = 5;
+// Combat effects are decoration: past this many at once new ones are dropped,
+// so a huge battle costs no more than a big one.
+const MAX_COMBAT_FX = 400;
+
 interface ActiveShockwave {
   x: number;
   y: number;
   startMs: number;
   durationMs: number;
   maxRadius: number;
-  style: number; // 0 = classic ring (SAM + no-cosmetic nuke), 1 = EMP, 2 = sparkles, 3 = embers
+  style: number; // 0 = classic ring (SAM + no-cosmetic nuke), 1 = EMP, 2 = sparkles, 3 = embers, 4 = fireball, 5 = ripple
   colors: readonly RGB[]; // 1..MAX_NUKE_EXPLOSION_COLORS palette, never empty
   speed: number; // crackle-animation multiplier (effect pace vs the default)
   transitionSpeed: number; // palette step rate (colors/s); 0 = static, <0 = reverse
   thickness: number; // ring band / avg sparkle size (world tiles); unused by classic
-  cell: number; // sparkles grid pitch; embers keep-fraction; 0 for other styles
+  cell: number; // sparkles grid pitch; embers keep-fraction; fireball shape seed; else 0
 }
 
 // ---------------------------------------------------------------------------
@@ -250,6 +256,46 @@ export class FxShockwavePass {
     });
   }
 
+  /** Lenno War: a fireball `radius` tiles wide at its peak. */
+  pushFireball(
+    x: number,
+    y: number,
+    radius: number,
+    durationMs: number,
+    startMs: number = this.timeFn(),
+  ): void {
+    this.pushCombatFx(STYLE_FIREBALL, x, y, radius, durationMs, startMs);
+  }
+
+  /** Lenno War: a ring spreading on the water behind a ship. */
+  pushRipple(x: number, y: number, radius: number, durationMs: number): void {
+    this.pushCombatFx(STYLE_RIPPLE, x, y, radius, durationMs, this.timeFn());
+  }
+
+  private pushCombatFx(
+    style: number,
+    x: number,
+    y: number,
+    maxRadius: number,
+    durationMs: number,
+    startMs: number,
+  ): void {
+    if (this.active.length >= MAX_COMBAT_FX) return;
+    this.active.push({
+      x,
+      y,
+      startMs,
+      durationMs,
+      maxRadius,
+      style,
+      colors: [WHITE],
+      speed: 1,
+      transitionSpeed: 0,
+      thickness: 0,
+      cell: Math.random(),
+    });
+  }
+
   // -------------------------------------------------------------------------
   // Tick
   // -------------------------------------------------------------------------
@@ -279,7 +325,9 @@ export class FxShockwavePass {
       const off = i * SHOCKWAVE_FLOATS;
       data[off + 0] = sw.x;
       data[off + 1] = sw.y;
-      data[off + 2] = t * sw.maxRadius;
+      // A fireball bursts open at once and then lingers; rings grow steadily.
+      const grown = sw.style === STYLE_FIREBALL ? 1 - (1 - t) ** 4 : t;
+      data[off + 2] = Math.max(0, grown) * sw.maxRadius;
       data[off + 3] = 1 - t;
       data[off + 4] = sw.style;
       // Pad unused slots with the last palette color (see layout note above).

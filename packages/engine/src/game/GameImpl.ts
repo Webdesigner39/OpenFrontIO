@@ -1505,6 +1505,9 @@ export class GameImpl implements Game {
     }
   }
   updateUnitTile(u: Unit) {
+    // A deleted unit is out of the grid for good. A train can still move a car
+    // that was destroyed this tick, which would put it back in.
+    if (!u.isActive()) return;
     this.unitGrid.updateUnitCell(u);
   }
 

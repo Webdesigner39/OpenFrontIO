@@ -372,10 +372,10 @@ describe("Impassable Terrain", () => {
     const out = new Uint8Array(4);
     encodeTerrainTile(IMPASSABLE, out, 0);
     // Must match the clear colour in Renderer.ts drawBaseLayer():
-    // gl.clearColor(60/255, 60/255, 60/255) → rgb(60, 60, 60).
-    expect(out[0]).toBe(60);
-    expect(out[1]).toBe(60);
-    expect(out[2]).toBe(60);
+    // Lenno War's near-black background, #0b0f12.
+    expect(out[0]).toBe(0x0b);
+    expect(out[1]).toBe(0x0f);
+    expect(out[2]).toBe(0x12);
     expect(out[3]).toBe(255);
   });
 

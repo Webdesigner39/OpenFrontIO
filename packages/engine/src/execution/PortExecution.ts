@@ -1,4 +1,4 @@
-import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { MessageType, UnitType } from "@openfront/engine-api/game/GameTypes";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   zInt,
@@ -7,6 +7,7 @@ import {
 } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { z } from "zod";
 import { Execution, Game, Unit } from "../game/Game";
+import { isPortBlockaded } from "../game/PortRules";
 import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
 import type {
   ExecRecord,
@@ -15,6 +16,9 @@ import type {
 } from "../snapshot/SnapshotContext";
 import { TradeShipExecution } from "./TradeShipExecution";
 import { TrainStationExecution } from "./TrainStationExecution";
+
+/** Ticks between two blockade warnings for one port (45 seconds). */
+const BLOCKADE_WARNING_COOLDOWN = 450;
 
 export interface WeightedPort {
   port: Unit;
@@ -28,6 +32,8 @@ export class PortExecution implements Execution {
   private random: PseudoRandom;
   private checkOffset: number;
   private tradeShipSpawnRejections = 0;
+  private blockaded = false;
+  private lastBlockadeWarning = -BLOCKADE_WARNING_COOLDOWN;
 
   constructor(port: Unit) {
     this.port = port;
@@ -62,6 +68,11 @@ export class PortExecution implements Execution {
       return;
     }
 
+    // Lenno War: no trade in or out of a blockaded port.
+    if (this.checkBlockade()) {
+      return;
+    }
+
     if (!this.shouldSpawnTradeShip()) {
       return;
     }
@@ -82,6 +93,27 @@ export class PortExecution implements Execution {
 
   activeDuringSpawnPhase(): boolean {
     return false;
+  }
+
+  /** Whether the port is blockaded; tells its owner when that begins. */
+  private checkBlockade(): boolean {
+    const blockaded = isPortBlockaded(this.mg, this.port);
+    if (blockaded && !this.blockaded) {
+      const now = this.mg.ticks();
+      if (now - this.lastBlockadeWarning >= BLOCKADE_WARNING_COOLDOWN) {
+        this.lastBlockadeWarning = now;
+        this.mg.displayMessage(
+          "events_display.port_blockaded",
+          MessageType.ATTACK_REQUEST,
+          this.port.owner().id(),
+          undefined,
+          undefined,
+          this.port.id(),
+        );
+      }
+    }
+    this.blockaded = blockaded;
+    return blockaded;
   }
 
   shouldSpawnTradeShip(): boolean {
@@ -127,6 +159,7 @@ export class PortExecution implements Execution {
       .filter((p) => p !== this.port!.owner() && p.canTrade(this.port!.owner()))
       .flatMap((p) => p.units(UnitType.Port))
       .filter((p) => {
+        if (isPortBlockaded(this.mg, p)) return false;
         for (const comp of sourceComponents) {
           if (this.mg.hasWaterComponent(p.tile(), comp)) return true;
         }
@@ -179,6 +212,8 @@ export class PortExecution implements Execution {
         ? { random: w.random(this.random), checkOffset: this.checkOffset }
         : null,
       tradeShipSpawnRejections: this.tradeShipSpawnRejections,
+      blockaded: this.blockaded,
+      lastBlockadeWarning: this.lastBlockadeWarning,
     });
   }
 
@@ -191,6 +226,9 @@ export class PortExecution implements Execution {
       this.checkOffset = s.init.checkOffset;
     }
     this.tradeShipSpawnRejections = s.tradeShipSpawnRejections;
+    this.blockaded = s.blockaded ?? false;
+    this.lastBlockadeWarning =
+      s.lastBlockadeWarning ?? -BLOCKADE_WARNING_COOLDOWN;
   }
 }
 
@@ -200,6 +238,9 @@ const PortStateSchema = z.object({
   // Set by init.
   init: z.object({ random: zRandom(), checkOffset: zInt() }).nullable(),
   tradeShipSpawnRejections: zInt(),
+  // Lenno War blockades; absent in snapshots written before them.
+  blockaded: z.boolean().optional(),
+  lastBlockadeWarning: zInt().optional(),
 });
 type PortState = z.infer<typeof PortStateSchema>;
 

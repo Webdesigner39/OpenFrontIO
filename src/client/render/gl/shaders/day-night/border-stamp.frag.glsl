@@ -44,7 +44,9 @@ void main() {
       bc = texelFetch(uAffiliation, ivec2(int(owner), 0), 0).rgb;
     } else {
       float u = (float(owner) + 0.5) / float(PALETTE_SIZE);
-      bc = texture(uPalette, vec2(u, 0.75)).rgb;
+      // Lenno War: bright, slightly hot front lines. The palette's dark border
+      // colour vanished on the dark map.
+      bc = min(texture(uPalette, vec2(u, 0.25)).rgb * 1.12 + 0.05, vec3(1.0));
       if (isHighlightBorder) {
         bc = mix(bc, vec3(1.0), uHighlightBrighten);
       }

@@ -14,6 +14,18 @@ import type {
   ConquestFx,
   DeadUnitFx,
   RendererConfig,
+  UnitState,
+} from "../../../types";
+import {
+  UT_ARTILLERY,
+  UT_DESTROYER,
+  UT_INFANTRY,
+  UT_SHELL,
+  UT_SUBMARINE,
+  UT_TANK,
+  UT_TRADE_SHIP,
+  UT_TRANSPORT,
+  UT_WARSHIP,
 } from "../../../types";
 import type { RenderSettings } from "../../RenderSettings";
 import { GLContextLostError } from "../../utils/GlUtils";
@@ -34,6 +46,7 @@ type SpritePass = Pick<
   FxSpritePass,
   | "spawnFxForUnit"
   | "applyRailroadDust"
+  | "spawnDust"
   | "applyConquestEvents"
   | "tick"
   | "draw"
@@ -45,6 +58,8 @@ type ShockwavePass = Pick<
   FxShockwavePass,
   | "pushNukeShockwave"
   | "pushSAMShockwave"
+  | "pushFireball"
+  | "pushRipple"
   | "tick"
   | "draw"
   | "setTimeFn"
@@ -56,10 +71,36 @@ type AttackRingPass = Pick<
   "update" | "tick" | "draw" | "clear" | "dispose"
 >;
 
+// Lenno War: fireball per destroyed unit type (radius in tiles).
+const DEATH_BLASTS: Readonly<Record<string, { radius: number; ms: number }>> = {
+  [UT_SHELL]: { radius: 3.5, ms: 420 },
+  [UT_INFANTRY]: { radius: 4, ms: 500 },
+  [UT_TANK]: { radius: 9, ms: 850 },
+  [UT_ARTILLERY]: { radius: 8, ms: 800 },
+  [UT_TRANSPORT]: { radius: 6, ms: 600 },
+  [UT_WARSHIP]: { radius: 12, ms: 1000 },
+  [UT_DESTROYER]: { radius: 10, ms: 900 },
+  [UT_SUBMARINE]: { radius: 8, ms: 900 },
+};
+
+const GROUND_TYPES: ReadonlySet<string> = new Set([
+  UT_TANK,
+  UT_INFANTRY,
+  UT_ARTILLERY,
+]);
+
+const SHIP_TYPES: ReadonlySet<string> = new Set([
+  UT_WARSHIP,
+  UT_DESTROYER,
+  UT_TRANSPORT,
+  UT_TRADE_SHIP,
+]);
+
 const noop = () => {};
 const NOOP_SPRITE_PASS: SpritePass = {
   spawnFxForUnit: noop,
   applyRailroadDust: noop,
+  spawnDust: noop,
   applyConquestEvents: noop,
   tick: noop,
   draw: noop,
@@ -70,6 +111,8 @@ const NOOP_SPRITE_PASS: SpritePass = {
 const NOOP_SHOCKWAVE_PASS: ShockwavePass = {
   pushNukeShockwave: noop,
   pushSAMShockwave: noop,
+  pushFireball: noop,
+  pushRipple: noop,
   tick: noop,
   draw: noop,
   setTimeFn: noop,
@@ -109,6 +152,9 @@ export class FxPass {
   private mapW: number;
   private settings: RenderSettings;
   private timeFn: () => number = () => performance.now();
+  /** Shells already given a muzzle flash. */
+  private knownShells = new Set<number>();
+  private motionTick = 0;
 
   constructor(
     gl: WebGL2RenderingContext,
@@ -162,8 +208,49 @@ export class FxPass {
       return;
     }
 
-    // All other units: sprite-only effects
+    // All other units: sprite effects, plus a fireball for combat losses.
     this.spritePass.spawnFxForUnit(unit, now);
+    const blast = DEATH_BLASTS[typeName];
+    if (blast !== undefined && (typeName !== UT_SHELL || unit.reachedTarget)) {
+      this.shockwavePass.pushFireball(x, y, blast.radius, blast.ms, now);
+    }
+  }
+
+  /**
+   * Lenno War: effects of units on the move, once per game tick. Muzzle flash
+   * where a new shell appears, dust behind ground units, wakes behind ships.
+   * Submarines leave nothing: a wake would give a hidden one away.
+   */
+  applyUnitMotion(units: Map<number, UnitState>): void {
+    this.motionTick++;
+    const shells = new Set<number>();
+    for (const unit of units.values()) {
+      if (!unit.isActive) continue;
+      const x = unit.pos % this.mapW;
+      const y = (unit.pos - x) / this.mapW;
+      if (unit.unitType === UT_SHELL) {
+        shells.add(unit.id);
+        if (!this.knownShells.has(unit.id)) {
+          const fx = unit.lastPos % this.mapW;
+          const fy = (unit.lastPos - fx) / this.mapW;
+          this.shockwavePass.pushFireball(fx, fy, 2.2, 220);
+        }
+        continue;
+      }
+      if (unit.pos === unit.lastPos) continue;
+      // Spread over ticks by id, so a fleet doesn't pulse in step.
+      const beat = this.motionTick + unit.id;
+      const afloat = SHIP_TYPES.has(unit.unitType) || unit.loaded === true;
+      if (GROUND_TYPES.has(unit.unitType) && !afloat) {
+        if (beat % 4 === 0) this.spritePass.spawnDust(x, y);
+      } else if (
+        SHIP_TYPES.has(unit.unitType) ||
+        GROUND_TYPES.has(unit.unitType)
+      ) {
+        if (beat % 3 === 0) this.shockwavePass.pushRipple(x, y, 5, 1400);
+      }
+    }
+    this.knownShells = shells;
   }
 
   applyRailroadDust(tileRefs: number[]): void {
@@ -205,6 +292,7 @@ export class FxPass {
   }
 
   clear(): void {
+    this.knownShells.clear();
     this.spritePass.clear();
     this.shockwavePass.clear();
     this.attackRingPass.clear();

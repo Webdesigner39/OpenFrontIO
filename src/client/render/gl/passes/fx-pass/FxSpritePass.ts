@@ -13,6 +13,10 @@ import {
   UT_SHELL,
   UT_TRAIN,
   UT_WARSHIP,
+  UT_ARTILLERY,
+  UT_DESTROYER,
+  UT_SUBMARINE,
+  UT_TANK,
 } from "../../../types";
 import { DynamicInstanceBuffer } from "../../DynamicBuffer";
 import type { RenderSettings } from "../../RenderSettings";
@@ -325,6 +329,11 @@ export class FxSpritePass {
     }
   }
 
+  /** Lenno War: a puff of dust behind a driving ground unit. */
+  spawnDust(x: number, y: number): void {
+    this.pushFx(x, y, FX_DUST, this.timeFn());
+  }
+
   applyConquestEvents(events: ConquestFx[]): void {
     const now = this.timeFn();
     const fx = this.settings.fx;
@@ -362,7 +371,18 @@ export class FxSpritePass {
       return;
     }
 
-    if (typeName === UT_WARSHIP) {
+    if (typeName === UT_TANK || typeName === UT_ARTILLERY) {
+      this.pushFx(x, y, FX_UNIT_EXPLOSION, now);
+      // The wreck burns on for a while.
+      this.pushDebris(x, y, FX_MINI_SMOKE_FIRE, now);
+      return;
+    }
+
+    if (
+      typeName === UT_WARSHIP ||
+      typeName === UT_DESTROYER ||
+      typeName === UT_SUBMARINE
+    ) {
       this.pushFx(x, y, FX_UNIT_EXPLOSION, now);
       this.pushFx(x, y, FX_SINKING_SHIP, now);
       return;

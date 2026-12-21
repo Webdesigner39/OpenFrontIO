@@ -8,6 +8,7 @@ import {
   navalUnitDamageVs,
   navalUnitStats,
   NavalUnitType,
+  PORT_RULES,
   SUBMARINE_DETECTION_RANGE,
 } from "@openfront/engine-lib/configuration/NavalUnits";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { z } from "zod";
 import { Execution, Game, isUnit, Player, Unit } from "../game/Game";
+import { canRepairAtPort } from "../game/PortRules";
 import { WaterPathFinder } from "../pathfinding/PathFinder";
 import { PathStatus } from "../pathfinding/types";
 import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
@@ -114,8 +116,20 @@ export class NavalUnitExecution implements Execution {
       unit.delete();
       return;
     }
+    if (ticks % 10 === 0) this.repair();
     this.fight(ticks);
     this.sail();
+  }
+
+  /** Recovers at an open port; not while the Doomsday Clock drains the owner. */
+  private repair(): void {
+    const unit = this.unit!;
+    const max = navalUnitStats(this.type).maxHealth;
+    if (unit.health() >= max || unit.owner().inDoomsdayClock()) return;
+    if (!canRepairAtPort(this.mg!, unit.owner(), unit.tile())) return;
+    unit.modifyHealth(
+      Math.ceil((max * PORT_RULES.repairPercentPerSecond) / 100),
+    );
   }
 
   /** One step towards the target tile when the move timer allows. */

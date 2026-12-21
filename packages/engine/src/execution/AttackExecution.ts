@@ -32,6 +32,11 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 import { FlatBinaryHeap } from "./utils/FlatBinaryHeap"; // adjust path if needed
+import {
+  frontSupport,
+  supportFlags,
+  type SupportFlags,
+} from "./utils/FrontSupport";
 
 const malusForRetreat = 25;
 export class AttackExecution implements Execution {
@@ -317,6 +322,8 @@ export class AttackExecution implements Execution {
     // overspend carries over as debt, capped so that floor becomes one tile
     // per 1/pace ticks. At normal pace the cap is 0 and nothing carries.
     let tickBudget = 1 + this.paceDebt;
+    const support =
+      targetPlayer === null ? null : supportFlags(this._owner, targetPlayer);
 
     while (tickBudget > 0) {
       if (troopCount < 1) {
@@ -355,7 +362,7 @@ export class AttackExecution implements Execution {
       const { attackerTroopLoss, defenderTroopLoss, tickFraction } = this.mg
         .config()
         .attackLogic(
-          this.attackLogicInput(troopCount, tileToConquer, borderSize),
+          this.attackLogicInput(troopCount, tileToConquer, borderSize, support),
         );
       tickBudget -= tickFraction;
       troopCount -= attackerTroopLoss;
@@ -373,6 +380,7 @@ export class AttackExecution implements Execution {
     attackTroops: number,
     tile: TileRef,
     borderSize: number,
+    support: SupportFlags | null,
   ): AttackLogicInput {
     const defender = this.target.isPlayer() ? this.target : null;
     // Same test as scanning nearbyUnits() for a post owned by the defender
@@ -410,6 +418,10 @@ export class AttackExecution implements Execution {
         ? this.mg.numTilesWithFallout() / this.mg.numLandTiles()
         : null,
       borderSize,
+      support:
+        support === null || defender === null
+          ? undefined
+          : frontSupport(this.mg, tile, this._owner, defender, support),
     };
   }
 

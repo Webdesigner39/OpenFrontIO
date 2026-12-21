@@ -185,6 +185,13 @@ export function applyGraphicsOverrides(
     // Colored: player-colored fill + white outline (defaults from JSON).
     settings.name.fillUsePlayerColor = !dark;
     settings.name.outlineUsePlayerColor = dark;
+    if (dark) {
+      // The default fill is light for the dark map; dark names bring back the
+      // black-to-grey shades.
+      settings.name.nameShadeHuman = 0;
+      settings.name.nameShadeNation = 0.3;
+      settings.name.nameShadeBot = 0.4;
+    }
     const channel = dark ? 0 : 1;
     settings.name.outlineR = channel;
     settings.name.outlineG = channel;
