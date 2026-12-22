@@ -43,6 +43,7 @@ function ps(overrides: Partial<PlayerState> = {}): PlayerState {
     markedDoomsdayClockTick: -1,
     betrayals: 0,
     country: null,
+    research: { techs: 0, points: 0, tech: null, doneTick: 0, goal: null },
     hasSpawned: true,
     lastDeleteUnitTick: 0,
     allies: [],

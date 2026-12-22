@@ -152,6 +152,10 @@
       "Missile Silo": {
         "scale": 1.55,
         "iconFill": 0.85
+      },
+      "University": {
+        "scale": 1.5,
+        "iconFill": 0.85
       }
     },
     "highlightOutlineWidth": 0.04,
@@ -386,6 +390,10 @@
       "intensity": 1.2
     },
     "Missile Silo": {
+      "radius": 18,
+      "intensity": 1.2
+    },
+    "University": {
       "radius": 18,
       "intensity": 1.2
     },

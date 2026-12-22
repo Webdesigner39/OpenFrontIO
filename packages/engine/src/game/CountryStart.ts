@@ -10,6 +10,7 @@ import {
   CountryId,
   StartStructure,
 } from "@openfront/engine-lib/configuration/Countries";
+import { techMask } from "@openfront/engine-lib/configuration/Research";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import { structureExecution } from "../execution/ConstructionExecution";
 import { PlayerExecution } from "../execution/PlayerExecution";
@@ -132,6 +133,11 @@ export function startCountries(mg: Game, random: PseudoRandom): void {
     if (country === null || player.numTilesOwned() === 0) continue;
     for (const structure of COUNTRIES[country as CountryId].start) {
       build(mg, player, structure);
+    }
+    if (mg.config().researchMode()) {
+      player.research().techs |= techMask(
+        COUNTRIES[country as CountryId].techs,
+      );
     }
     player.setTroops(mg.config().maxTroops(player) * COUNTRY_START_TROOPS);
   }

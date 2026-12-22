@@ -77,6 +77,7 @@ export class TrainExecution implements Execution {
       this.active = false;
       return;
     }
+    this.speed += mg.config().techs(this.player).trainSpeed;
     this.train = this.createTrainUnits(spawn);
 
     const carUnitIds = this.cars.map((c) => c.id());

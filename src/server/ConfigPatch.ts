@@ -32,6 +32,7 @@ const COPIED_KEYS = [
   "overtime",
   "gameSpeed",
   "countryMode",
+  "research",
   "anonymizeNames",
   "nameReveals",
   "nameRevealPublicIds",

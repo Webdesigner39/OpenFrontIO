@@ -292,6 +292,14 @@ export interface PlayerUpdate {
   playable?: boolean;
   /** Nations mode: the id of the country this player leads. */
   country?: string | null;
+  /** Research (engine-lib Research.ts): known techs, a bit per tech. */
+  techs?: number;
+  researchPoints?: number;
+  /** Index of the tech being researched, and the tick it is done. */
+  researchTech?: number | null;
+  researchDoneTick?: number;
+  /** Index of the tech the player works towards. */
+  researchGoal?: number | null;
 }
 
 export interface AllianceView {

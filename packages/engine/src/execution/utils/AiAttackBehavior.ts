@@ -319,7 +319,7 @@ export abstract class AiAttackBehavior {
     if (this.game.config().isUnitDisabled(UnitType.TransportShip)) return false;
     if (
       this.player.unitCount(UnitType.TransportShip) >=
-      this.game.config().boatMaxNumber()
+      this.game.config().boatMaxNumber(this.player)
     )
       return false;
 
@@ -387,7 +387,7 @@ export abstract class AiAttackBehavior {
     if (
       this.game.config().isUnitDisabled(UnitType.TransportShip) ||
       this.player.unitCount(UnitType.TransportShip) >=
-        this.game.config().boatMaxNumber()
+        this.game.config().boatMaxNumber(this.player)
     ) {
       return null;
     }

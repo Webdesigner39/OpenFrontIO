@@ -28,6 +28,7 @@ import { NavalUnitExecution } from "./NavalUnitExecution";
 import { NukeExecution } from "./NukeExecution";
 import { PortExecution } from "./PortExecution";
 import { SAMLauncherExecution } from "./SAMLauncherExecution";
+import { UniversityExecution } from "./UniversityExecution";
 import { WarshipExecution } from "./WarshipExecution";
 
 /**
@@ -49,6 +50,8 @@ export function structureExecution(structure: Unit): Execution {
       return new CityExecution(structure);
     case UnitType.Factory:
       return new FactoryExecution(structure);
+    case UnitType.University:
+      return new UniversityExecution(structure);
     default:
       throw new Error(`${structure.type()} is not a structure`);
   }
@@ -205,6 +208,7 @@ export class ConstructionExecution implements Execution {
       case UnitType.SAMLauncher:
       case UnitType.City:
       case UnitType.Factory:
+      case UnitType.University:
         this.mg.addExecution(structureExecution(this.structure!));
         break;
       default:
@@ -223,6 +227,7 @@ export class ConstructionExecution implements Execution {
       case UnitType.SAMLauncher:
       case UnitType.City:
       case UnitType.Factory:
+      case UnitType.University:
         return true;
       default:
         return false;

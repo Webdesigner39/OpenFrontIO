@@ -58,6 +58,21 @@ export interface EmojiData {
   createdAt: number;
 }
 
+/**
+ * Research progress (engine-lib Research.ts), as in PlayerUpdate. One object
+ * rather than five fields: the replay format has room for 32 per player.
+ * Replaced, never mutated.
+ */
+export interface ResearchState {
+  /** Bit mask of the known techs. */
+  techs: number;
+  points: number;
+  /** The tech in progress and the goal, as indexes in TECHS. */
+  tech: number | null;
+  doneTick: number;
+  goal: number | null;
+}
+
 export interface PlayerState {
   smallID: number;
   isAlive: boolean;
@@ -83,6 +98,7 @@ export interface PlayerState {
   betrayals: number;
   /** Nations mode: the country this player leads (engine-lib Countries.ts). */
   country: string | null;
+  research: ResearchState;
   hasSpawned: boolean;
   /** TileRef the player picked as their spawn (undefined if not yet spawned). */
   spawnTile?: number;

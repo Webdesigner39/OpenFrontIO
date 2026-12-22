@@ -32,9 +32,11 @@ import { PlayerExecutionSnapshot } from "../execution/PlayerExecution";
 import { PortExecutionSnapshot } from "../execution/PortExecution";
 import { QuickChatExecutionSnapshot } from "../execution/QuickChatExecution";
 import { RecomputeRailClusterExecutionSnapshot } from "../execution/RecomputeRailClusterExecution";
+import { ResearchExecutionSnapshot } from "../execution/ResearchExecution";
 import { RetreatExecutionSnapshot } from "../execution/RetreatExecution";
 import { SAMLauncherExecutionSnapshot } from "../execution/SAMLauncherExecution";
 import { SAMMissileExecutionSnapshot } from "../execution/SAMMissileExecution";
+import { SetResearchExecutionSnapshot } from "../execution/SetResearchExecution";
 import { ShellExecutionSnapshot } from "../execution/ShellExecution";
 import { SpawnExecutionSnapshot } from "../execution/SpawnExecution";
 import { SpawnTimerExecutionSnapshot } from "../execution/SpawnTimerExecution";
@@ -44,6 +46,7 @@ import { TrainExecutionSnapshot } from "../execution/TrainExecution";
 import { TrainStationExecutionSnapshot } from "../execution/TrainStationExecution";
 import { TransportShipExecutionSnapshot } from "../execution/TransportShipExecution";
 import { TribeExecutionSnapshot } from "../execution/TribeExecution";
+import { UniversityExecutionSnapshot } from "../execution/UniversityExecution";
 import { UpgradeStructureExecutionSnapshot } from "../execution/UpgradeStructureExecution";
 import { WarshipExecutionSnapshot } from "../execution/WarshipExecution";
 import { WinCheckExecutionSnapshot } from "../execution/WinCheckExecution";
@@ -78,6 +81,9 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   MirvExecutionSnapshot,
   MissileSiloExecutionSnapshot,
   MoveGroundUnitsExecutionSnapshot,
+  ResearchExecutionSnapshot,
+  SetResearchExecutionSnapshot,
+  UniversityExecutionSnapshot,
   MoveWarshipExecutionSnapshot,
   NationExecutionSnapshot,
   NavalUnitExecutionSnapshot,

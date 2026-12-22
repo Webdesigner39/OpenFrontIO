@@ -146,6 +146,19 @@ export class CountryPicker extends LitElement implements Controller {
                 <p class="text-orange-300">
                   − ${translateText(`country.${id}.weakness`)}
                 </p>
+                ${
+                  this.game.config().researchMode()
+                    ? html`<p class="text-sky-300">
+                        ${translateText("country_mode.start_techs", {
+                          techs: COUNTRIES[id].techs
+                            .map((t) =>
+                              translateText(`research.tech.${t}.name`),
+                            )
+                            .join(", "),
+                        })}
+                      </p>`
+                    : nothing
+                }
                 <button
                   type="button"
                   data-take-country

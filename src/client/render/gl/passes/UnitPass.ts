@@ -38,7 +38,10 @@
  */
 
 import type { Config } from "@openfront/engine-lib/configuration/Config";
-import { SUBMARINE_DETECTION_RANGE } from "@openfront/engine-lib/configuration/NavalUnits";
+import {
+  RECON_SPOTTERS,
+  SUBMARINE_DETECTION_RANGE,
+} from "@openfront/engine-lib/configuration/NavalUnits";
 import { assetUrl } from "@openfront/shared/AssetUrls";
 import type { RendererConfig, UnitState } from "../../types";
 import {
@@ -286,6 +289,7 @@ export class UnitPass {
   // Trade-friendly detection: enemy trade ships heading to a self/allied port
   private localPlayerID = 0;
   private friendlyOwners = new Set<number>();
+  private recon = false;
   private structures: Map<number, UnitState> = new Map();
 
   constructor(
@@ -482,22 +486,24 @@ export class UnitPass {
     this.smoothSegs.length = 0;
 
     // Lenno War: enemy submarines are drawn only while one of the local
-    // player's destroyers is close enough to spot them (same range as the
-    // engine's isVisibleTo).
-    const ownDestroyers: number[] = [];
+    // player's destroyers (with recon drones, more kinds of units) is close
+    // enough to spot them: the same rule as the engine's isVisibleTo.
+    const spotters: number[] = [];
     for (const unit of units.values()) {
       if (
         unit.isActive &&
-        unit.unitType === UT_DESTROYER &&
+        (unit.unitType === UT_DESTROYER ||
+          (this.recon &&
+            (RECON_SPOTTERS as readonly string[]).includes(unit.unitType))) &&
         unit.ownerID === this.localPlayerID
       ) {
-        ownDestroyers.push(unit.pos);
+        spotters.push(unit.pos);
       }
     }
     const spotted = (pos: number): boolean => {
       const x = pos % this.mapW;
       const y = (pos - x) / this.mapW;
-      return ownDestroyers.some((d) => {
+      return spotters.some((d) => {
         const dx = d % this.mapW;
         const dy = (d - dx) / this.mapW;
         return Math.abs(dx - x) + Math.abs(dy - y) <= SUBMARINE_DETECTION_RANGE;
@@ -641,6 +647,10 @@ export class UnitPass {
   }
   setLocalPlayer(id: number): void {
     this.localPlayerID = id;
+  }
+  /** Recon drones: more than destroyers spots submarines (Research.ts). */
+  setRecon(active: boolean): void {
+    this.recon = active;
   }
   setAllies(allies: Set<number>): void {
     this.friendlyOwners = allies;

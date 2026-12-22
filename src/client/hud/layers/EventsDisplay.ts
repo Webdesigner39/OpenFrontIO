@@ -158,6 +158,7 @@ const EVENT_ICONS: Record<MessageType, OfIconName> = {
   [MessageType.SAM_HIT]: "sam-launcher",
   [MessageType.CAPTURED_ENEMY_UNIT]: "sword",
   [MessageType.UNIT_DESTROYED]: "explosion",
+  [MessageType.TECH_RESEARCHED]: "flask",
   [MessageType.ALLIANCE_ACCEPTED]: "alliance",
   [MessageType.ALLIANCE_REJECTED]: "alliance",
   [MessageType.ALLIANCE_REQUEST]: "alliance-request",
@@ -660,6 +661,13 @@ export class EventsDisplay extends LitElement implements Controller {
       params.unit.startsWith("unit_type.")
     ) {
       params = { ...params, unit: translateText(params.unit) };
+    }
+
+    if (
+      event.message === "events_display.tech_researched" &&
+      typeof params.tech === "string"
+    ) {
+      params = { ...params, tech: translateText(params.tech) };
     }
 
     if (params.name === undefined || event.focusPlayerID === undefined) {

@@ -65,6 +65,11 @@ export function diffPlayerUpdate(
     prev.isLobbyCreator === next.isLobbyCreator &&
     prev.playable === next.playable &&
     prev.country === next.country &&
+    prev.techs === next.techs &&
+    prev.researchPoints === next.researchPoints &&
+    prev.researchTech === next.researchTech &&
+    prev.researchDoneTick === next.researchDoneTick &&
+    prev.researchGoal === next.researchGoal &&
     numberArrayEqual(prev.allies, next.allies) &&
     numberArrayEqual(prev.targets, next.targets) &&
     stringArrayEqual(
@@ -134,6 +139,14 @@ export function diffPlayerUpdate(
   setIfDifferent("isLobbyCreator", prev.isLobbyCreator === next.isLobbyCreator);
   setIfDifferent("playable", prev.playable === next.playable);
   setIfDifferent("country", prev.country === next.country);
+  setIfDifferent("techs", prev.techs === next.techs);
+  setIfDifferent("researchPoints", prev.researchPoints === next.researchPoints);
+  setIfDifferent("researchTech", prev.researchTech === next.researchTech);
+  setIfDifferent(
+    "researchDoneTick",
+    prev.researchDoneTick === next.researchDoneTick,
+  );
+  setIfDifferent("researchGoal", prev.researchGoal === next.researchGoal);
   setIfDifferent("allies", numberArrayEqual(prev.allies, next.allies));
   setIfDifferent("targets", numberArrayEqual(prev.targets, next.targets));
   setIfDifferent(

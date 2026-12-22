@@ -34,6 +34,7 @@ import type {
 } from "../snapshot/SnapshotContext";
 import { isVisibleTo } from "./NavalUnitExecution";
 import { ShellExecution } from "./ShellExecution";
+import { movesThisTick } from "./utils/TravelSpeed";
 
 export class WarshipExecution implements Execution {
   private random: PseudoRandom;
@@ -131,7 +132,7 @@ export class WarshipExecution implements Execution {
     // Priority 1: Shoot transport ship if in range
     if (this.warship.targetUnit()?.type() === UnitType.TransportShip) {
       this.shootTarget();
-      this.patrol();
+      this.patrolAtSpeed(ticks);
       return;
     }
 
@@ -144,7 +145,7 @@ export class WarshipExecution implements Execution {
       (targetType !== undefined && GroundUnits.has(targetType))
     ) {
       this.shootTarget();
-      this.patrol();
+      this.patrolAtSpeed(ticks);
       return;
     }
 
@@ -154,7 +155,13 @@ export class WarshipExecution implements Execution {
       return;
     }
 
-    this.patrol();
+    this.patrolAtSpeed(ticks);
+  }
+
+  private patrolAtSpeed(ticks: number): void {
+    const { speed } = this.mg.config().techs(this.warship.owner());
+    const moves = movesThisTick(ticks, speed[UnitType.Warship] ?? 1);
+    for (let i = 0; i < moves; i++) this.patrol();
   }
 
   private healWarship(): void {
@@ -290,7 +297,10 @@ export class WarshipExecution implements Execution {
 
     const ships = mg.nearbyUnits(
       this.warship.tile(),
-      config.warshipTargettingRange(),
+      Math.round(
+        config.warshipTargettingRange() *
+          (config.techs(owner).range[UnitType.Warship] ?? 1),
+      ),
       types,
     );
 

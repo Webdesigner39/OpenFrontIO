@@ -53,6 +53,7 @@ export const LobbyPresetConfigSchema = z.object({
   doomsdaySuddenDeathMinutes: z.number().int().min(0).max(120).optional(),
   gameSpeed: GameSpeedSchema.optional(),
   countryMode: z.boolean().optional(),
+  research: z.boolean().optional(),
   overtime: z.boolean().optional(),
   overtimeStartMinutes: z.number().int().min(1).max(120).optional(),
 
@@ -94,6 +95,7 @@ const FRIENDS_ROUND = {
   donateGold: true,
   donateTroops: true,
   gameSpeed: "slow",
+  research: true,
   overtime: true,
   overtimeStartMinutes: 40,
   maxTimer: true,
@@ -108,6 +110,7 @@ const BATTLE_ROYALE = {
   difficulty: Difficulty.Medium,
   bots: 0,
   gameSpeed: "slow",
+  research: true,
   gameMode: GameMode.FFA,
   teamCount: 2,
   nations: "default",

@@ -208,7 +208,8 @@
       "sam_launcher": "Verteidigt gegen eingehende Atomraketen",
       "submarine": "Wird in deinem nächsten Hafen gebaut. Für Gegner unsichtbar, bis einer ihrer Zerstörer nah herankommt. Schwere Torpedos gegen Kriegs- und Transportschiffe.",
       "tank": "Wird in deiner nächsten Fabrik gebaut. Fährt über Land und erobert es. Truppenangriffe in seiner Nähe kommen etwa 1,5-mal so schnell voran. Schlägt Infanterie.",
-      "warship": "Erobert Handelsschiffe, zerstört Schiffe und Boote"
+      "warship": "Erobert Handelsschiffe, zerstört Schiffe und Boote",
+      "university": "Bringt Forschungspunkte. Bis zu 5 Stufen zählen."
     },
     "not_enough_money": "Nicht genug Geld",
     "upgrade_amount": "x{amount}",
@@ -903,7 +904,8 @@
     "trade_ship_captured": "Dein Handelsschiff wurde von {name} erobert",
     "unit_destroyed": "Dein {unit} wurde zerstört",
     "unit_voluntarily_deleted": "Einheit freiwillig gelöscht",
-    "wants_to_renew_alliance": "{name} möchte eure Allianz erneuern"
+    "wants_to_renew_alliance": "{name} möchte eure Allianz erneuern",
+    "tech_researched": "{tech} wurde erforscht"
   },
   "featured_stream": {
     "expand": "Ausklappen",
@@ -2508,7 +2510,8 @@
     "sam_launcher": "Flugabwehr-Raketenstellung",
     "submarine": "U-Boot",
     "tank": "Panzer",
-    "warship": "Kriegsschiff"
+    "warship": "Kriegsschiff",
+    "university": "Universität"
   },
   "update_available": {
     "desktop": "Eine neue Version von OpenFront ist verfügbar. Sie wird im Hintergrund heruntergeladen; lade über die Update‑Leiste neu, sobald sie bereit ist.",
@@ -2698,7 +2701,9 @@
     "zoom_in": "Vergrößern",
     "zoom_in_desc": "Karte vergrößern",
     "zoom_out": "Verkleinern",
-    "zoom_out_desc": "Karte verkleinern"
+    "zoom_out_desc": "Karte verkleinern",
+    "research": "Forschung",
+    "research_desc": "Öffnet oder schließt den Forschungsbaum."
   },
   "username": {
     "account_invalid_chars": "Benutzername darf nur Buchstaben, Zahlen, Leerzeichen und Unterstriche enthalten.",
@@ -2767,7 +2772,8 @@
     "take": "Übernehmen",
     "taken": "Vergeben",
     "title": "Start",
-    "yours": "Du"
+    "yours": "Du",
+    "start_techs": "Start-Techs: {techs}"
   },
   "country": {
     "au": {
@@ -2830,5 +2836,163 @@
       "strength": "30 % mehr Einkommen, günstige Flugabwehr, zwei Ozeane Abstand",
       "weakness": "Truppen wachsen langsamer nach, jeder Krieg braucht Schiffe"
     }
+  },
+  "research": {
+    "branch": {
+      "air": "Luft & Drohnen",
+      "economy": "Wirtschaft",
+      "land": "Militär",
+      "navy": "Marine",
+      "science": "Wissenschaft"
+    },
+    "go_for": "Als Ziel setzen",
+    "hint": "Punkte gibt es durch Städte (bis {cities} Stufen) und Universitäten (bis {universities} Stufen). Jeder Ast geht von links nach rechts.",
+    "idle": "Keine Forschung aktiv: Wähle eine Tech",
+    "known": "{count} von {total} Techs",
+    "needs": "Erst {tech} erforschen",
+    "own_tree": "Mein Baum",
+    "per_minute": "+{points} pro Minute",
+    "points": "Punkte",
+    "price": "{points} Punkte, dauert {time} Min.",
+    "saving": "Sammelt Punkte für die nächste Tech",
+    "spy_on": "Ansehen",
+    "start": "Erforschen",
+    "state": {
+      "done": "Erforscht",
+      "locked": "Gesperrt",
+      "next": "Verfügbar",
+      "planned": "Geplant",
+      "running": "Läuft"
+    },
+    "tech": {
+      "airDefense": {
+        "desc": "Flugabwehr ist 35 % billiger und doppelt so schnell gebaut.",
+        "name": "Flugabwehr"
+      },
+      "armor": {
+        "desc": "Panzer nehmen 20 % weniger Schaden.",
+        "name": "Panzerung"
+      },
+      "blitzkrieg": {
+        "desc": "Deine Angriffe kommen 30 % schneller voran und verlieren 10 % weniger Truppen; Panzer fahren 50 % schneller.",
+        "name": "Blitzkrieg-Doktrin"
+      },
+      "bombers": {
+        "desc": "Feindliche Verteidigungsposten wirken gegen deine Angriffe nur noch halb so stark.",
+        "name": "Bomber"
+      },
+      "carriers": {
+        "desc": "Kriegsschiffe tragen Flugzeuge: 30 % mehr Reichweite, 50 % mehr Schaden, 35 % weniger erlittener Schaden.",
+        "name": "Flugzeugträger"
+      },
+      "combatDrones": {
+        "desc": "Drohnen unterstützen jeden Angriff: 8 % weniger Truppenverluste.",
+        "name": "Kampfdrohnen"
+      },
+      "destroyerFleet": {
+        "desc": "Zerstörer sind 35 % billiger, machen 30 % mehr Schaden und nehmen 20 % weniger.",
+        "name": "Zerstörer-Flotte"
+      },
+      "droneSwarms": {
+        "desc": "Nochmal 8 % weniger Truppenverluste; Panzer, Infanterie und Artillerie machen 20 % mehr Schaden.",
+        "name": "Drohnenschwärme"
+      },
+      "education": {
+        "desc": "25 % mehr Forschungspunkte und schnellere Forschung.",
+        "name": "Bildung"
+      },
+      "eliteInfantry": {
+        "desc": "Infanterie macht 50 % mehr Schaden und nimmt 35 % weniger.",
+        "name": "Elite-Infanterie"
+      },
+      "equipment": {
+        "desc": "Deine Angriffe verlieren 5 % weniger Truppen; Panzer, Infanterie und Artillerie machen 10 % mehr Schaden.",
+        "name": "Bessere Ausrüstung"
+      },
+      "espionage": {
+        "desc": "Du siehst, was andere erforschen. Techs, die ein Gegner schon hat, kosten 30 % weniger.",
+        "name": "Spionage"
+      },
+      "factories": {
+        "desc": "Fabriken sind 25 % billiger und 30 % schneller gebaut; Panzer und Artillerie kosten 15 % weniger.",
+        "name": "Fabrik-Ausbau"
+      },
+      "fasterShips": {
+        "desc": "Kriegsschiffe, Zerstörer und U-Boote fahren 35 % schneller.",
+        "name": "Schnellere Schiffe"
+      },
+      "heavyTanks": {
+        "desc": "Panzer machen 30 % mehr Schaden und nehmen nochmal 20 % weniger.",
+        "name": "Schwere Panzer"
+      },
+      "income": {
+        "desc": "10 % mehr Gold aus allem.",
+        "name": "Mehr Einkommen"
+      },
+      "landingCraft": {
+        "desc": "Panzer, Infanterie und Artillerie können von deinen Häfen übers Meer fahren. Zwei Transportschiffe mehr gleichzeitig.",
+        "name": "Landungsschiffe"
+      },
+      "medicine": {
+        "desc": "Deine Armee kann 8 % größer werden und erholt sich 8 % schneller.",
+        "name": "Medizin"
+      },
+      "nuclear": {
+        "desc": "Du kannst Wasserstoffbomben und MIRVs bauen. Alle Atomwaffen sind 20 % billiger.",
+        "name": "Atomprogramm"
+      },
+      "oil": {
+        "desc": "15 % mehr Gold aus allem; Panzer fahren 20 % schneller.",
+        "name": "Ölraffinerien"
+      },
+      "propaganda": {
+        "desc": "Feindliches Land an deiner Grenze läuft langsam zu dir über, außer der Gegner hat selbst Propaganda.",
+        "name": "Propaganda"
+      },
+      "railways": {
+        "desc": "Züge fahren 50 % schneller und bringen 20 % mehr ein.",
+        "name": "Schnellere Bahnen"
+      },
+      "reconDrones": {
+        "desc": "Auch deine Städte, Häfen, Schiffe und Bodentruppen entdecken feindliche U-Boote. Angriffe verlieren 3 % weniger Truppen.",
+        "name": "Aufklärungsdrohnen"
+      },
+      "rocketArtillery": {
+        "desc": "Artillerie schießt 35 % weiter und macht 30 % mehr Schaden.",
+        "name": "Raketenartillerie"
+      },
+      "rocketry": {
+        "desc": "Du kannst Raketensilos und Atombomben bauen.",
+        "name": "Raketenforschung"
+      },
+      "seaMines": {
+        "desc": "Feindliche Kampfschiffe nahe deiner Häfen nehmen ständig Schaden.",
+        "name": "Seeminen"
+      },
+      "stealthBombers": {
+        "desc": "Feindliche Verteidigungsposten bremsen deine Angriffe gar nicht mehr, und Angriffe kommen 15 % schneller voran.",
+        "name": "Tarnkappenbomber"
+      },
+      "submarines": {
+        "desc": "Du kannst U-Boote bauen.",
+        "name": "U-Boote"
+      },
+      "tradeRoutes": {
+        "desc": "Handelsschiffe bringen 30 % mehr ein.",
+        "name": "Handelsrouten"
+      },
+      "warEconomy": {
+        "desc": "Schiffe und Bodentruppen kosten 30 % weniger, alle Gebäude sind 30 % schneller gebaut, 10 % mehr Gold.",
+        "name": "Kriegswirtschaft"
+      }
+    },
+    "tier": "Stufe {tier}",
+    "title": "Forschung"
+  },
+  "research_mode": {
+    "description": "30 Techs in fünf Ästen. U-Boote, Panzer übers Meer und Atomwaffen müssen erst erforscht werden.",
+    "off": "Ohne Forschung",
+    "on": "Mit Forschung",
+    "title": "Forschung"
   }
 }

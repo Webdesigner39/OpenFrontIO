@@ -116,6 +116,8 @@ export interface UnitParamsMap {
 
   [UnitType.City]: Record<string, never>;
 
+  [UnitType.University]: Record<string, never>;
+
   // Lenno War ground units: where a new one drives once built (the tile the
   // player clicked); it starts at its nearest factory or city.
   [UnitType.Tank]: {
@@ -337,6 +339,19 @@ export interface DisconnectSnapshot {
   wasAlive: boolean;
 }
 
+/** A player's research (engine-lib Research.ts). */
+export interface PlayerResearch {
+  /** Known techs, a bit per tech. */
+  techs: number;
+  /** Unspent points in sixtieths, so a second's income is a whole number. */
+  sixtieths: number;
+  /** Index of the tech being researched, and the tick it is done. */
+  tech: number | null;
+  doneTick: number;
+  /** Index of the tech being worked towards. */
+  goal: number | null;
+}
+
 export interface Player extends PlayerLike {
   // Basic Info
   smallID(): number;
@@ -357,6 +372,9 @@ export interface Player extends PlayerLike {
   /** Nations mode: the country this player leads (Countries.ts). */
   country(): string | null;
   setCountry(country: string | null): void;
+  /** Research progress; ResearchExecution updates it in place. */
+  research(): PlayerResearch;
+  techs(): number;
 
   // State & Properties
   isAlive(): boolean;

@@ -51,6 +51,7 @@ import { GroundUnitExecution } from "./execution/GroundUnitExecution";
 import { NavalUnitExecution } from "./execution/NavalUnitExecution";
 import { PlayerExecution } from "./execution/PlayerExecution";
 import { RecomputeRailClusterExecution } from "./execution/RecomputeRailClusterExecution";
+import { ResearchExecution } from "./execution/ResearchExecution";
 import { SpawnTimerExecution } from "./execution/SpawnTimerExecution";
 import { WarshipExecution } from "./execution/WarshipExecution";
 import { WinCheckExecution } from "./execution/WinCheckExecution";
@@ -288,6 +289,13 @@ export class GameRunner {
     this.game.addExecution(new WinCheckExecution());
     if (this.game.config().doomsdayClockConfig().enabled) {
       this.game.addExecution(new DoomsdayClockExecution());
+    }
+    if (this.game.config().researchMode()) {
+      this.game.addExecution(
+        new ResearchExecution(
+          new PseudoRandom(simpleHash(this.execManager.gameID()) + 11),
+        ),
+      );
     }
     if (!this.game.config().isUnitDisabled(UnitType.Factory)) {
       this.game.addExecution(

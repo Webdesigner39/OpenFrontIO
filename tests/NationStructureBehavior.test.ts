@@ -296,6 +296,8 @@ describe("NationStructureBehavior.tryBuildDefensePost", () => {
       config: () => ({
         gameConfig: () => ({ difficulty }),
         isUnitDisabled: () => false,
+        isUnitUnavailable: () => false,
+        researchMode: () => false,
         defensePostRange: () => 30,
       }),
       unitInfo: () => ({ cost: () => 0n }),
@@ -969,6 +971,8 @@ describe("NationStructureBehavior.doHandleStructures — crowded-map exception",
     return {
       config: () => ({
         isUnitDisabled: () => false,
+        isUnitUnavailable: () => false,
+        researchMode: () => false,
         gameConfig: () => ({
           difficulty: opts.difficulty ?? Difficulty.Medium,
         }),
@@ -1015,6 +1019,8 @@ describe("NationStructureBehavior.doHandleStructures — crowded-map exception",
     const game = makeCrowdedGame({ difficulty: Difficulty.Impossible });
     game.config = () => ({
       isUnitDisabled: () => false,
+      isUnitUnavailable: () => false,
+      researchMode: () => false,
       gameConfig: () => ({ difficulty: Difficulty.Impossible }),
       startingGold: () => 5_000_000n, // high starting gold
     });

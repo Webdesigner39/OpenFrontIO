@@ -6,7 +6,7 @@ import { customElement, property, query, state } from "lit/decorators.js";
 import "../../components/OfIcon";
 import { isCompactViewport } from "../../CompactViewport";
 import type { Controller } from "../../Controller";
-import { AlternateViewEvent } from "../../InputHandler";
+import { AlternateViewEvent, ToggleResearchEvent } from "../../InputHandler";
 import { Platform } from "../../Platform";
 import type { StatsTableKind } from "../../StatsConstants";
 import { themeProvider } from "../../theme/ThemeProvider";
@@ -67,7 +67,7 @@ const CLOSING: KeyframeAnimationOptions = {
 const PANEL_CORNER = "round 0 0 0.5rem 0";
 // What the panel holds once its tables are closed.
 const CLOSED_CONTENT =
-  '[data-sidebar-button="players"], [data-sidebar-button="teams"], [data-sidebar-button="view"], [data-your-team]';
+  '[data-sidebar-button="players"], [data-sidebar-button="teams"], [data-sidebar-button="view"], [data-sidebar-button="research"], [data-your-team]';
 
 type Box = Pick<DOMRect, "top" | "right" | "bottom" | "left">;
 
@@ -96,6 +96,9 @@ export class GameLeftSidebar extends LitElement implements Controller {
   private immunityBarVisible = false;
   @state()
   private alternateView = false;
+  /** Research: null when off, "idle" when the player has picked nothing. */
+  @state()
+  private research: "idle" | "busy" | null = null;
 
   private playerColor: Colord = new Colord("#FFFFFF");
   @property({ attribute: false }) public game: GameView | null = null;
@@ -141,7 +144,17 @@ export class GameLeftSidebar extends LitElement implements Controller {
   tick() {
     if (this.game === null) return;
 
-    const team = this.game.myPlayer()?.team();
+    const me = this.game.myPlayer();
+    this.research = null;
+    if (
+      this.game.config().researchMode() &&
+      !this.game.inSpawnPhase() &&
+      me?.isAlive()
+    ) {
+      const { goal, tech } = me.research();
+      this.research = goal === null && tech === null ? "idle" : "busy";
+    }
+    const team = me?.team();
     if (this.playerTeam === null && team !== null && team !== undefined) {
       this.playerTeam = team;
       this.playerColor = themeProvider.current().teamColor(team);
@@ -355,6 +368,37 @@ export class GameLeftSidebar extends LitElement implements Controller {
           >
             <of-icon name="terrain" size=${BAR_ICON_SIZE}></of-icon>
           </button>
+          ${
+            this.research === null
+              ? null
+              : html`
+                  <button
+                    type="button"
+                    class="${BAR_BUTTON} relative"
+                    data-sidebar-button="research"
+                    aria-label=${translateText("research.title")}
+                    title=${translateText("research.title")}
+                    @mousedown=${this.handleLeaderboardMouseDown}
+                    @click=${(e: MouseEvent) => {
+                      if (e.detail > 0) (e.currentTarget as HTMLElement).blur();
+                      this.eventBus?.emit(new ToggleResearchEvent());
+                    }}
+                    @keydown=${keepPressKeysFromGame}
+                    @keyup=${keepPressKeysFromGame}
+                  >
+                    <of-icon name="flask" size=${BAR_ICON_SIZE}></of-icon>
+                    ${
+                      this.research === "idle"
+                        ? html`<span
+                            class="absolute right-0.5 top-0.5 size-2.5
+                                   rounded-full bg-amber-400
+                                   motion-safe:animate-pulse"
+                          ></span>`
+                        : null
+                    }
+                  </button>
+                `
+          }
           <!-- On portrait phones the timer bar covers it: the column menu
                shows it in its footer there instead. -->
           ${gameId ? gameIdButton(gameId, "max-sm:side-bar:hidden") : null}

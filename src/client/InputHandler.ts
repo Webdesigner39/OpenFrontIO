@@ -154,6 +154,9 @@ export function highlightTypesForUnit(
   }
 }
 
+/** Opens or closes the research tree (ResearchPanel). */
+export class ToggleResearchEvent implements GameEvent {}
+
 export class ConfirmGhostStructureEvent implements GameEvent {
   /**
    * Drops the ghost afterwards whether it built or not, instead of keeping
@@ -585,6 +588,9 @@ export class InputHandler {
       },
       (e: KeyboardEvent) =>
         !e.altKey && !e.ctrlKey && !e.metaKey && !this.resetGfxModifierHeld(e),
+    );
+    this.addKeybindAndEvent(this.keybinds.research, () =>
+      this.eventBus.emit(new ToggleResearchEvent()),
     );
     this.addKeybindAndEvent(
       this.keybinds.playerPanel,

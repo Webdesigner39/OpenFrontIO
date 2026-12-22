@@ -5,6 +5,7 @@ import {
   PlayerBuildableUnitType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import type { Tech } from "@openfront/engine-lib/configuration/Research";
 import { renderNumber } from "@openfront/engine-lib/Format";
 import { EventBus } from "@openfront/shared/EventBus";
 import { html, LitElement, nothing } from "lit";
@@ -113,6 +114,7 @@ export class UnitDisplay extends LitElement implements Controller {
   private _destroyers = 0;
   private _submarines = 0;
   private _factories = 0;
+  private _universities = 0;
   private _missileSilo = 0;
   private _port = 0;
   private _defensePost = 0;
@@ -617,6 +619,7 @@ export class UnitDisplay extends LitElement implements Controller {
   // A missing silo or port wins over missing gold: more gold would not help.
   private buildState(item: UnitType, needs = this.buildNeeds()): BuildState {
     if (this.game?.config().isUnitDisabled(item)) return "locked";
+    if (this.missingTech(item) !== null) return "locked";
     switch (item) {
       case UnitType.AtomBomb:
       case UnitType.HydrogenBomb:
@@ -643,12 +646,25 @@ export class UnitDisplay extends LitElement implements Controller {
     return this.buildState(item) === "ready";
   }
 
+  /** The tech the player has to research before they can build this. */
+  private missingTech(item: UnitType): Tech | null {
+    const player = this.game?.myPlayer();
+    if (!player) return null;
+    return this.game.config().missingTech(item, player);
+  }
+
   /** Why a drawn unit cannot be picked. A unit the game disables has no tile. */
   private unbuildableReason(
     item: UnitType,
     state: Exclude<BuildState, "ready">,
   ): string {
     if (state === "poor") return translateText("build_menu.not_enough_money");
+    const tech = this.missingTech(item);
+    if (tech !== null) {
+      return translateText("research.needs", {
+        tech: translateText(`research.tech.${tech.id}.name`),
+      });
+    }
     return translateText("build_menu.requires", {
       unit: translateText(
         item === UnitType.Warship ||
@@ -686,6 +702,7 @@ export class UnitDisplay extends LitElement implements Controller {
     this._defensePost = player.totalUnitLevels(UnitType.DefensePost);
     this._samLauncher = player.totalUnitLevels(UnitType.SAMLauncher);
     this._factories = player.totalUnitLevels(UnitType.Factory);
+    this._universities = player.totalUnitLevels(UnitType.University);
     this._warships = player.totalUnitLevels(UnitType.Warship);
     this._tanks = player.units(UnitType.Tank).length;
     this._infantry = player.units(UnitType.Infantry).length;
@@ -750,6 +767,14 @@ export class UnitDisplay extends LitElement implements Controller {
               UnitType.Factory,
               "factory",
               this.getHotkey("buildFactory", "Digit2"),
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "university",
+              this._universities,
+              UnitType.University,
+              "university",
+              "",
               needs,
             )}
             ${this.renderUnitItem(

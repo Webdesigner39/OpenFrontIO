@@ -27,7 +27,12 @@ import { createRandomName } from "@openfront/shared/SharedUtil";
 import { PlayerCosmetics } from "@openfront/shared/WireSchemas";
 import { Colord, colord } from "colord";
 import { base64url } from "jose";
-import { PlayerState, PlayerStatic, PlayerTypeEnum } from "../render/types";
+import {
+  PlayerState,
+  PlayerStatic,
+  PlayerTypeEnum,
+  ResearchState,
+} from "../render/types";
 import { themeProvider } from "../theme/ThemeProvider";
 import { UserSettings } from "../UserSettings";
 import { type CosmeticOwner, visibleCosmetics } from "./CosmeticVisibility";
@@ -497,6 +502,15 @@ export class PlayerView implements PlayerLike {
 
   country(): string | null {
     return this.state.country;
+  }
+
+  techs(): number {
+    return this.state.research.techs;
+  }
+
+  /** Research progress; techs are indexes in engine-lib TECHS. */
+  research(): ResearchState {
+    return this.state.research;
   }
 
   isLobbyCreator(): boolean {

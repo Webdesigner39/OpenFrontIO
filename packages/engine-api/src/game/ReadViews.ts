@@ -25,6 +25,8 @@ export interface PlayerLike {
   isLobbyCreator(): boolean;
   /** Nations mode: the id of the country this player leads, else null. */
   country?(): string | null;
+  /** Researched techs, a bit per tech (engine-lib Research.ts). */
+  techs?(): number;
   numTilesOwned(): number;
   troops(): number;
   gold(): Gold;

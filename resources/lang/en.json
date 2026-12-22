@@ -232,6 +232,7 @@
       "sam_launcher": "Defends against incoming nukes",
       "submarine": "Built at your nearest port. Hidden from enemies until one of their destroyers comes close. Heavy torpedoes against warships and transport ships.",
       "tank": "Built at your nearest factory. Drives over land and takes it. Troop attacks near it advance about 1.5 times as fast. Beats infantry.",
+      "university": "Earns research points. Up to 5 levels count.",
       "warship": "Captures trade ships, destroys ships and boats"
     },
     "not_enough_money": "Not enough money",
@@ -1115,6 +1116,7 @@
     "on": "Real countries",
     "pick": "Pick your country",
     "pick_hint": "Pick a country from the list or on the map",
+    "start_techs": "Starts with: {techs}",
     "take": "Take over",
     "taken": "Taken",
     "title": "Start",
@@ -1380,6 +1382,7 @@
     "sent_emoji_all": "Sent everyone: {emoji}",
     "sent_gold_to_player": "Sent {gold} gold to {name}",
     "sent_troops_to_player": "Sent {troops} troops to {name}",
+    "tech_researched": "{tech} has been researched",
     "time_to_answer": "{seconds, plural, one {# second} other {# seconds}} to answer",
     "trade_ship_captured": "Your trade ship was captured by {name}",
     "unit_destroyed": "Your {unit} was destroyed",
@@ -3134,6 +3137,164 @@
     "body": "A person who you recently reported has been banned, thanks for keeping openfront a safer and more enjoyable place",
     "heading": "Thank you"
   },
+  "research": {
+    "branch": {
+      "air": "Air & drones",
+      "economy": "Economy",
+      "land": "Military",
+      "navy": "Navy",
+      "science": "Science"
+    },
+    "go_for": "Make this the goal",
+    "hint": "Points come from cities (up to {cities} levels) and universities (up to {universities} levels). Each branch goes from left to right.",
+    "idle": "No research running: pick a tech",
+    "known": "{count} of {total} techs",
+    "needs": "Research {tech} first",
+    "own_tree": "My tree",
+    "per_minute": "+{points} per minute",
+    "points": "points",
+    "price": "{points} points, takes {time} min",
+    "saving": "Collecting points for the next tech",
+    "spy_on": "Look at",
+    "start": "Research",
+    "state": {
+      "done": "Researched",
+      "locked": "Locked",
+      "next": "Available",
+      "planned": "Planned",
+      "running": "In progress"
+    },
+    "tech": {
+      "airDefense": {
+        "desc": "SAM launchers are 35% cheaper and built twice as fast.",
+        "name": "Air defense"
+      },
+      "armor": {
+        "desc": "Tanks take 20% less damage.",
+        "name": "Armor"
+      },
+      "blitzkrieg": {
+        "desc": "Your attacks advance 30% faster and lose 10% fewer troops; tanks drive 50% faster.",
+        "name": "Blitzkrieg doctrine"
+      },
+      "bombers": {
+        "desc": "Enemy defense posts work only half as well against your attacks.",
+        "name": "Bombers"
+      },
+      "carriers": {
+        "desc": "Warships carry planes: 30% more range, 50% more damage, 35% less damage taken.",
+        "name": "Aircraft carriers"
+      },
+      "combatDrones": {
+        "desc": "Drones support every attack: 8% fewer troops lost.",
+        "name": "Combat drones"
+      },
+      "destroyerFleet": {
+        "desc": "Destroyers are 35% cheaper, deal 30% more damage and take 20% less.",
+        "name": "Destroyer fleet"
+      },
+      "droneSwarms": {
+        "desc": "Another 8% fewer troops lost; tanks, infantry and artillery deal 20% more damage.",
+        "name": "Drone swarms"
+      },
+      "education": {
+        "desc": "25% more research points and faster research.",
+        "name": "Education"
+      },
+      "eliteInfantry": {
+        "desc": "Infantry deals 50% more damage and takes 35% less.",
+        "name": "Elite infantry"
+      },
+      "equipment": {
+        "desc": "Your attacks lose 5% fewer troops; tanks, infantry and artillery deal 10% more damage.",
+        "name": "Better equipment"
+      },
+      "espionage": {
+        "desc": "See what others research. Techs an enemy already has cost 30% less.",
+        "name": "Espionage"
+      },
+      "factories": {
+        "desc": "Factories are 25% cheaper and built 30% faster; tanks and artillery cost 15% less.",
+        "name": "Factory expansion"
+      },
+      "fasterShips": {
+        "desc": "Warships, destroyers and submarines sail 35% faster.",
+        "name": "Faster ships"
+      },
+      "heavyTanks": {
+        "desc": "Tanks deal 30% more damage and take another 20% less.",
+        "name": "Heavy tanks"
+      },
+      "income": {
+        "desc": "10% more gold from everything.",
+        "name": "More income"
+      },
+      "landingCraft": {
+        "desc": "Tanks, infantry and artillery can cross the sea from your ports. Two more transport ships at once.",
+        "name": "Landing craft"
+      },
+      "medicine": {
+        "desc": "Your army can grow 8% bigger and recovers 8% faster.",
+        "name": "Medicine"
+      },
+      "nuclear": {
+        "desc": "You can build hydrogen bombs and MIRVs. All nuclear weapons are 20% cheaper.",
+        "name": "Nuclear program"
+      },
+      "oil": {
+        "desc": "15% more gold from everything; tanks drive 20% faster.",
+        "name": "Oil refineries"
+      },
+      "propaganda": {
+        "desc": "Enemy land along your border slowly changes sides, unless they use propaganda too.",
+        "name": "Propaganda"
+      },
+      "railways": {
+        "desc": "Trains drive 50% faster and earn 20% more.",
+        "name": "Faster railways"
+      },
+      "reconDrones": {
+        "desc": "Your cities, ports, ships and ground units spot enemy submarines too. Attacks lose 3% fewer troops.",
+        "name": "Recon drones"
+      },
+      "rocketArtillery": {
+        "desc": "Artillery shoots 35% farther and deals 30% more damage.",
+        "name": "Rocket artillery"
+      },
+      "rocketry": {
+        "desc": "You can build missile silos and atom bombs.",
+        "name": "Rocketry"
+      },
+      "seaMines": {
+        "desc": "Enemy fighting ships near your ports take damage all the time.",
+        "name": "Sea mines"
+      },
+      "stealthBombers": {
+        "desc": "Enemy defense posts no longer slow your attacks at all, and attacks advance 15% faster.",
+        "name": "Stealth bombers"
+      },
+      "submarines": {
+        "desc": "You can build submarines.",
+        "name": "Submarines"
+      },
+      "tradeRoutes": {
+        "desc": "Trade ships earn 30% more.",
+        "name": "Trade routes"
+      },
+      "warEconomy": {
+        "desc": "Ships and ground units cost 30% less, all buildings are built 30% faster, 10% more gold.",
+        "name": "War economy"
+      }
+    },
+    "tier": "Tier {tier}",
+    "title": "Research"
+  },
+  "research_mode": {
+    "description": "30 techs in five branches. Submarines, sea crossings for tanks and nuclear weapons have to be researched first.",
+    "off": "Without research",
+    "on": "With research",
+    "title": "Research"
+  },
   "reward_track": {
     "after_level": "After level {level}",
     "caps_amount": "{amount} Caps",
@@ -3743,6 +3904,7 @@
     "sam_launcher": "SAM Launcher",
     "submarine": "Submarine",
     "tank": "Tank",
+    "university": "University",
     "warship": "Warship"
   },
   "update_available": {
@@ -3918,6 +4080,8 @@
     "replay_viewer_label": "New Replay Viewer",
     "request_alliance": "Request Alliance",
     "request_alliance_desc": "Send an alliance request to the player whose tile is under your cursor.",
+    "research": "Research",
+    "research_desc": "Open or close the research tree.",
     "reset": "Reset",
     "reset_gfx_desc": "Press while holding the modifier to reset rendering when experiencing display issues.",
     "retaliate_attack": "Retaliate",

@@ -78,6 +78,7 @@ import {
   Embargo,
   MutableAlliance,
   Player,
+  PlayerResearch,
   Unit,
   UnitParams,
 } from "./Game";
@@ -205,6 +206,13 @@ export class PlayerImpl implements Player {
   private _disconnectSnapshot: DisconnectSnapshot | null = null;
   private _playable = false;
   private _country: string | null = null;
+  private _research: PlayerResearch = {
+    techs: 0,
+    sixtieths: 0,
+    tech: null,
+    doneTick: 0,
+    goal: null,
+  };
 
   /**
    * Last PlayerUpdate emitted for this player on the worker→main channel.
@@ -424,6 +432,11 @@ export class PlayerImpl implements Player {
       isLobbyCreator: this.isLobbyCreator(),
       playable: this._playable,
       country: this._country,
+      techs: this._research.techs,
+      researchPoints: Math.floor(this._research.sixtieths / 60),
+      researchTech: this._research.tech,
+      researchDoneTick: this._research.doneTick,
+      researchGoal: this._research.goal,
     };
   }
 
@@ -755,6 +768,14 @@ export class PlayerImpl implements Player {
 
   country(): string | null {
     return this._country;
+  }
+
+  research(): PlayerResearch {
+    return this._research;
+  }
+
+  techs(): number {
+    return this._research.techs;
   }
 
   setCountry(country: string | null): void {
@@ -1488,7 +1509,7 @@ export class PlayerImpl implements Player {
     unitType: UnitType,
     knownCost: Gold | null = null,
   ): boolean {
-    if (this.mg.config().isUnitDisabled(unitType)) {
+    if (this.mg.config().isUnitUnavailable(unitType, this)) {
       return false;
     }
     const cost = knownCost ?? this.mg.unitInfo(unitType).cost(this.mg, this);
@@ -1665,6 +1686,7 @@ export class PlayerImpl implements Player {
       case UnitType.SAMLauncher:
       case UnitType.City:
       case UnitType.Factory:
+      case UnitType.University:
         return this.landBasedStructureSpawn(targetTile, validTiles);
       default:
         assertNever(unitType);
@@ -2075,6 +2097,7 @@ export class PlayerImpl implements Player {
         : null,
       playable: this._playable,
       country: this._country,
+      research: { ...this._research },
       // Never assigned until the first PlayerExecution tick; keep that apart
       // from an explicit null.
       largestClusterBoundingBox: box
@@ -2154,6 +2177,7 @@ export class PlayerImpl implements Player {
       : null;
     this._playable = s.playable;
     this._country = s.country;
+    this._research = { ...s.research };
     this.lastSentUpdate = undefined;
     const box = s.largestClusterBoundingBox;
     this.largestClusterBoundingBox = box
@@ -2169,12 +2193,17 @@ export class PlayerImpl implements Player {
 
 export const PlayerSnapshot = snapshotType({
   name: "Player",
-  version: 3,
+  version: 4,
   migrations: {
     // v1 had no scenario nations, so none was playable.
     1: (d) => ({ ...d, playable: false }),
     // v2 had no nations mode.
     2: (d) => ({ ...d, country: null }),
+    // v3 had no research.
+    3: (d) => ({
+      ...d,
+      research: { techs: 0, sixtieths: 0, tech: null, doneTick: 0, goal: null },
+    }),
   },
   schema: z.object({
     smallID: zInt(),
@@ -2236,6 +2265,13 @@ export const PlayerSnapshot = snapshotType({
       .nullable(),
     playable: z.boolean(),
     country: z.string().nullable(),
+    research: z.object({
+      techs: zInt(),
+      sixtieths: zInt(),
+      tech: zInt().nullable(),
+      doneTick: zInt(),
+      goal: zInt().nullable(),
+    }),
     largestClusterBoundingBox: z
       .object({ minX: zInt(), minY: zInt(), maxX: zInt(), maxY: zInt() })
       .nullable()

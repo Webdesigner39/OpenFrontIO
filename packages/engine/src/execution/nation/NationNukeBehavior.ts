@@ -186,9 +186,9 @@ export class NationNukeBehavior {
     const config = this.game.config();
     if (
       silos.length === 0 ||
-      config.isUnitDisabled(UnitType.MissileSilo) ||
-      (config.isUnitDisabled(UnitType.AtomBomb) &&
-        config.isUnitDisabled(UnitType.HydrogenBomb))
+      config.isUnitUnavailable(UnitType.MissileSilo, this.player) ||
+      (config.isUnitUnavailable(UnitType.AtomBomb, this.player) &&
+        config.isUnitUnavailable(UnitType.HydrogenBomb, this.player))
     ) {
       return;
     }
@@ -282,7 +282,7 @@ export class NationNukeBehavior {
     const types: NukeType[] = [];
     if (
       !atomOnly &&
-      !config.isUnitDisabled(UnitType.HydrogenBomb) &&
+      !config.isUnitUnavailable(UnitType.HydrogenBomb, this.player) &&
       this.player.gold() >= this.getPerceivedNukeCost(UnitType.HydrogenBomb)
     ) {
       types.push(UnitType.HydrogenBomb);
@@ -291,7 +291,7 @@ export class NationNukeBehavior {
       (types.length === 0 ||
         difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible) &&
-      !config.isUnitDisabled(UnitType.AtomBomb) &&
+      !config.isUnitUnavailable(UnitType.AtomBomb, this.player) &&
       this.player.gold() >= this.getPerceivedNukeCost(UnitType.AtomBomb)
     ) {
       types.push(UnitType.AtomBomb);
@@ -893,7 +893,7 @@ export class NationNukeBehavior {
     }
 
     // If MIRVs are disabled, return the actual cost
-    if (this.game.config().isUnitDisabled(UnitType.MIRV)) {
+    if (this.game.config().isUnitUnavailable(UnitType.MIRV, this.player)) {
       return true;
     }
 
@@ -1050,6 +1050,8 @@ export class NationNukeBehavior {
             return 15_000 * level;
           case UnitType.Factory:
             return 15_000 * level;
+          case UnitType.University:
+            return 30_000 * level;
           default:
             return 0;
         }
@@ -1158,7 +1160,7 @@ export class NationNukeBehavior {
     nukeTarget: Player,
     incoming: IncomingNuke[],
   ): void {
-    if (this.game.config().isUnitDisabled(UnitType.AtomBomb)) {
+    if (this.game.config().isUnitUnavailable(UnitType.AtomBomb, this.player)) {
       return;
     }
 

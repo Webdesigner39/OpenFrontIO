@@ -250,6 +250,11 @@ export class MoveGroundUnitsIntentEvent implements GameEvent {
   ) {}
 }
 
+// Lenno War: work towards a tech (index in engine-lib TECHS).
+export class SendResearchIntentEvent implements GameEvent {
+  constructor(public readonly goal: number | null) {}
+}
+
 // One-shot marker that this lobby has already sent us to a sibling, so a
 // redirect can never become a bounce.
 const poolRedirectLatch = (gameID: string) => `pool-redirect:${gameID}`;
@@ -383,6 +388,10 @@ export class Transport {
         unitIds: e.unitIds as [number, ...number[]],
         tile: e.tile,
       });
+    });
+
+    this.subscribe(SendResearchIntentEvent, (e) => {
+      this.sendIntent({ type: "research", goal: e.goal });
     });
 
     this.subscribe(SendDeleteUnitIntentEvent, (e) =>

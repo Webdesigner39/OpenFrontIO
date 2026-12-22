@@ -43,6 +43,18 @@ export type NavalUnitType = (typeof NavalUnits.types)[number];
 /** How close a destroyer must be to spot a submarine, in tiles. */
 export const SUBMARINE_DETECTION_RANGE = 12;
 
+/** What spots submarines once a player has recon drones (Research.ts). */
+export const RECON_SPOTTERS: readonly UnitType[] = [
+  UnitType.Destroyer,
+  UnitType.Submarine,
+  UnitType.Warship,
+  UnitType.Port,
+  UnitType.City,
+  UnitType.Tank,
+  UnitType.Infantry,
+  UnitType.Artillery,
+];
+
 export const NAVAL_UNITS: Readonly<Record<NavalUnitType, NavalUnitStats>> = {
   // Fast escort: hunts submarines and transport ships; a battleship
   // (warship) outguns it.

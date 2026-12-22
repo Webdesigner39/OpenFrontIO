@@ -9,6 +9,7 @@ import {
   Structures,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { RESEARCH_RATE } from "@openfront/engine-lib/configuration/Research";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   readVersioned,
@@ -76,6 +77,10 @@ function getStructureRatios(
       ratioPerCity: 0.75,
       perceivedCostIncreasePerOwned: 1,
     },
+    [UnitType.University]: {
+      ratioPerCity: 0.34,
+      perceivedCostIncreasePerOwned: 0.5,
+    },
     [UnitType.SAMLauncher]: {
       ratioPerCity: SAM_RATIO_BY_DIFFICULTY[difficulty],
       perceivedCostIncreasePerOwned: 0.3,
@@ -120,6 +125,7 @@ const SAM_PROTECTED_TYPES: readonly UnitType[] = [
   UnitType.Factory,
   UnitType.MissileSilo,
   UnitType.Port,
+  UnitType.University,
 ];
 
 /** Percent chance to upgrade a SAM instead of building one when SAMs already cover every structure */
@@ -321,7 +327,7 @@ export class NationStructureBehavior {
     // are never built as the very first structure.
     if (
       this.placementsCount > 0 &&
-      !this.game.config().isUnitDisabled(UnitType.DefensePost)
+      !this.game.config().isUnitUnavailable(UnitType.DefensePost, this.player)
     ) {
       if (this.tryBuildDefensePost()) {
         return true;
@@ -410,7 +416,8 @@ export class NationStructureBehavior {
     const hostileTroopRatio =
       PROACTIVE_DEFENSE_POST_HOSTILE_TROOP_RATIO[difficulty];
     if (hostileTroopRatio === undefined) return false;
-    if (config.isUnitDisabled(UnitType.DefensePost)) return false;
+    if (config.isUnitUnavailable(UnitType.DefensePost, this.player))
+      return false;
     const cityCount = this.cityCount();
     if (cityCount < PROACTIVE_DEFENSE_POST_MIN_CITIES) return false;
 
@@ -626,7 +633,9 @@ export class NationStructureBehavior {
   // 15s ON / 15s OFF, alternating, to allow NationNukeBehavior to spend the gold.
   // Not while the gold covers the target twice, as bulk upgrades leave the target for nukes.
   private isInPostSaveUpBlockedPhase(): boolean {
-    if (this.game.config().isUnitDisabled(UnitType.MissileSilo)) {
+    if (
+      this.game.config().isUnitUnavailable(UnitType.MissileSilo, this.player)
+    ) {
       return false;
     }
     const saveUpTarget = this.getSaveUpTarget();
@@ -650,7 +659,7 @@ export class NationStructureBehavior {
   private doHandleStructures(): boolean {
     this.placement.startRound();
     const config = this.game.config();
-    const citiesDisabled = config.isUnitDisabled(UnitType.City);
+    const citiesDisabled = config.isUnitUnavailable(UnitType.City, this.player);
     const cityCount = this.cityCount();
     const hasCoastalTiles = this.placement.hasCoastalTiles();
 
@@ -671,9 +680,9 @@ export class NationStructureBehavior {
       // next structures get SAM coverage and aren't clustered under the same nuke target.
       this.placementsCount === 0 &&
       this.isHardOrImpossible() &&
-      !config.isUnitDisabled(UnitType.AtomBomb) &&
-      !config.isUnitDisabled(UnitType.MissileSilo) &&
-      !config.isUnitDisabled(UnitType.SAMLauncher) &&
+      !config.isUnitUnavailable(UnitType.AtomBomb, this.player) &&
+      !config.isUnitUnavailable(UnitType.MissileSilo, this.player) &&
+      !config.isUnitUnavailable(UnitType.SAMLauncher, this.player) &&
       this.hasHighStartingGold() &&
       this.maybeSpawnStructure(UnitType.SAMLauncher)
     ) {
@@ -694,10 +703,10 @@ export class NationStructureBehavior {
         (difficulty !== Difficulty.Easy && this.startsInTeamSpawnArea()))
     ) {
       const preferredFirst =
-        hasCoastalTiles && !config.isUnitDisabled(UnitType.Port)
+        hasCoastalTiles && !config.isUnitUnavailable(UnitType.Port, this.player)
           ? UnitType.Port
           : UnitType.Factory;
-      if (config.isUnitDisabled(preferredFirst)) {
+      if (config.isUnitUnavailable(preferredFirst, this.player)) {
         this.builtCrowdedMapFirstStructure = true;
       } else if (this.maybeSpawnStructure(preferredFirst)) {
         this.builtCrowdedMapFirstStructure = true;
@@ -713,6 +722,7 @@ export class NationStructureBehavior {
     const buildOrder: UnitType[] = [
       UnitType.Port,
       UnitType.Factory,
+      UnitType.University,
       UnitType.SAMLauncher,
       UnitType.MissileSilo,
     ];
@@ -741,15 +751,29 @@ export class NationStructureBehavior {
   /** Whether the structure type is enabled and of use to us: ports need a coast, silos and SAMs need nukes. */
   private usesStructure(type: UnitType, hasCoastalTiles: boolean): boolean {
     const config = this.game.config();
-    if (config.isUnitDisabled(type)) return false;
-    const nukesEnabled = NUKE_TYPES.some((t) => !config.isUnitDisabled(t));
+    if (config.isUnitUnavailable(type, this.player)) return false;
+    const nukesEnabled = NUKE_TYPES.some(
+      (t) => !config.isUnitUnavailable(t, this.player),
+    );
     switch (type) {
       case UnitType.Port:
         return hasCoastalTiles;
       case UnitType.MissileSilo:
         return nukesEnabled;
+      case UnitType.University:
+        // More levels than count would be wasted.
+        return this.player.unitsOwned(type) < RESEARCH_RATE.maxUniversityLevels;
       case UnitType.SAMLauncher:
-        return nukesEnabled && !config.isUnitDisabled(UnitType.MissileSilo);
+        // With research, only once somebody can launch anything.
+        if (config.researchMode()) {
+          return this.game
+            .players()
+            .some((p) => p.unitCount(UnitType.MissileSilo) > 0);
+        }
+        return (
+          nukesEnabled &&
+          !config.isUnitUnavailable(UnitType.MissileSilo, this.player)
+        );
       default:
         return true;
     }
@@ -757,7 +781,7 @@ export class NationStructureBehavior {
 
   // Cities owned, or a territory-based equivalent when cities are disabled
   private cityCount(): number {
-    if (this.game.config().isUnitDisabled(UnitType.City)) {
+    if (this.game.config().isUnitUnavailable(UnitType.City, this.player)) {
       return Math.max(
         1,
         Math.floor(this.player.numTilesOwned() / TILES_PER_CITY_EQUIVALENT),
@@ -812,7 +836,7 @@ export class NationStructureBehavior {
     if (
       type === UnitType.Factory &&
       hasCoastalTiles &&
-      !gameConfig.isUnitDisabled(UnitType.Port)
+      !gameConfig.isUnitUnavailable(UnitType.Port, this.player)
     ) {
       ratio *= FACTORY_COASTAL_RATIO_MULTIPLIER[difficulty];
     }
@@ -956,7 +980,7 @@ export class NationStructureBehavior {
     const config = this.game.config();
 
     // Just save up for SAMs if missile silos are disabled
-    if (config.isUnitDisabled(UnitType.MissileSilo)) {
+    if (config.isUnitUnavailable(UnitType.MissileSilo, this.player)) {
       return this.cost(UnitType.SAMLauncher);
     }
 
@@ -966,9 +990,15 @@ export class NationStructureBehavior {
       return this.cost(UnitType.HydrogenBomb);
     }
 
-    const mirvEnabled = !config.isUnitDisabled(UnitType.MIRV);
-    const hydroEnabled = !config.isUnitDisabled(UnitType.HydrogenBomb);
-    const atomEnabled = !config.isUnitDisabled(UnitType.AtomBomb);
+    const mirvEnabled = !config.isUnitUnavailable(UnitType.MIRV, this.player);
+    const hydroEnabled = !config.isUnitUnavailable(
+      UnitType.HydrogenBomb,
+      this.player,
+    );
+    const atomEnabled = !config.isUnitUnavailable(
+      UnitType.AtomBomb,
+      this.player,
+    );
 
     // Not for a MIRV that SAMs would shoot down
     if (mirvEnabled && this.isMirvWorthSavingFor()) {
@@ -991,8 +1021,8 @@ export class NationStructureBehavior {
     const config = this.game.config();
     if (
       !this.hasHighStartingGold() ||
-      config.isUnitDisabled(UnitType.MissileSilo) ||
-      NUKE_TYPES.every((type) => config.isUnitDisabled(type))
+      config.isUnitUnavailable(UnitType.MissileSilo, this.player) ||
+      NUKE_TYPES.every((type) => config.isUnitUnavailable(type, this.player))
     ) {
       return 0n;
     }
@@ -1059,7 +1089,15 @@ export class NationStructureBehavior {
     const open = structures.filter((_, i) => rooms[i] > 0);
     const best = this.findBestStructureToUpgrade(open);
     if (best === null) return false;
-    return this.upgradeStructure(best, rooms[structures.indexOf(best)]);
+    let room = rooms[structures.indexOf(best)];
+    if (type === UnitType.University) {
+      // More levels than count would be wasted.
+      room = Math.min(
+        room,
+        RESEARCH_RATE.maxUniversityLevels - this.player.unitsOwned(type),
+      );
+    }
+    return this.upgradeStructure(best, room);
   }
 
   /** Per structure, the levels it may still get: Hard & Impossible keep big investments under finished SAMs once an enemy owns a missile silo. */

@@ -35,6 +35,7 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 import { ShellExecution } from "./ShellExecution";
+import { movesThisTick } from "./utils/TravelSpeed";
 
 // Units a ground unit can shoot at.
 const TARGET_TYPES: UnitType[] = [
@@ -118,7 +119,15 @@ export class GroundUnitExecution implements Execution {
       if (ticks % 10 === 0) this.repair();
       this.fight(ticks);
     }
-    if (this.drive()) this.capture();
+    const speed = this.techs().speed[this.type] ?? 1;
+    for (let i = movesThisTick(ticks, speed); i > 0; i--) {
+      if (this.drive()) this.capture();
+      if (!unit.isActive()) return;
+    }
+  }
+
+  private techs() {
+    return this.mg!.config().techs(this.unit!.owner());
   }
 
   /** A resting unit recovers near a structure of the type it is built at. */
@@ -220,6 +229,10 @@ export class GroundUnitExecution implements Execution {
     const mg = this.mg!;
     const unit = this.unit!;
     const owner = unit.owner();
+    // With research, crossing the sea takes landing craft.
+    if (mg.config().researchMode() && !this.techs().abilities.has("ferry")) {
+      return false;
+    }
     const landing = targetTransportTile(mg, owner, target);
     if (landing === null) return false;
     const water = mg.getWaterComponent(landing);
@@ -314,6 +327,7 @@ export class GroundUnitExecution implements Execution {
     const mg = this.mg!;
     const unit = this.unit!;
     const owner = unit.owner();
+    const armor = this.techs().damageTaken[this.type] ?? 1;
     const r = stats.captureRadius;
     const cx = mg.x(unit.tile());
     const cy = mg.y(unit.tile());
@@ -337,7 +351,7 @@ export class GroundUnitExecution implements Execution {
           defender.removeTroops(Math.floor(troopsPerTile));
           const damage = Math.max(
             1,
-            Math.round(troopsPerTile * stats.damagePerDefenderTroop),
+            Math.round(troopsPerTile * stats.damagePerDefenderTroop * armor),
           );
           unit.modifyHealth(-damage, defender);
           // Defended land can finish the unit: modifyHealth then removes it,
@@ -361,7 +375,7 @@ export class GroundUnitExecution implements Execution {
     let bestDist = 0;
     for (const { unit: other, distSquared } of mg.nearbyUnits(
       unit.tile(),
-      stats.range,
+      Math.round(stats.range * (this.techs().range[this.type] ?? 1)),
       TARGET_TYPES,
     )) {
       if (other === unit || other.owner() === owner) continue;

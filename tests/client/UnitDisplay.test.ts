@@ -41,7 +41,11 @@ function makeDisplay(
     myPlayer: () => player,
     inSpawnPhase: () => false,
     config: () => ({
-      isUnitDisabled: (unitType: UnitType) => disabledUnits.includes(unitType),
+      missingTech: () => null,
+      // Without research there is no university (Config.isUnitDisabled), so
+      // there is one tile less than unit types.
+      isUnitDisabled: (unitType: UnitType) =>
+        unitType === UnitType.University || disabledUnits.includes(unitType),
       gameConfig: () => ({ tutorial }),
     }),
   } as any;
@@ -140,7 +144,7 @@ describe("mobile UnitDisplay layout", () => {
       await display.updateComplete;
 
       const grid = display.querySelector<HTMLElement>(".unit-display-grid");
-      expect(grid?.children).toHaveLength(BuildMenus.types.length - 1);
+      expect(grid?.children).toHaveLength(BuildMenus.types.length - 2);
     } finally {
       display.remove();
     }
@@ -1402,7 +1406,7 @@ describe("UnitDisplay tiles", () => {
       await display.updateComplete;
 
       const tiles = display.querySelectorAll('[role="button"]');
-      expect(tiles).toHaveLength(BuildMenus.types.length);
+      expect(tiles).toHaveLength(BuildMenus.types.length - 1);
       // The label replaces the tile's own text, so it carries the count.
       expect(tiles[0].getAttribute("aria-label")).toBe("unit_type.city, 0");
       const pressed = [...tiles].filter(
@@ -1493,7 +1497,7 @@ describe("UnitDisplay tiles", () => {
       const items = [
         ...(display.querySelector(".unit-display-grid")?.children ?? []),
       ];
-      expect(items).toHaveLength(BuildMenus.types.length - 1);
+      expect(items).toHaveLength(BuildMenus.types.length - 2);
       for (const item of items) {
         expect(item.firstElementChild?.getAttribute("role")).toBe("button");
       }

@@ -107,7 +107,7 @@ function buildCounter(
   }
   // Without a factory (or the gold) infantry is what it can raise.
   for (const type of new Set<GroundUnitType>([first, UnitType.Infantry])) {
-    if (config.isUnitDisabled(type)) continue;
+    if (config.isUnitUnavailable(type, nation)) continue;
     const cost = mg.unitInfo(type).cost(mg, nation);
     // Keep half as much again, so units don't eat the building budget.
     if (nation.gold() * 2n < cost * 3n) continue;

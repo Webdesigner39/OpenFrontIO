@@ -1570,6 +1570,16 @@ export class UserSettingModal extends BaseModal {
       ></setting-keybind>
 
       <setting-keybind
+        action="research"
+        label=${translateText("user_setting.research")}
+        description=${translateText("user_setting.research_desc")}
+        defaultKey=${this.defaultKeybinds.research}
+        .value=${this.getKeyValue("research")}
+        .display=${this.getKeyChar("research")}
+        @change=${this.handleKeybindChange}
+      ></setting-keybind>
+
+      <setting-keybind
         action="playerPanel"
         label=${translateText("user_setting.player_panel")}
         description=${translateText("user_setting.player_panel_desc")}

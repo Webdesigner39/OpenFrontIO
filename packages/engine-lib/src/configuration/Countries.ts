@@ -1,4 +1,5 @@
 import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import type { ResearchBranch, TechId } from "./Research";
 
 /**
  * Lenno War, nations mode: every playable country, all numbers in one place.
@@ -18,6 +19,10 @@ import { UnitType } from "@openfront/engine-api/game/GameTypes";
  *                  the country still owns it: attackers advance slower
  *                  (slow 1.3 = 30 % slower) and lose more (losses 1.2 = 20 %
  *                  more). noTanks: enemy tanks don't speed up attacks there.
+ *   - research     how fast it researches, per branch or "all": 1.25 = a tech
+ *                  costs 20 % fewer points and less time
+ *   - techs        what it knows from the start (games with research only).
+ *                  Never leave out a lower tier of the same branch.
  *   - start        what stands there when the round begins, at its real
  *                  latitude and longitude. A city level adds 250,000 to the
  *                  army limit, so a small country with many city levels
@@ -26,8 +31,8 @@ import { UnitType } from "@openfront/engine-api/game/GameTypes";
  * A country is playable on a map if CountryBorders.gen.ts has its borders
  * there. The texts players read are in resources/lang (country.<id>.*).
  *
- * Still to come: the start techs with the research tree, air force and
- * drones, and the Suez toll with the strategic points.
+ * Still to come: air force and drones, and the Suez toll with the strategic
+ * points.
  */
 export type CountryId =
   | "us"
@@ -68,6 +73,8 @@ export interface Country {
   buildTime?: Partial<Record<CountryStructure, number>>;
   damage?: Partial<Record<UnitType, number>>;
   home?: { slow: number; losses: number; noTanks?: boolean };
+  research?: Partial<Record<ResearchBranch | "all", number>>;
+  techs: TechId[];
   start: StartStructure[];
 }
 
@@ -101,6 +108,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     gold: 1.3,
     cost: { [UnitType.SAMLauncher]: 0.75 },
     growth: 0.9,
+    research: { air: 1.25 },
+    techs: ["income", "reconDrones", "airDefense"],
     start: [
       city(40.7, -74.5, 1), // New York
       city(41.9, -88, 1), // Chicago
@@ -134,6 +143,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
       [UnitType.Submarine]: 0.85,
     },
     home: { slow: 1.35, losses: 1.15 }, // winter
+    research: { land: 1.25 },
+    techs: ["equipment", "medicine", "reconDrones"],
     start: [
       city(55.75, 37.6, 1), // Moscow
       city(59.6, 31, 1), // Saint Petersburg
@@ -152,6 +163,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     buildTime: { [UnitType.Factory]: 0.7 },
     damage: { [UnitType.Tank]: 1.25 },
     home: { slow: 0.9, losses: 1 }, // open on all sides
+    research: { land: 1.25, economy: 1.1 },
+    techs: ["equipment", "armor", "income"],
     start: [
       city(52.5, 13.4, 2), // Berlin
       city(48.2, 11.6, 1), // Munich
@@ -179,6 +192,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     buildTime: { [UnitType.Port]: 0.5 },
     damage: { [UnitType.Destroyer]: 1.2, [UnitType.Tank]: 0.85 },
     attackSpeed: 0.9,
+    research: { navy: 1.25 },
+    techs: ["fasterShips", "seaMines", "income"],
     start: [
       city(38.8, -9, 3), // Lisbon
       city(41.1, -8.3, 2), // Porto
@@ -197,6 +212,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     cost: { [UnitType.Submarine]: 0.6 },
     damage: { [UnitType.Submarine]: 1.25 },
     home: { slow: 1.15, losses: 1.25 },
+    research: { navy: 1.25 },
+    techs: ["fasterShips", "seaMines", "medicine"],
     start: [
       city(-33.8, 150.8, 1), // Sydney
       city(-37.6, 145, 1), // Melbourne
@@ -214,6 +231,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     buildTime: { [UnitType.City]: 1.25, [UnitType.Factory]: 1.4 },
     trains: 0.8,
     home: { slow: 1.15, losses: 1.15, noTanks: true }, // jungle
+    research: { economy: 1.25 },
+    techs: ["income", "medicine", "equipment"],
     start: [
       city(-23.5, -46.8, 2), // São Paulo
       city(-15.8, -47.9, 1), // Brasília
@@ -238,6 +257,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
       [UnitType.Tank]: 1.1,
       [UnitType.Artillery]: 1.1,
     },
+    research: { all: 1.15 },
+    techs: ["fasterShips", "medicine", "education"],
     start: [
       city(35.8, 139.6, 3), // Tokyo
       city(34.8, 135.6, 1), // Osaka
@@ -253,6 +274,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     gold: 0.8,
     trade: 1.4,
     home: { slow: 1.35, losses: 1.2 }, // desert
+    research: { navy: 1.25 },
+    techs: ["fasterShips", "seaMines", "equipment"],
     start: [
       city(30, 31.2, 3), // Cairo
       city(30.8, 30.6, 1), // Nile delta
@@ -269,6 +292,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     cost: { [UnitType.Artillery]: 0.75, [UnitType.DefensePost]: 0.7 },
     damage: { [UnitType.Artillery]: 1.2 },
     attackSpeed: 0.9,
+    research: { land: 1.25 },
+    techs: ["equipment", "medicine", "income"],
     start: [
       city(48.8, 2.4, 2), // Paris
       city(45.8, 4.8, 1), // Lyon
@@ -286,6 +311,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     cost: { [UnitType.Warship]: 0.75, [UnitType.Destroyer]: 0.75 },
     damage: { [UnitType.Warship]: 1.2 },
     home: { slow: 1.1, losses: 1.15 },
+    research: { navy: 1.25 },
+    techs: ["fasterShips", "seaMines", "reconDrones"],
     start: [
       city(51.6, -0.2, 2), // London
       city(53.5, -2, 1), // Manchester
@@ -302,6 +329,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     buildTime: { [UnitType.City]: 0.75, [UnitType.Port]: 0.75 },
     cost: { [UnitType.Submarine]: 0.75 },
     damage: { [UnitType.Tank]: 0.85 },
+    research: { economy: 1.25 },
+    techs: ["fasterShips", "income", "railways"],
     start: [
       city(41.9, 12.6, 2), // Rome
       city(45.5, 9.3, 1), // Milan
@@ -317,6 +346,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     gold: 0.9,
     cost: { [UnitType.Infantry]: 0.8, [UnitType.DefensePost]: 0.8 },
     home: { slow: 1.2, losses: 1.1 }, // highlands
+    research: { land: 1.25 },
+    techs: ["equipment", "armor", "medicine"],
     start: [
       city(41, 29.3, 2), // Istanbul
       city(39.9, 32.8, 1), // Ankara

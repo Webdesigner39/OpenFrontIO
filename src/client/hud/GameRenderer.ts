@@ -45,6 +45,7 @@ import { PerformanceOverlay } from "./layers/PerformanceOverlay";
 import { PlayerInfoOverlay } from "./layers/PlayerInfoOverlay";
 import { PlayerPanel } from "./layers/PlayerPanel";
 import { ReplayPanel } from "./layers/ReplayPanel";
+import { ResearchPanel } from "./layers/ResearchPanel";
 import { SettingsModal } from "./layers/SettingsModal";
 import { SpawnTimer } from "./layers/SpawnTimer";
 import { TutorialPanel } from "./layers/TutorialPanel";
@@ -300,6 +301,15 @@ export function createRenderer(
   countryPicker.game = game;
   countryPicker.eventBus = eventBus;
 
+  const researchPanel = document.querySelector(
+    "research-panel",
+  ) as ResearchPanel;
+  if (!(researchPanel instanceof ResearchPanel)) {
+    console.error("research panel not found");
+  }
+  researchPanel.game = game;
+  researchPanel.eventBus = eventBus;
+
   const spawnTimer = document.querySelector("spawn-timer") as SpawnTimer;
   if (!(spawnTimer instanceof SpawnTimer)) {
     console.error("spawn timer not found");
@@ -385,6 +395,7 @@ export function createRenderer(
     ),
     spawnTimer,
     countryPicker,
+    researchPanel,
     immunityTimer,
     gameLeftSidebar,
     unitDisplay,
@@ -413,6 +424,7 @@ export function createRenderer(
     buildMenu,
     spawnTimer,
     countryPicker,
+    researchPanel,
     immunityTimer,
     gameLeftSidebar,
     unitDisplay,

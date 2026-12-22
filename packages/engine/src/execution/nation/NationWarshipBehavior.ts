@@ -76,7 +76,7 @@ export class NationWarshipBehavior {
 
   maybeSpawnWarship(): boolean {
     if (this.player === null) throw new Error("not initialized");
-    if (this.game.config().isUnitDisabled(UnitType.Warship)) {
+    if (this.game.config().isUnitUnavailable(UnitType.Warship, this.player)) {
       return false;
     }
     if (!this.random.chance(50)) {
@@ -137,7 +137,9 @@ export class NationWarshipBehavior {
 
   // Send out a warship if our transport ship got captured
   private trackTransportShipsAndRetaliate(): void {
-    if (this.game.config().isUnitDisabled(UnitType.TransportShip)) {
+    if (
+      this.game.config().isUnitUnavailable(UnitType.TransportShip, this.player)
+    ) {
       return;
     }
     // Add any currently owned transport ships to our tracking set
@@ -308,7 +310,8 @@ export class NationWarshipBehavior {
   // Send a squad at the fleet blocking our boats, all at once or not at all:
   // Hard as many ships as they have, Impossible one more
   clearSeaLane(blocker: Unit): void {
-    if (this.game.config().isUnitDisabled(UnitType.Warship)) return;
+    if (this.game.config().isUnitUnavailable(UnitType.Warship, this.player))
+      return;
     const { difficulty } = this.game.config().gameConfig();
     const target = blocker.tile();
     const fleet = this.hostileWarshipsNear(target);
@@ -441,7 +444,7 @@ export class NationWarshipBehavior {
   }
 
   private shouldCounterWarshipInfestation(): boolean {
-    if (this.game.config().isUnitDisabled(UnitType.Warship)) {
+    if (this.game.config().isUnitUnavailable(UnitType.Warship, this.player)) {
       return false;
     }
 
@@ -605,8 +608,8 @@ export class NationWarshipBehavior {
   private spareGold(): Gold {
     const config = this.game.config();
     if (
-      !config.isUnitDisabled(UnitType.AtomBomb) ||
-      config.isUnitDisabled(UnitType.HydrogenBomb) ||
+      !config.isUnitUnavailable(UnitType.AtomBomb, this.player) ||
+      config.isUnitUnavailable(UnitType.HydrogenBomb, this.player) ||
       this.player.unitCount(UnitType.MissileSilo) === 0
     ) {
       return this.player.gold();

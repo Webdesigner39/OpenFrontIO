@@ -52,6 +52,7 @@ export function getDefaultKeybinds(isMac: boolean): Record<string, string> {
     emojiMenu: "KeyF",
     quickChat: "KeyR",
     playerPanel: "KeyI",
+    research: "KeyV",
     swapDirection: "KeyU",
     zoomOut: "KeyQ",
     zoomIn: "KeyE",

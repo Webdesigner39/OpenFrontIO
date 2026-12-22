@@ -61,6 +61,8 @@ export const OF_ICONS = {
   lock: { file: "LockIconWhite.svg" },
   city: { file: "CityIconWhite.svg" },
   factory: { file: "FactoryIconWhite.svg" },
+  university: { file: "UniversityIconWhite.svg" },
+  flask: { file: "FlaskIconWhite.svg" },
   port: { file: "PortIcon.svg" },
   "missile-silo": { file: "MissileSiloIconWhite.svg" },
   "sam-launcher": { file: "SamLauncherIconWhite.svg" },

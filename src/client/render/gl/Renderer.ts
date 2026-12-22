@@ -11,6 +11,7 @@
 
 import type { MapLayer } from "@openfront/engine-api/game/MapFiles";
 import type { Config } from "@openfront/engine-lib/configuration/Config";
+import { techBonuses } from "@openfront/engine-lib/configuration/Research";
 import { translateText } from "../../Utils";
 import type { SpiralRibbon } from "../frame/SpiralTrails";
 import type {
@@ -949,6 +950,9 @@ export class GPURenderer {
       }
       this.samRadiusPass.setAllies(friendly);
       this.unitPass.setAllies(friendly);
+      this.unitPass.setRecon(
+        techBonuses(localPS?.research.techs ?? 0).abilities.has("recon"),
+      );
     }
   }
 

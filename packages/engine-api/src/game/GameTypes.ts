@@ -227,6 +227,8 @@ export enum UnitType {
   // Lenno War naval units (see engine-lib/configuration/NavalUnits.ts).
   Destroyer = "Destroyer",
   Submarine = "Submarine",
+  // Lenno War: earns research points (engine-lib/configuration/Research.ts).
+  University = "University",
 }
 
 export enum TrainType {
@@ -276,6 +278,7 @@ export const Structures = unitTypeGroup([
   UnitType.MissileSilo,
   UnitType.Port,
   UnitType.Factory,
+  UnitType.University,
 ] as const);
 
 export const BuildMenus = unitTypeGroup([
@@ -511,6 +514,7 @@ export enum MessageType {
   DONATION_RECEIVED,
   CHAT,
   RENEW_ALLIANCE,
+  TECH_RESEARCHED,
 }
 
 // Message categories used for filtering events in the EventsDisplay
@@ -546,6 +550,7 @@ export const MESSAGE_TYPE_CATEGORIES: Record<MessageType, MessageCategory> = {
   [MessageType.DONATION_SENT]: MessageCategory.TRADE,
   [MessageType.DONATION_RECEIVED]: MessageCategory.TRADE,
   [MessageType.CHAT]: MessageCategory.CHAT,
+  [MessageType.TECH_RESEARCHED]: MessageCategory.TRADE,
 } as const;
 
 /**

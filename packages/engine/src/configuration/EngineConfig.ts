@@ -40,6 +40,8 @@ export interface AttackLogicInput {
   } | null;
   /** A defense post owned by the defender is in range of the tile. */
   defenderHasDefensePost: boolean;
+  /** Share of that post's effect left after the attacker's techs (default 1). */
+  postStrength?: number;
   /** Fraction of land tiles with fallout, or null if the tile has no fallout. */
   falloutRatio: number | null;
   /** Tiles on the attack front this tick (plus jitter); fixed for the tick. */
@@ -272,7 +274,12 @@ export class EngineConfig extends Config {
     const distPenalty = citiesVisited * 5_000;
     const gold = Math.max(5000, baseGold - distPenalty);
     const trains = this.countryOf(player)?.trains ?? 1;
-    return toInt(gold * trains * this.goldMultiplierFor(player));
+    return toInt(
+      gold *
+        trains *
+        this.techs(player).trains *
+        this.goldMultiplierFor(player),
+    );
   }
 
   trainStationMinRange(): number {
@@ -286,7 +293,8 @@ export class EngineConfig extends Config {
     // Sigmoid: concave start, sharp S-curve middle, linear end - heavily punishes trades under range debuff.
     const debuff = this.tradeShipShortRangeDebuff();
     const baseGold = 75_000 / (1 + exp(-0.03 * (dist - debuff))) + 50 * dist;
-    const trade = this.countryOf(player)?.trade ?? 1;
+    const trade =
+      (this.countryOf(player)?.trade ?? 1) * this.techs(player).trade;
     return BigInt(
       Math.floor(baseGold * trade * this.goldMultiplierFor(player)),
     );
@@ -381,7 +389,10 @@ export class EngineConfig extends Config {
           ) {
             return 0n;
           }
-          return MIRV_BASE_COST + BigInt(game.mirvsLaunched()) * 15_000_000n;
+          const price =
+            MIRV_BASE_COST + BigInt(game.mirvsLaunched()) * 15_000_000n;
+          const tech = this.techs(player).cost[UnitType.MIRV] ?? 1;
+          return tech === 1 ? price : BigInt(Math.round(Number(price) * tech));
         };
       case UnitType.MissileSilo:
         return this.costWrapper(() => 1_000_000, UnitType.MissileSilo);
@@ -394,6 +405,11 @@ export class EngineConfig extends Config {
         return this.costWrapper(
           (numUnits: number) => Math.min(3_000_000, (numUnits + 1) * 1_500_000),
           UnitType.SAMLauncher,
+        );
+      case UnitType.University:
+        return this.costWrapper(
+          (numUnits: number) => Math.min(1_000_000, pow2(numUnits) * 150_000),
+          UnitType.University,
         );
       case UnitType.City:
         return this.costWrapper(
@@ -447,7 +463,10 @@ export class EngineConfig extends Config {
   // pace (Lenno War) scales the whole gold economy at once.
   private goldMultiplierFor(player: PlayerLike): number {
     const base = this.goldMultiplier();
-    const rate = this.gamePace() * (this.countryOf(player)?.gold ?? 1);
+    const rate =
+      this.gamePace() *
+      (this.countryOf(player)?.gold ?? 1) *
+      this.techs(player).gold;
     const hc = this._gameConfig.hostCheats;
     if (hc?.goldMultiplier && player.isLobbyCreator()) {
       return hc.goldMultiplier * rate;
@@ -480,7 +499,8 @@ export class EngineConfig extends Config {
     const ticks = this.unitInfo(type).constructionDuration ?? 0;
     const factor =
       this.countryOf(player)?.buildTime?.[type as CountryStructure] ?? 1;
-    return Math.round(ticks * factor);
+    const tech = this.techs(player).buildTime[type] ?? 1;
+    return Math.round(ticks * factor * tech);
   }
 
   // `types` starts with the type being priced; the rest raise its price too.
@@ -502,7 +522,8 @@ export class EngineConfig extends Config {
         0,
       );
       const country = this.countryOf(player)?.cost?.[types[0]] ?? 1;
-      return BigInt(Math.round(costFn(numUnits + extraUnits) * country));
+      const tech = this.techs(player).cost[types[0]] ?? 1;
+      return BigInt(Math.round(costFn(numUnits + extraUnits) * country * tech));
     };
   }
 
@@ -547,11 +568,11 @@ export class EngineConfig extends Config {
   minDistanceBetweenPlayers(): number {
     return 30;
   }
-  boatMaxNumber(): number {
+  boatMaxNumber(player?: PlayerLike): number {
     if (this.isUnitDisabled(UnitType.TransportShip)) {
       return 0;
     }
-    return 3;
+    return 3 + (player === undefined ? 0 : this.techs(player).boats);
   }
   numBots(): number {
     return this.bots();
@@ -575,8 +596,9 @@ export class EngineConfig extends Config {
     let { mag, tileCost } = terrainAttackBase(input.terrain);
 
     if (defender !== null && input.defenderHasDefensePost) {
-      mag *= this.defensePostDefenseBonus();
-      tileCost *= this.defensePostSpeedBonus();
+      const strength = input.postStrength ?? 1;
+      mag *= 1 + (this.defensePostDefenseBonus() - 1) * strength;
+      tileCost *= 1 + (this.defensePostSpeedBonus() - 1) * strength;
     }
     if (defender !== null && input.support !== undefined) {
       mag *= input.support.loss;

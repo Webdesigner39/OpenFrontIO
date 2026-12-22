@@ -41,6 +41,7 @@ export type Intent =
   | QuickChatIntent
   | MoveWarshipIntent
   | MoveGroundUnitsIntent
+  | ResearchIntent
   | MarkDisconnectedIntent
   | EmbargoAllIntent
   | UpgradeStructureIntent
@@ -70,6 +71,7 @@ export type UpgradeStructureIntent = z.infer<
 >;
 export type MoveWarshipIntent = z.infer<typeof MoveWarshipIntentSchema>;
 export type MoveGroundUnitsIntent = z.infer<typeof MoveGroundUnitsIntentSchema>;
+export type ResearchIntent = z.infer<typeof ResearchIntentSchema>;
 export type QuickChatIntent = z.infer<typeof QuickChatIntentSchema>;
 export type MarkDisconnectedIntent = z.infer<
   typeof MarkDisconnectedIntentSchema
@@ -292,6 +294,8 @@ export const GameConfigSchema = z.compile(
     // Lenno War nations mode: players take over real countries
     // (engine-lib Countries.ts). Ignored on maps without borders.
     countryMode: z.boolean().optional(),
+    // Lenno War research tree (engine-lib Research.ts).
+    research: z.boolean().optional(),
     publicGameModifiers: z
       .object({
         isCompact: z.boolean().optional(),
@@ -548,6 +552,12 @@ export const MoveGroundUnitsIntentSchema = z.object({
   tile: zb.uint(),
 });
 
+// Lenno War: work towards a tech (its index in engine-lib TECHS), or none.
+export const ResearchIntentSchema = z.object({
+  type: z.literal("research"),
+  goal: zb.uint().nullable(),
+});
+
 export const DeleteUnitIntentSchema = z.object({
   type: z.literal("delete_unit"),
   unitId: zb.uint(),
@@ -623,6 +633,7 @@ export const IntentSchema = z.compile(
     ToggleGameStartTimerIntentSchema,
     // Lenno War: appended last so the existing wire indices stay put.
     MoveGroundUnitsIntentSchema,
+    ResearchIntentSchema,
   ]),
 );
 

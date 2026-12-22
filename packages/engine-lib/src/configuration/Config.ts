@@ -21,6 +21,15 @@ import { assertNever } from "../Util";
 import { COUNTRIES, Country, CountryId } from "./Countries";
 import { groundUnitStats } from "./GroundUnits";
 import { navalUnitStats } from "./NavalUnits";
+import {
+  ESPIONAGE_COST,
+  LOCKED_UNITS,
+  RESEARCH_RATE,
+  Tech,
+  TechBonuses,
+  techBonuses,
+  TIERS,
+} from "./Research";
 
 export interface NukeMagnitude {
   inner: number;
@@ -213,6 +222,68 @@ export class Config {
     return COUNTRIES[id as CountryId] ?? null;
   }
 
+  /** Whether this game is played with the research tree (Research.ts). */
+  researchMode(): boolean {
+    return this._gameConfig.research === true;
+  }
+
+  /** What a player's researched techs add up to; all neutral without any. */
+  techs(player: PlayerLike): TechBonuses {
+    return techBonuses(player.techs?.() ?? 0);
+  }
+
+  /** Research points a player earns per minute, a whole number. */
+  researchPerMinute(player: PlayerLike): number {
+    const levels = (type: UnitType) =>
+      player
+        .units(type)
+        .reduce((sum, u) => sum + (u.isUnderConstruction() ? 0 : u.level()), 0);
+    const r = RESEARCH_RATE;
+    const points =
+      r.base +
+      r.perCityLevel * Math.min(levels(UnitType.City), r.maxCityLevels) +
+      r.perUniversityLevel *
+        Math.min(levels(UnitType.University), r.maxUniversityLevels);
+    return Math.round(points * this.researchFactor(player));
+  }
+
+  /** Points a tech costs a player; less if spies can copy it. */
+  techPrice(player: PlayerLike, tech: Tech, enemyKnowsIt = false): number {
+    const field = this.countryOf(player)?.research?.[tech.branch] ?? 1;
+    const spies = enemyKnowsIt ? ESPIONAGE_COST : 1;
+    return Math.round((TIERS[tech.tier - 1].points * spies) / field);
+  }
+
+  /** Ticks a tech takes a player. */
+  techTicks(player: PlayerLike, tech: Tech): number {
+    const field = this.countryOf(player)?.research?.[tech.branch] ?? 1;
+    return Math.round(
+      (TIERS[tech.tier - 1].seconds * 10) /
+        (field * this.researchFactor(player)),
+    );
+  }
+
+  private researchFactor(player: PlayerLike): number {
+    return (
+      this.techs(player).research * (this.countryOf(player)?.research?.all ?? 1)
+    );
+  }
+
+  /** The tech a player still needs before they can build this, if any. */
+  missingTech(type: UnitType, player: PlayerLike): Tech | null {
+    if (!this.researchMode()) return null;
+    const tech = LOCKED_UNITS.get(type);
+    if (tech === undefined || this.techs(player).unlocked.has(type)) {
+      return null;
+    }
+    return tech;
+  }
+
+  /** Disabled in this game, or not researched by this player yet. */
+  isUnitUnavailable(type: UnitType, player: PlayerLike): boolean {
+    return this.isUnitDisabled(type) || this.missingTech(type, player) !== null;
+  }
+
   private countryTroops(player: PlayerLike): number {
     const troops = this.countryOf(player)?.troops ?? 1;
     if (typeof troops === "number") return troops;
@@ -245,6 +316,7 @@ export class Config {
   }
 
   isUnitDisabled(unitType: UnitType): boolean {
+    if (unitType === UnitType.University && !this.researchMode()) return true;
     return this._gameConfig.disabledUnits?.includes(unitType) ?? false;
   }
   instantBuild(): boolean {
@@ -303,6 +375,12 @@ export class Config {
       case UnitType.SAMLauncher:
         info = {
           constructionDuration: this.buildTicks(SAM_CONSTRUCTION_TICKS),
+          upgradable: true,
+        };
+        break;
+      case UnitType.University:
+        info = {
+          constructionDuration: this.buildTicks(5 * 10),
           upgradable: true,
         };
         break;
@@ -428,7 +506,8 @@ export class Config {
       player.type() === PlayerType.Human && this.hasInfiniteTroopsFor(player)
         ? 1_000_000_000
         : (2 * (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) + cityTroops) *
-          this.countryTroops(player);
+          this.countryTroops(player) *
+          this.techs(player).troops;
 
     // The tutorial's nation and tribe never spend troops on attacks: at their
     // usual cap they'd bank more than a new player could beat.
@@ -465,7 +544,10 @@ export class Config {
 
     const ratio = 1 - player.troops() / max;
     toAdd *= ratio;
-    toAdd *= this.gamePace() * (this.countryOf(player)?.growth ?? 1);
+    toAdd *=
+      this.gamePace() *
+      (this.countryOf(player)?.growth ?? 1) *
+      this.techs(player).growth;
 
     if (player.type() === PlayerType.Bot) {
       toAdd *= 0.5;

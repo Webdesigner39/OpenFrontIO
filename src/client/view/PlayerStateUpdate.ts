@@ -34,6 +34,23 @@ export function applyStateUpdate(target: PlayerState, pu: PlayerUpdate): void {
   if (pu.isDecaying !== undefined) target.isDecaying = pu.isDecaying;
   if (pu.betrayals !== undefined) target.betrayals = pu.betrayals;
   if (pu.country !== undefined) target.country = pu.country;
+  if (
+    pu.techs !== undefined ||
+    pu.researchPoints !== undefined ||
+    pu.researchTech !== undefined ||
+    pu.researchDoneTick !== undefined ||
+    pu.researchGoal !== undefined
+  ) {
+    // null is a value here (nothing in progress), so no ??.
+    const old = target.research;
+    target.research = {
+      techs: pu.techs ?? old.techs,
+      points: pu.researchPoints ?? old.points,
+      tech: pu.researchTech === undefined ? old.tech : pu.researchTech,
+      doneTick: pu.researchDoneTick ?? old.doneTick,
+      goal: pu.researchGoal === undefined ? old.goal : pu.researchGoal,
+    };
+  }
   if (pu.hasSpawned !== undefined) target.hasSpawned = pu.hasSpawned;
   if (pu.spawnTile !== undefined) target.spawnTile = pu.spawnTile;
   if (pu.lastDeleteUnitTick !== undefined) {

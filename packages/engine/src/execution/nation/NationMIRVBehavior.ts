@@ -259,7 +259,7 @@ export class NationMIRVBehavior {
 
   considerMIRV(): boolean {
     if (this.player === null) throw new Error("not initialized");
-    if (this.game.config().isUnitDisabled(UnitType.MIRV)) {
+    if (this.game.config().isUnitUnavailable(UnitType.MIRV, this.player)) {
       return false;
     }
     if (this.player.units(UnitType.MissileSilo).length === 0) {

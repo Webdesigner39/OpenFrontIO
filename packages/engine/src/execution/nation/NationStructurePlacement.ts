@@ -158,7 +158,10 @@ export class NationStructurePlacement {
       case UnitType.City:
         return this.cityValue();
       case UnitType.MissileSilo:
-        return this.missileSiloValue();
+        return this.inlandValue(type);
+      // Safe behind the lines, like silos.
+      case UnitType.University:
+        return this.inlandValue(type);
       case UnitType.Factory:
         return this.factoryValue();
       case UnitType.Port:
@@ -171,13 +174,13 @@ export class NationStructurePlacement {
   }
 
   /**
-   * Value function for MissileSilo.
+   * Value function for MissileSilo and University.
    * Prefers high elevation, distance from border, and spacing from same-type structures.
    */
-  private missileSiloValue(): (tile: TileRef) => number {
+  private inlandValue(type: UnitType): (tile: TileRef) => number {
     const game = this.game;
     const borderTiles = this.player.borderTiles();
-    const otherUnits = this.player.units(UnitType.MissileSilo);
+    const otherUnits = this.player.units(type);
     const { borderSpacing, structureSpacing } = this.spacingConstants();
 
     return (tile) => {
@@ -527,6 +530,7 @@ export class NationStructurePlacement {
         case UnitType.Factory:
         case UnitType.MissileSilo:
         case UnitType.Port:
+        case UnitType.University:
           if (weightByLevel && coveredBySam(unit.tile())) break;
           protectEntries.push({
             tile: unit.tile(),

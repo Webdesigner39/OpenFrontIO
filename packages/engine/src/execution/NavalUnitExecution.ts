@@ -9,6 +9,7 @@ import {
   navalUnitStats,
   NavalUnitType,
   PORT_RULES,
+  RECON_SPOTTERS,
   SUBMARINE_DETECTION_RANGE,
 } from "@openfront/engine-lib/configuration/NavalUnits";
 import {
@@ -34,6 +35,7 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 import { ShellExecution } from "./ShellExecution";
+import { movesThisTick } from "./utils/TravelSpeed";
 
 // Ships a naval unit can shoot at.
 // Ground units only while they cross the sea on a troop ship.
@@ -47,7 +49,8 @@ const TARGET_TYPES: UnitType[] = [
 /**
  * Lenno War: whether `viewer` can see (and so shoot) `unit`. Everything is
  * visible except an enemy submarine, which shows only while one of the
- * viewer's destroyers is within SUBMARINE_DETECTION_RANGE of it. The client
+ * viewer's destroyers is within SUBMARINE_DETECTION_RANGE of it; with recon
+ * drones (Research.ts) any of the viewer's RECON_SPOTTERS will do. The client
  * hides undetected submarines with the same rule.
  */
 export function isVisibleTo(mg: Game, unit: Unit, viewer: Player): boolean {
@@ -56,7 +59,9 @@ export function isVisibleTo(mg: Game, unit: Unit, viewer: Player): boolean {
   return mg.anyUnitNearby(
     unit.tile(),
     SUBMARINE_DETECTION_RANGE,
-    [UnitType.Destroyer],
+    mg.config().techs(viewer).abilities.has("recon")
+      ? RECON_SPOTTERS
+      : [UnitType.Destroyer],
     (d) => d.owner() === viewer && d.isActive(),
   );
 }
@@ -118,7 +123,8 @@ export class NavalUnitExecution implements Execution {
     }
     if (ticks % 10 === 0) this.repair();
     this.fight(ticks);
-    this.sail();
+    const speed = this.mg.config().techs(unit.owner()).speed[this.type] ?? 1;
+    for (let i = movesThisTick(ticks, speed); i > 0; i--) this.sail();
   }
 
   /** Recovers at an open port; not while the Doomsday Clock drains the owner. */

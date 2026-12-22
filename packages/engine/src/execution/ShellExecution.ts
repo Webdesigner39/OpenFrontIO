@@ -125,8 +125,15 @@ export class ShellExecution implements Execution {
     }
 
     // Nations mode: some countries' units hit harder than others'.
-    const country = this.mg.config().countryOf(this.ownerUnit.owner());
-    baseDamage = Math.round(baseDamage * (country?.damage?.[shooter] ?? 1));
+    const config = this.mg.config();
+    const country = config.countryOf(this.ownerUnit.owner());
+    // So do researched weapons, and armor softens the blow.
+    const weapon = config.techs(this.ownerUnit.owner()).damage[shooter] ?? 1;
+    const armor =
+      config.techs(this.target.owner()).damageTaken[this.target.type()] ?? 1;
+    baseDamage = Math.round(
+      baseDamage * (country?.damage?.[shooter] ?? 1) * weapon * armor,
+    );
 
     const roll = this.random.nextInt(1, 6);
     let damageMultiplier = (roll - 1) * 25 + 200;

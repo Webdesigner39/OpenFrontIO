@@ -141,6 +141,7 @@ const MODE_ICON = svg`<path
 />`;
 
 // Lenno War: game pace (a clock face).
+const RESEARCH_ICON = svg`<path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8" d="M9 3h6M10 3v6l-5.500 9.500A1.700 1.700 0 006 21h12a1.700 1.700 0 001.500-2.500L14 9V3M7.500 15h9" />`;
 const COUNTRY_ICON = svg`<path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8" d="M5 21V4m0 0c4-2 7 2 14 0v10c-7 2-10-2-14 0" />`;
 const SPEED_ICON = svg`<path
   fill-rule="evenodd"
@@ -226,6 +227,10 @@ export interface GameConfigSettingsData {
   };
   // Lenno War nations mode: set only on maps with real country borders.
   countryMode?: {
+    selected: boolean;
+  };
+  // Lenno War research tree.
+  research?: {
     selected: boolean;
   };
   options: {
@@ -377,24 +382,58 @@ export class GameConfigSettings extends LitElement {
   }
 
   private renderCountryModeSection(selected: boolean): TemplateResult {
-    return renderSection(
+    return this.renderOnOffSection(
       COUNTRY_ICON,
+      {
+        title: "country_mode.title",
+        off: "country_mode.off",
+        on: "country_mode.on",
+        description: "country_mode.description",
+      },
+      "country-mode-selected",
+      selected,
+    );
+  }
+
+  private renderResearchSection(selected: boolean): TemplateResult {
+    return this.renderOnOffSection(
+      RESEARCH_ICON,
+      {
+        title: "research_mode.title",
+        off: "research_mode.off",
+        on: "research_mode.on",
+        description: "research_mode.description",
+      },
+      "research-selected",
+      selected,
+    );
+  }
+
+  /** Two cards, off and on; the texts are translation keys. */
+  private renderOnOffSection(
+    icon: SVGTemplateResult,
+    texts: { title: string; off: string; on: string; description: string },
+    event: string,
+    selected: boolean,
+  ): TemplateResult {
+    return renderSection(
+      icon,
       "text-amber-300",
       "bg-amber-500/20",
-      "country_mode.title",
+      texts.title,
       html`
         <div class="grid grid-cols-2 gap-4">
           ${[false, true].map((enabled) =>
             renderTextCardButton(
-              translateText(enabled ? "country_mode.on" : "country_mode.off"),
+              translateText(enabled ? texts.on : texts.off),
               selected === enabled,
-              () => this.emit("country-mode-selected", { enabled }),
+              () => this.emit(event, { enabled }),
               "py-6 text-center",
             ),
           )}
         </div>
         <p class="text-xs text-white/50 text-center">
-          ${translateText("country_mode.description")}
+          ${translateText(texts.description)}
         </p>
       `,
     );
@@ -711,6 +750,11 @@ export class GameConfigSettings extends LitElement {
           ${
             settings.countryMode
               ? this.renderCountryModeSection(settings.countryMode.selected)
+              : nothing
+          }
+          ${
+            settings.research
+              ? this.renderResearchSection(settings.research.selected)
               : nothing
           }
           ${

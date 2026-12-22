@@ -232,14 +232,16 @@ export class NationAttackBehavior extends AiAttackBehavior {
   private attackWithRandomBoat(borderingEnemies: Player[] = []) {
     if (this.player === null) throw new Error("not initialized");
 
-    if (this.game.config().isUnitDisabled(UnitType.TransportShip)) {
+    if (
+      this.game.config().isUnitUnavailable(UnitType.TransportShip, this.player)
+    ) {
       return;
     }
 
     // Check if we've already sent out the maximum number of transport ships
     if (
       this.player.unitCount(UnitType.TransportShip) >=
-      this.game.config().boatMaxNumber()
+      this.game.config().boatMaxNumber(this.player)
     ) {
       return;
     }
@@ -777,9 +779,11 @@ export class NationAttackBehavior extends AiAttackBehavior {
   private overseasBots(): Player[] {
     if (
       this.game.config().gameConfig().difficulty === Difficulty.Easy ||
-      this.game.config().isUnitDisabled(UnitType.TransportShip) ||
+      this.game
+        .config()
+        .isUnitUnavailable(UnitType.TransportShip, this.player) ||
       this.player.unitCount(UnitType.TransportShip) >=
-        this.game.config().boatMaxNumber()
+        this.game.config().boatMaxNumber(this.player)
     ) {
       return [];
     }
@@ -920,7 +924,9 @@ export class NationAttackBehavior extends AiAttackBehavior {
   }
 
   private isBorderingNukedTerritory(): boolean {
-    if (this.game.config().isUnitDisabled(UnitType.MissileSilo)) {
+    if (
+      this.game.config().isUnitUnavailable(UnitType.MissileSilo, this.player)
+    ) {
       return false;
     }
 
@@ -985,14 +991,16 @@ export class NationAttackBehavior extends AiAttackBehavior {
   }
 
   private findNearestIslandEnemy(): Player | null {
-    if (this.game.config().isUnitDisabled(UnitType.TransportShip)) {
+    if (
+      this.game.config().isUnitUnavailable(UnitType.TransportShip, this.player)
+    ) {
       return null;
     }
 
     // Check if we've already sent out the maximum number of transport ships
     if (
       this.player.unitCount(UnitType.TransportShip) >=
-      this.game.config().boatMaxNumber()
+      this.game.config().boatMaxNumber(this.player)
     ) {
       return null;
     }
@@ -1496,7 +1504,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
   private overseasTargets(borderingEnemies: Player[]): Player[] {
     if (
       this.player.unitCount(UnitType.TransportShip) >=
-      this.game.config().boatMaxNumber()
+      this.game.config().boatMaxNumber(this.player)
     ) {
       return [];
     }

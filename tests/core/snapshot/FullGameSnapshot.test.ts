@@ -205,6 +205,10 @@ describe.each(VARIANTS)("full game snapshots: %s", (_, overrides) => {
         "NavalUnit",
         // Nations mode needs a real map; CountryMode.test.ts restores one.
         "CountryStart",
+        // Off in this game; Research.test.ts restores one with research.
+        "Research",
+        "SetResearch",
+        "University",
       ]);
       const missing = EXECUTION_SNAPSHOT_TYPES.map((t) => t.name).filter(
         (name) => !reference.execTypes.has(name) && !neverStored.has(name),

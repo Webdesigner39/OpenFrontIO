@@ -127,6 +127,7 @@ export class HostLobbyModal extends BaseModal {
   @state() private overtimeStartMinutes: number | undefined = undefined;
   // Lenno War: slow by default, for 45-60 minute rounds.
   @state() private countryMode = false;
+  @state() private research = true;
   @state() private gameSpeed: GameSpeed = "slow";
   @state() private anonymizeNames: boolean = false;
   @state() private nameReveals: string[] = [];
@@ -734,6 +735,7 @@ export class HostLobbyModal extends BaseModal {
               countryMode: hasCountries(this.selectedMap)
                 ? { selected: this.countryMode }
                 : undefined,
+              research: { selected: this.research },
               options: {
                 bots: {
                   value: this.bots,
@@ -834,6 +836,7 @@ export class HostLobbyModal extends BaseModal {
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @game-speed-selected=${this.handleConfigGameSpeedSelected}
             @country-mode-selected=${this.handleConfigCountryModeSelected}
+            @research-selected=${this.handleConfigResearchSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
             @option-toggle-changed=${this.handleConfigOptionToggleChanged}
@@ -1150,6 +1153,7 @@ export class HostLobbyModal extends BaseModal {
     this.overtimeStartMinutes = undefined;
     this.gameSpeed = "slow";
     this.countryMode = false;
+    this.research = true;
     this.anonymizeNames = false;
     this.nameReveals = [];
     this.whitelistEnabled = false;
@@ -1214,6 +1218,12 @@ export class HostLobbyModal extends BaseModal {
   private handleConfigSuddenDeathSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ minutes: number }>;
     this.doomsdaySuddenDeathMinutes = customEvent.detail.minutes;
+    void this.putGameConfig();
+  };
+
+  private handleConfigResearchSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ enabled: boolean }>;
+    this.research = customEvent.detail.enabled;
     void this.putGameConfig();
   };
 
@@ -1817,6 +1827,7 @@ export class HostLobbyModal extends BaseModal {
       overtimeStartMinutes: this.overtimeStartMinutes,
       gameSpeed: this.gameSpeed,
       countryMode: this.countryMode,
+      research: this.research,
       spawnImmunity: this.spawnImmunity,
       spawnImmunityDurationMinutes: this.spawnImmunityDurationMinutes,
       playerLimit: this.playerLimit,
@@ -1867,6 +1878,7 @@ export class HostLobbyModal extends BaseModal {
     this.overtimeStartMinutes = config.overtimeStartMinutes;
     this.gameSpeed = config.gameSpeed ?? "slow";
     this.countryMode = config.countryMode ?? false;
+    this.research = config.research ?? true;
 
     if (config.spawnImmunity !== undefined) {
       this.spawnImmunity = config.spawnImmunity;
@@ -2054,6 +2066,7 @@ export class HostLobbyModal extends BaseModal {
               : { enabled: false },
             gameSpeed: this.gameSpeed,
             countryMode: this.countryMode && hasCountries(this.selectedMap),
+            research: this.research,
             anonymizeNames: this.anonymizeNames,
             nameReveals: this.nameReveals,
             allowedPublicIds: this.whitelistEnabled

@@ -263,6 +263,7 @@ export class SinglePlayerModal extends BaseModal {
   @state() private doomsdayClockSpeed: DoomsdayClockSpeed =
     DEFAULT_OPTIONS.doomsdayClockSpeed;
   @state() private countryMode = false;
+  @state() private research = true;
   @state() private gameSpeed: GameSpeed = DEFAULT_OPTIONS.gameSpeed;
   @state() private doomsdaySuddenDeathMinutes: number =
     DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
@@ -617,6 +618,7 @@ export class SinglePlayerModal extends BaseModal {
               countryMode: hasCountries(this.selectedMap)
                 ? { selected: this.countryMode }
                 : undefined,
+              research: { selected: this.research },
               options: {
                 bots: {
                   value: this.bots,
@@ -678,6 +680,7 @@ export class SinglePlayerModal extends BaseModal {
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @game-speed-selected=${this.handleConfigGameSpeedSelected}
             @country-mode-selected=${this.handleConfigCountryModeSelected}
+            @research-selected=${this.handleConfigResearchSelected}
             @sudden-death-selected=${this.handleConfigSuddenDeathSelected}
             @bots-changed=${this.handleBotsChange}
             @nations-changed=${this.handleNationsChange}
@@ -872,6 +875,7 @@ export class SinglePlayerModal extends BaseModal {
     this.doomsdayClockSpeed = DEFAULT_OPTIONS.doomsdayClockSpeed;
     this.gameSpeed = DEFAULT_OPTIONS.gameSpeed;
     this.countryMode = false;
+    this.research = true;
     this.doomsdaySuddenDeathMinutes =
       DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
     this.overtime = DEFAULT_OPTIONS.overtime;
@@ -923,6 +927,7 @@ export class SinglePlayerModal extends BaseModal {
       doomsdaySuddenDeathMinutes: this.doomsdaySuddenDeathMinutes,
       gameSpeed: this.gameSpeed,
       countryMode: this.countryMode,
+      research: this.research,
       overtime: this.overtime,
       overtimeStartMinutes: this.overtimeStartMinutes,
     };
@@ -954,6 +959,7 @@ export class SinglePlayerModal extends BaseModal {
     this.doomsdayClockSpeed = config.doomsdayClockSpeed ?? "normal";
     this.gameSpeed = config.gameSpeed ?? DEFAULT_OPTIONS.gameSpeed;
     this.countryMode = config.countryMode ?? false;
+    this.research = config.research ?? true;
     this.doomsdaySuddenDeathMinutes =
       config.doomsdaySuddenDeathMinutes ??
       DEFAULT_OPTIONS.doomsdaySuddenDeathMinutes;
@@ -1052,6 +1058,11 @@ export class SinglePlayerModal extends BaseModal {
   private handleConfigSuddenDeathSelected = (e: Event) => {
     const customEvent = e as CustomEvent<{ minutes: number }>;
     this.doomsdaySuddenDeathMinutes = customEvent.detail.minutes;
+  };
+
+  private handleConfigResearchSelected = (e: Event) => {
+    const customEvent = e as CustomEvent<{ enabled: boolean }>;
+    this.research = customEvent.detail.enabled;
   };
 
   private handleConfigCountryModeSelected = (e: Event) => {
@@ -1443,6 +1454,7 @@ export class SinglePlayerModal extends BaseModal {
             ...(this.waterNukes ? { waterNukes: true } : {}),
             gameSpeed: this.gameSpeed,
             countryMode: this.countryMode && hasCountries(this.selectedMap),
+            research: this.research,
             ...(this.doomsdayClock
               ? {
                   doomsdayClock: {

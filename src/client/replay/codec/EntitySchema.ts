@@ -16,6 +16,7 @@ import type {
   AttackData,
   EmojiData,
   PlayerState,
+  ResearchState,
   UnitState,
 } from "../../render/types";
 import { BinaryReader } from "./BinaryReader";
@@ -242,6 +243,14 @@ function sameAttackIndex(prev: readonly AttackData[], a: AttackData): number {
   return -1;
 }
 
+const RESEARCH = struct<ResearchState>({
+  techs: U32,
+  points: U32,
+  tech: maybe(U8, null),
+  doneTick: I32,
+  goal: maybe(U8, null),
+});
+
 const ALLIANCE = struct<AllianceData>({
   id: U32,
   other: STRING,
@@ -388,6 +397,7 @@ export const PLAYER_FIELDS: readonly FieldDef<PlayerFields>[] = [
   field(["alliances", list(ALLIANCE)]),
   field(["outgoingEmojis", list(EMOJI)]),
   field(["country", maybe(STRING, null)]),
+  field(["research", RESEARCH]),
 ];
 
 export const UNIT_FIELDS: readonly FieldDef<UnitFields>[] = [
