@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- Lenno War bomber icon (own artwork): flying bomber above two bombs. -->
+  <g fill="#fff">
+    <path d="M50 4l7 10v14l37 12v10l-37-5v10l9 7v5l-16-3-16 3v-5l9-7V45L6 50V40l37-12V14z"/>
+    <path d="M32 74h8v3l-1 3c2 2 2 9-3 14-5-5-5-12-3-14l-1-3zM60 74h8v3l-1 3c2 2 2 9-3 14-5-5-5-12-3-14l-1-3z"/>
+  </g>
+</svg>

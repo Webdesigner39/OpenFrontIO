@@ -35,6 +35,11 @@ const submarineIcon = assetUrl("images/SubmarineIconWhite.svg");
 const cityIcon = assetUrl("images/CityIconWhite.svg");
 const factoryIcon = assetUrl("images/FactoryIconWhite.svg");
 const universityIcon = assetUrl("images/UniversityIconWhite.svg");
+const airfieldIcon = assetUrl("images/AirfieldIconWhite.svg");
+const reconDroneIcon = assetUrl("images/ReconDroneIconWhite.svg");
+const fighterIcon = assetUrl("images/FighterIconWhite.svg");
+const combatDroneIcon = assetUrl("images/CombatDroneIconWhite.svg");
+const bomberIcon = assetUrl("images/BomberIconWhite.svg");
 const goldCoinIcon = assetUrl("images/GoldCoinIcon.svg");
 const mirvIcon = assetUrl("images/MIRVIcon.svg");
 const missileSiloIcon = assetUrl("images/MissileSiloIconWhite.svg");
@@ -118,6 +123,34 @@ const buildTable: BuildItemDisplay[][] = [
       countable: true,
     },
     {
+      unitType: UnitType.ReconDrone,
+      icon: reconDroneIcon,
+      description: "build_menu.desc.recon_drone",
+      key: "unit_type.recon_drone",
+      countable: true,
+    },
+    {
+      unitType: UnitType.Fighter,
+      icon: fighterIcon,
+      description: "build_menu.desc.fighter",
+      key: "unit_type.fighter",
+      countable: true,
+    },
+    {
+      unitType: UnitType.CombatDrone,
+      icon: combatDroneIcon,
+      description: "build_menu.desc.combat_drone",
+      key: "unit_type.combat_drone",
+      countable: true,
+    },
+    {
+      unitType: UnitType.Bomber,
+      icon: bomberIcon,
+      description: "build_menu.desc.bomber",
+      key: "unit_type.bomber",
+      countable: true,
+    },
+    {
       unitType: UnitType.Port,
       icon: portIcon,
       description: "build_menu.desc.port",
@@ -164,6 +197,13 @@ const buildTable: BuildItemDisplay[][] = [
       icon: universityIcon,
       description: "build_menu.desc.university",
       key: "unit_type.university",
+      countable: true,
+    },
+    {
+      unitType: UnitType.Airfield,
+      icon: airfieldIcon,
+      description: "build_menu.desc.airfield",
+      key: "unit_type.airfield",
       countable: true,
     },
   ],

@@ -1,9 +1,16 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import {
+  AirUnits,
   GroundUnits,
   NavalUnits,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import {
+  AA_GUNS,
+  airUnitDamageVs,
+  airUnitStats,
+  isAaGun,
+} from "@openfront/engine-lib/configuration/AirUnits";
 import {
   groundUnitDamageVs,
   groundUnitStats,
@@ -112,7 +119,14 @@ export class ShellExecution implements Execution {
     // Lenno War: a ground unit's shot does its own damage, scaled by how well
     // it fares against the target's type (GroundUnits.ts).
     const shooter = this.ownerUnit.type();
-    if (GroundUnits.has(shooter)) {
+    if (isAaGun(shooter) && AirUnits.has(this.target.type())) {
+      baseDamage = AA_GUNS[shooter].damage;
+    } else if (AirUnits.has(shooter)) {
+      baseDamage = Math.round(
+        airUnitStats(shooter).shotDamage *
+          airUnitDamageVs(shooter, this.target.type()),
+      );
+    } else if (GroundUnits.has(shooter)) {
       baseDamage = Math.round(
         groundUnitStats(shooter).shotDamage *
           groundUnitDamageVs(shooter, this.target.type()),

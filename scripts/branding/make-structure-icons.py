@@ -33,7 +33,30 @@ def university() -> Image.Image:
     return img.resize((CELL, CELL), Image.LANCZOS)
 
 
-ICONS = [university]
+def airfield() -> Image.Image:
+    """A plane seen from above, nose up (AirfieldIconWhite.svg)."""
+    img = Image.new("L", (32 * 2 * SCALE,) * 2, 0)
+    d = ImageDraw.Draw(img)
+    k = 2 * SCALE
+
+    def p(x: float, y: float) -> tuple[float, float]:
+        return ((16 + (x - 16) * 0.8) * k, (16 + (y - 16) * 0.8) * k)
+
+    d.polygon(
+        [
+            p(*xy)
+            for xy in (
+                (16, 2), (18, 5), (18, 12), (30, 19), (30, 22), (18, 19),
+                (18, 25), (22, 28), (22, 30), (16, 28.5), (10, 30), (10, 28),
+                (14, 25), (14, 19), (2, 22), (2, 19), (14, 12), (14, 5),
+            )
+        ],
+        fill=255,
+    )
+    return img.resize((CELL, CELL), Image.LANCZOS)
+
+
+ICONS = [university, airfield]
 
 atlas = Image.open(PATH).convert("RGBA")
 out = Image.new("RGBA", (CELL * (UPSTREAM_CELLS + len(ICONS)), CELL))

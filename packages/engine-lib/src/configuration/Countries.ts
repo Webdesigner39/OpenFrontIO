@@ -101,12 +101,18 @@ const port = (lat: number, lon: number, level = 1): StartStructure => ({
 export const COUNTRY_START_TROOPS = 0.35;
 
 export const COUNTRIES: Record<CountryId, Country> = {
-  // Money and distance. Air force bonuses follow with the air force.
+  // Money, distance and the strongest air force.
   us: {
     name: "United States",
     flag: "us",
     gold: 1.3,
-    cost: { [UnitType.SAMLauncher]: 0.75 },
+    cost: {
+      [UnitType.SAMLauncher]: 0.75,
+      [UnitType.Airfield]: 0.75,
+      [UnitType.CombatDrone]: 0.8,
+      [UnitType.Bomber]: 0.8,
+    },
+    damage: { [UnitType.Fighter]: 1.2, [UnitType.Bomber]: 1.2 },
     growth: 0.9,
     research: { air: 1.25 },
     techs: ["income", "reconDrones", "airDefense"],

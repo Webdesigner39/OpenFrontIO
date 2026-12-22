@@ -229,6 +229,12 @@ export enum UnitType {
   Submarine = "Submarine",
   // Lenno War: earns research points (engine-lib/configuration/Research.ts).
   University = "University",
+  // Lenno War air force (see engine-lib/configuration/AirUnits.ts).
+  Airfield = "Airfield",
+  ReconDrone = "Recon Drone",
+  Fighter = "Fighter",
+  CombatDrone = "Combat Drone",
+  Bomber = "Bomber",
 }
 
 export enum TrainType {
@@ -254,6 +260,19 @@ export const BuildableAttacks = unitTypeGroup([
   UnitType.Artillery,
   UnitType.Destroyer,
   UnitType.Submarine,
+  UnitType.ReconDrone,
+  UnitType.Fighter,
+  UnitType.CombatDrone,
+  UnitType.Bomber,
+] as const);
+
+// Lenno War: planes, built at airfields and free to fly over land and sea.
+// Stats in engine-lib/configuration/AirUnits.ts.
+export const AirUnits = unitTypeGroup([
+  UnitType.ReconDrone,
+  UnitType.Fighter,
+  UnitType.CombatDrone,
+  UnitType.Bomber,
 ] as const);
 
 // Lenno War: ships built at ports and steered like warships. Stats in
@@ -279,6 +298,7 @@ export const Structures = unitTypeGroup([
   UnitType.Port,
   UnitType.Factory,
   UnitType.University,
+  UnitType.Airfield,
 ] as const);
 
 export const BuildMenus = unitTypeGroup([

@@ -8,6 +8,7 @@
  * interceptions) are coordinated here so each sub-pass stays self-contained.
  */
 
+import { BOMB } from "@openfront/engine-lib/configuration/AirUnits";
 import type { Config } from "@openfront/engine-lib/configuration/Config";
 import type {
   AttackRingInput,
@@ -22,6 +23,10 @@ import {
   UT_INFANTRY,
   UT_SHELL,
   UT_SUBMARINE,
+  UT_RECON_DRONE,
+  UT_FIGHTER,
+  UT_COMBAT_DRONE,
+  UT_BOMBER,
   UT_TANK,
   UT_TRADE_SHIP,
   UT_TRANSPORT,
@@ -81,6 +86,10 @@ const DEATH_BLASTS: Readonly<Record<string, { radius: number; ms: number }>> = {
   [UT_WARSHIP]: { radius: 12, ms: 1000 },
   [UT_DESTROYER]: { radius: 10, ms: 900 },
   [UT_SUBMARINE]: { radius: 8, ms: 900 },
+  [UT_RECON_DRONE]: { radius: 5, ms: 600 },
+  [UT_FIGHTER]: { radius: 8, ms: 800 },
+  [UT_COMBAT_DRONE]: { radius: 6, ms: 700 },
+  [UT_BOMBER]: { radius: 11, ms: 1000 },
 };
 
 const GROUND_TYPES: ReadonlySet<string> = new Set([
@@ -154,6 +163,8 @@ export class FxPass {
   private timeFn: () => number = () => performance.now();
   /** Shells already given a muzzle flash. */
   private knownShells = new Set<number>();
+  /** Bombers seen carrying a bomb: one that no longer does just dropped it. */
+  private armedBombers = new Set<number>();
   private motionTick = 0;
 
   constructor(
@@ -234,6 +245,16 @@ export class FxPass {
           const fx = unit.lastPos % this.mapW;
           const fy = (unit.lastPos - fx) / this.mapW;
           this.shockwavePass.pushFireball(fx, fy, 2.2, 220);
+        }
+        continue;
+      }
+      if (unit.unitType === UT_BOMBER) {
+        if (unit.loaded === true) {
+          this.armedBombers.add(unit.id);
+        } else if (this.armedBombers.delete(unit.id)) {
+          this.shockwavePass.pushFireball(x, y, BOMB.radius * 2, 1100);
+          this.shockwavePass.pushRipple(x, y, BOMB.radius * 2, 900);
+          this.spritePass.spawnDust(x, y);
         }
         continue;
       }

@@ -30,10 +30,6 @@ import {
 } from "@openfront/engine-lib/configuration/Research";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import { EngineConfig } from "@openfront/engine/configuration/EngineConfig";
-import {
-  isVisibleTo,
-  NavalUnitExecution,
-} from "@openfront/engine/execution/NavalUnitExecution";
 import { ResearchExecution } from "@openfront/engine/execution/ResearchExecution";
 import { SetResearchExecution } from "@openfront/engine/execution/SetResearchExecution";
 import { ShellExecution } from "@openfront/engine/execution/ShellExecution";
@@ -329,16 +325,6 @@ describe("what techs do", () => {
     executeTicks(game, 20);
     expect(ship.health()).toBe(health - 2 * SEA_MINES.damagePerSecond);
     expect(own.health()).toBe(health);
-  });
-
-  test("recon drones spot submarines without a destroyer", () => {
-    red.buildUnit(UnitType.Port, game.ref(7, 3), {});
-    const sub = blue.buildUnit(UnitType.Submarine, game.ref(12, 3), {});
-    game.addExecution(new NavalUnitExecution(sub));
-    executeTicks(game, 2);
-    expect(isVisibleTo(game, sub, red)).toBe(false);
-    learn(red, "reconDrones");
-    expect(isVisibleTo(game, sub, red)).toBe(true);
   });
 
   test("propaganda turns land that is not immune", async () => {

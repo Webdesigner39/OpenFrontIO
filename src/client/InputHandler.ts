@@ -147,6 +147,11 @@ export function highlightTypesForUnit(
       return [UnitType.Factory];
     case UnitType.Infantry:
       return [UnitType.City];
+    case UnitType.ReconDrone:
+    case UnitType.Fighter:
+    case UnitType.CombatDrone:
+    case UnitType.Bomber:
+      return [UnitType.Airfield];
     case UnitType.MIRV:
       return [UnitType.MissileSilo];
     default:

@@ -130,7 +130,11 @@ export class ResearchExecution implements Execution {
       if (tech.branch === "navy" && player.unitCount(UnitType.Port) === 0) {
         continue;
       }
-      const weight = 1 + tech.tier + ((fields[tech.branch] ?? 1) > 1 ? 4 : 0);
+      const favoured =
+        (fields[tech.branch] ?? 1) > 1 ||
+        // An airfield is only worth it with more than recon drones.
+        (tech.branch === "air" && player.unitCount(UnitType.Airfield) > 0);
+      const weight = 1 + tech.tier + (favoured ? 4 : 0);
       options.push({ index: tech.index, weight });
       total += weight;
     }

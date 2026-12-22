@@ -41,6 +41,7 @@ export type Intent =
   | QuickChatIntent
   | MoveWarshipIntent
   | MoveGroundUnitsIntent
+  | MoveAirUnitsIntent
   | ResearchIntent
   | MarkDisconnectedIntent
   | EmbargoAllIntent
@@ -71,6 +72,7 @@ export type UpgradeStructureIntent = z.infer<
 >;
 export type MoveWarshipIntent = z.infer<typeof MoveWarshipIntentSchema>;
 export type MoveGroundUnitsIntent = z.infer<typeof MoveGroundUnitsIntentSchema>;
+export type MoveAirUnitsIntent = z.infer<typeof MoveAirUnitsIntentSchema>;
 export type ResearchIntent = z.infer<typeof ResearchIntentSchema>;
 export type QuickChatIntent = z.infer<typeof QuickChatIntentSchema>;
 export type MarkDisconnectedIntent = z.infer<
@@ -552,6 +554,13 @@ export const MoveGroundUnitsIntentSchema = z.object({
   tile: zb.uint(),
 });
 
+// Lenno War: send selected planes to a tile, on land or water.
+export const MoveAirUnitsIntentSchema = z.object({
+  type: z.literal("move_air_units"),
+  unitIds: z.array(zb.int()).nonempty(),
+  tile: zb.uint(),
+});
+
 // Lenno War: work towards a tech (its index in engine-lib TECHS), or none.
 export const ResearchIntentSchema = z.object({
   type: z.literal("research"),
@@ -634,6 +643,7 @@ export const IntentSchema = z.compile(
     // Lenno War: appended last so the existing wire indices stay put.
     MoveGroundUnitsIntentSchema,
     ResearchIntentSchema,
+    MoveAirUnitsIntentSchema,
   ]),
 );
 

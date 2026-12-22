@@ -1,5 +1,6 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import {
+  AirUnits,
   Cell,
   GroundUnits,
   NavalUnits,
@@ -24,6 +25,7 @@ import {
 import { MapRenderer } from "../render/gl";
 import { TransformHandler } from "../TransformHandler";
 import {
+  MoveAirUnitsIntentEvent,
   MoveGroundUnitsIntentEvent,
   MoveWarshipIntentEvent,
 } from "../Transport";
@@ -35,13 +37,16 @@ const WARSHIP_SELECTION_RADIUS = 10;
 // only picks a tank when it lands close to one (8 tiles: moving tanks must
 // still be clickable).
 const TANK_SELECTION_RADIUS = 8;
+// Planes circle their post, on land where a click usually attacks.
+const PLANE_SELECTION_RADIUS = 7;
 
 /**
  * Controller for warship selection state + click handling.
  *
  * Lenno War: also selects and moves tanks. A selection can hold both; a
  * water click moves its warships, a land click (routed here through
- * UIState.onLandClick before the attack logic) moves its tanks.
+ * UIState.onLandClick before the attack logic) moves its tanks. Planes follow
+ * both kinds of clicks.
  *
  * Drawing for selection boxes (single + multi) lives in the WebGL
  * SelectionBoxPass (forwarded via UnitSelectionEvent from ClientGameRunner).
@@ -203,6 +208,7 @@ export class WarshipSelectionController implements Controller {
     }
     if (!this.game.isWater(clickRef)) return;
 
+    const planes = this.sendPlanes(clickRef);
     if (this.multiSelectedWarships.length > 0) {
       const activeIds = this.selectedIds(SHIP_TYPES);
       if (activeIds.length > 0) {
@@ -223,9 +229,15 @@ export class WarshipSelectionController implements Controller {
       return;
     }
 
+    if (planes) {
+      this.eventBus.emit(new UnitSelectionEvent(null, false));
+      return;
+    }
+
     nearbyWarships ??= this.findWarshipsNearCell(clickRef);
-    if (nearbyWarships.length > 0) {
-      this.eventBus.emit(new UnitSelectionEvent(nearbyWarships[0], true));
+    const nearest = nearbyWarships[0] ?? this.findPlanesNearCell(clickRef)[0];
+    if (nearest !== undefined) {
+      this.eventBus.emit(new UnitSelectionEvent(nearest, true));
     }
   }
 
@@ -246,18 +258,41 @@ export class WarshipSelectionController implements Controller {
       .map((u) => u.id());
   }
 
-  /** The player's own tanks right next to a land tile, nearest first. */
+  /** Sends the selected planes to a tile; false if none is selected. */
+  private sendPlanes(tile: TileRef): boolean {
+    const ids = this.selectedIds(AirUnits.types);
+    if (ids.length === 0) return false;
+    this.eventBus.emit(new MoveAirUnitsIntentEvent(ids, tile));
+    return true;
+  }
+
   private findTanksNearCell(clickRef: TileRef): UnitView[] {
+    return this.findNearCell(
+      GroundUnits.types,
+      TANK_SELECTION_RADIUS,
+      clickRef,
+    );
+  }
+
+  private findPlanesNearCell(clickRef: TileRef): UnitView[] {
+    return this.findNearCell(AirUnits.types, PLANE_SELECTION_RADIUS, clickRef);
+  }
+
+  /** The player's own units right next to a tile, nearest first. */
+  private findNearCell(
+    types: readonly UnitType[],
+    radius: number,
+    clickRef: TileRef,
+  ): UnitView[] {
     const myPlayer = this.game.myPlayer();
     if (!myPlayer) return [];
     return this.game
-      .units(...GroundUnits.types)
+      .units(...types)
       .filter(
         (unit) =>
           unit.isActive() &&
           unit.owner() === myPlayer &&
-          this.game.manhattanDist(unit.tile(), clickRef) <=
-            TANK_SELECTION_RADIUS,
+          this.game.manhattanDist(unit.tile(), clickRef) <= radius,
       )
       .sort(
         (a, b) =>
@@ -276,10 +311,16 @@ export class WarshipSelectionController implements Controller {
     const tankIds = this.selectedIds(GroundUnits.types);
     if (tankIds.length > 0) {
       this.eventBus.emit(new MoveGroundUnitsIntentEvent(tankIds, clickRef));
+    }
+    const planes = this.sendPlanes(clickRef);
+    if (tankIds.length > 0 || planes) {
       this.eventBus.emit(new UnitSelectionEvent(null, false));
       return true;
     }
-    const nearby = this.findTanksNearCell(clickRef);
+    const nearby = [
+      ...this.findTanksNearCell(clickRef),
+      ...this.findPlanesNearCell(clickRef),
+    ];
     if (nearby.length > 0) {
       this.eventBus.emit(new UnitSelectionEvent(nearby[0], true));
       return true;
@@ -320,7 +361,10 @@ export class WarshipSelectionController implements Controller {
       this.onMouseUp(new MouseUpEvent(event.x, event.y), clickRef);
       return;
     }
-    const nearbyWarships = this.findWarshipsNearCell(clickRef);
+    const nearbyWarships = [
+      ...this.findWarshipsNearCell(clickRef),
+      ...this.findPlanesNearCell(clickRef),
+    ];
     if (nearbyWarships.length > 0) {
       this.onMouseUp(
         new MouseUpEvent(event.x, event.y),
@@ -345,9 +389,9 @@ export class WarshipSelectionController implements Controller {
     const myPlayer = this.game.myPlayer();
     if (!myPlayer) return;
 
-    // Lenno War: the box picks up tanks as well as warships.
+    // Lenno War: the box picks up tanks and planes as well as warships.
     const selected = this.game
-      .units(...SHIP_TYPES, ...GroundUnits.types)
+      .units(...SHIP_TYPES, ...GroundUnits.types, ...AirUnits.types)
       .filter((unit) => {
         if (!unit.isActive() || unit.owner() !== myPlayer) return false;
         const screen = this.transformHandler.worldToScreenCoordinates(

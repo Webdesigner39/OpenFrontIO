@@ -69,6 +69,7 @@ import type {
   SnapshotReader,
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
+import { airUnitSpawn } from "./AirBases";
 import { AttackImpl } from "./AttackImpl";
 import {
   Alliance,
@@ -1672,6 +1673,11 @@ export class PlayerImpl implements Player {
       case UnitType.Infantry:
       case UnitType.Artillery:
         return this.groundUnitSpawn(unitType, targetTile);
+      case UnitType.ReconDrone:
+      case UnitType.Fighter:
+      case UnitType.CombatDrone:
+      case UnitType.Bomber:
+        return airUnitSpawn(this.mg, this, unitType, targetTile);
       case UnitType.Shell:
       case UnitType.SAMMissile:
         return targetTile;
@@ -1687,6 +1693,7 @@ export class PlayerImpl implements Player {
       case UnitType.City:
       case UnitType.Factory:
       case UnitType.University:
+      case UnitType.Airfield:
         return this.landBasedStructureSpawn(targetTile, validTiles);
       default:
         assertNever(unitType);

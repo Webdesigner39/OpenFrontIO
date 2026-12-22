@@ -18,6 +18,8 @@ import type {
   SnapshotReader,
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
+import { AirfieldExecution } from "./AirfieldExecution";
+import { AirUnitExecution } from "./AirUnitExecution";
 import { CityExecution } from "./CityExecution";
 import { DefensePostExecution } from "./DefensePostExecution";
 import { FactoryExecution } from "./FactoryExecution";
@@ -52,6 +54,8 @@ export function structureExecution(structure: Unit): Execution {
       return new FactoryExecution(structure);
     case UnitType.University:
       return new UniversityExecution(structure);
+    case UnitType.Airfield:
+      return new AirfieldExecution(structure);
     default:
       throw new Error(`${structure.type()} is not a structure`);
   }
@@ -189,6 +193,19 @@ export class ConstructionExecution implements Execution {
           }),
         );
         break;
+      case UnitType.ReconDrone:
+      case UnitType.Fighter:
+      case UnitType.CombatDrone:
+      case UnitType.Bomber:
+        // Built at the nearest airfield, then flies to the clicked tile.
+        this.mg.addExecution(
+          new AirUnitExecution({
+            type: this.constructionType,
+            owner: player,
+            targetTile: this.tile,
+          }),
+        );
+        break;
       case UnitType.Tank:
       case UnitType.Infantry:
       case UnitType.Artillery:
@@ -209,6 +226,7 @@ export class ConstructionExecution implements Execution {
       case UnitType.City:
       case UnitType.Factory:
       case UnitType.University:
+      case UnitType.Airfield:
         this.mg.addExecution(structureExecution(this.structure!));
         break;
       default:
@@ -228,6 +246,7 @@ export class ConstructionExecution implements Execution {
       case UnitType.City:
       case UnitType.Factory:
       case UnitType.University:
+      case UnitType.Airfield:
         return true;
       default:
         return false;

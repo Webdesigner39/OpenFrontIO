@@ -27,6 +27,7 @@ import type {
 } from "../../snapshot/SnapshotContext";
 import { ConstructionExecution } from "../ConstructionExecution";
 import { UpgradeStructureExecution } from "../UpgradeStructureExecution";
+import { NATION_AIRFIELD_LEVELS } from "./NationAirUnits";
 import { isMirvWorthSavingFor } from "./NationMIRVBehavior";
 import { NationStructurePlacement } from "./NationStructurePlacement";
 import {
@@ -81,6 +82,10 @@ function getStructureRatios(
       ratioPerCity: 0.34,
       perceivedCostIncreasePerOwned: 0.5,
     },
+    [UnitType.Airfield]: {
+      ratioPerCity: 0.2,
+      perceivedCostIncreasePerOwned: 1,
+    },
     [UnitType.SAMLauncher]: {
       ratioPerCity: SAM_RATIO_BY_DIFFICULTY[difficulty],
       perceivedCostIncreasePerOwned: 0.3,
@@ -126,6 +131,7 @@ const SAM_PROTECTED_TYPES: readonly UnitType[] = [
   UnitType.MissileSilo,
   UnitType.Port,
   UnitType.University,
+  UnitType.Airfield,
 ];
 
 /** Percent chance to upgrade a SAM instead of building one when SAMs already cover every structure */
@@ -723,6 +729,7 @@ export class NationStructureBehavior {
       UnitType.Port,
       UnitType.Factory,
       UnitType.University,
+      UnitType.Airfield,
       UnitType.SAMLauncher,
       UnitType.MissileSilo,
     ];
@@ -763,12 +770,18 @@ export class NationStructureBehavior {
       case UnitType.University:
         // More levels than count would be wasted.
         return this.player.unitsOwned(type) < RESEARCH_RATE.maxUniversityLevels;
+      case UnitType.Airfield:
+        return this.player.unitsOwned(type) < NATION_AIRFIELD_LEVELS;
       case UnitType.SAMLauncher:
         // With research, only once somebody can launch anything.
         if (config.researchMode()) {
           return this.game
             .players()
-            .some((p) => p.unitCount(UnitType.MissileSilo) > 0);
+            .some(
+              (p) =>
+                p.unitCount(UnitType.MissileSilo) > 0 ||
+                (p !== this.player && p.unitCount(UnitType.Bomber) > 0),
+            );
         }
         return (
           nukesEnabled &&
@@ -1095,6 +1108,12 @@ export class NationStructureBehavior {
       room = Math.min(
         room,
         RESEARCH_RATE.maxUniversityLevels - this.player.unitsOwned(type),
+      );
+    }
+    if (type === UnitType.Airfield) {
+      room = Math.min(
+        room,
+        NATION_AIRFIELD_LEVELS - this.player.unitsOwned(type),
       );
     }
     return this.upgradeStructure(best, room);

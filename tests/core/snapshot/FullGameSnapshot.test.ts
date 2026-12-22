@@ -203,6 +203,9 @@ describe.each(VARIANTS)("full game snapshots: %s", (_, overrides) => {
         "GroundUnit",
         "MoveGroundUnits",
         "NavalUnit",
+        "AirUnit",
+        "MoveAirUnits",
+        "Airfield",
         // Nations mode needs a real map; CountryMode.test.ts restores one.
         "CountryStart",
         // Off in this game; Research.test.ts restores one with research.

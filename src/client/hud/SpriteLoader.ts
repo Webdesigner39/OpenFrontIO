@@ -18,6 +18,10 @@ const infantrySprite = assetUrl("sprites/infantry.png");
 const artillerySprite = assetUrl("sprites/artillery.png");
 const destroyerSprite = assetUrl("sprites/destroyer.png");
 const submarineSprite = assetUrl("sprites/submarine.png");
+const reconDroneSprite = assetUrl("sprites/recondrone.png");
+const fighterSprite = assetUrl("sprites/fighter.png");
+const combatDroneSprite = assetUrl("sprites/combatdrone.png");
+const bomberSprite = assetUrl("sprites/bomber.png");
 
 // Can't reuse TrainType because "loaded" is not a type, just an attribute
 const TrainTypeSprite = {
@@ -36,6 +40,10 @@ const SPRITE_CONFIG: Partial<Record<UnitType | TrainTypeSprite, string>> = {
   [UnitType.Artillery]: artillerySprite,
   [UnitType.Destroyer]: destroyerSprite,
   [UnitType.Submarine]: submarineSprite,
+  [UnitType.ReconDrone]: reconDroneSprite,
+  [UnitType.Fighter]: fighterSprite,
+  [UnitType.CombatDrone]: combatDroneSprite,
+  [UnitType.Bomber]: bomberSprite,
   [UnitType.SAMMissile]: samMissileSprite,
   [UnitType.AtomBomb]: atomBombSprite,
   [UnitType.HydrogenBomb]: hydrogenBombSprite,

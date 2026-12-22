@@ -250,6 +250,14 @@ export class MoveGroundUnitsIntentEvent implements GameEvent {
   ) {}
 }
 
+// Lenno War: send selected planes to a tile.
+export class MoveAirUnitsIntentEvent implements GameEvent {
+  constructor(
+    public readonly unitIds: number[],
+    public readonly tile: number,
+  ) {}
+}
+
 // Lenno War: work towards a tech (index in engine-lib TECHS).
 export class SendResearchIntentEvent implements GameEvent {
   constructor(public readonly goal: number | null) {}
@@ -385,6 +393,14 @@ export class Transport {
     this.subscribe(MoveGroundUnitsIntentEvent, (e) => {
       this.sendIntent({
         type: "move_ground_units",
+        unitIds: e.unitIds as [number, ...number[]],
+        tile: e.tile,
+      });
+    });
+
+    this.subscribe(MoveAirUnitsIntentEvent, (e) => {
+      this.sendIntent({
+        type: "move_air_units",
         unitIds: e.unitIds as [number, ...number[]],
         tile: e.tile,
       });

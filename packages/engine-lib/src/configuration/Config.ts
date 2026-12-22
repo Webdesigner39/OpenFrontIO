@@ -18,6 +18,7 @@ import {
 } from "../game/CountryBorders";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
 import { assertNever } from "../Util";
+import { airUnitStats } from "./AirUnits";
 import { COUNTRIES, Country, CountryId } from "./Countries";
 import { groundUnitStats } from "./GroundUnits";
 import { navalUnitStats } from "./NavalUnits";
@@ -379,6 +380,7 @@ export class Config {
         };
         break;
       case UnitType.University:
+      case UnitType.Airfield:
         info = {
           constructionDuration: this.buildTicks(5 * 10),
           upgradable: true,
@@ -409,6 +411,12 @@ export class Config {
       case UnitType.Destroyer:
       case UnitType.Submarine:
         info = { maxHealth: navalUnitStats(type).maxHealth };
+        break;
+      case UnitType.ReconDrone:
+      case UnitType.Fighter:
+      case UnitType.CombatDrone:
+      case UnitType.Bomber:
+        info = { maxHealth: airUnitStats(type).maxHealth };
         break;
       default:
         assertNever(type);

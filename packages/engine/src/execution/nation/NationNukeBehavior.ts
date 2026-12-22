@@ -1051,6 +1051,7 @@ export class NationNukeBehavior {
           case UnitType.Factory:
             return 15_000 * level;
           case UnitType.University:
+          case UnitType.Airfield:
             return 30_000 * level;
           default:
             return 0;

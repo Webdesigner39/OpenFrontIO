@@ -20,6 +20,7 @@ import {
   PlayerInfo,
   PlayerProfile,
   PlayerType,
+  AirUnits,
   GroundUnits,
   NavalUnits,
   Structures,
@@ -43,6 +44,7 @@ import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import { simpleHash } from "@openfront/engine-lib/Util";
 import { EngineConfig } from "./configuration/EngineConfig";
 import { applyEditorCommand } from "./editor/EditorCommands";
+import { AirUnitExecution } from "./execution/AirUnitExecution";
 import { structureExecution } from "./execution/ConstructionExecution";
 import { CountryStartExecution } from "./execution/CountryStartExecution";
 import { DoomsdayClockExecution } from "./execution/DoomsdayClockExecution";
@@ -466,6 +468,9 @@ export class GameRunner {
     }
     for (const unit of this.game.units(NavalUnits.types)) {
       this.game.addExecution(new NavalUnitExecution(unit));
+    }
+    for (const unit of this.game.units(AirUnits.types)) {
+      this.game.addExecution(new AirUnitExecution(unit));
     }
     this.game.endSpawnPhase();
   }

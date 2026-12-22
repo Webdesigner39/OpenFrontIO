@@ -118,6 +118,8 @@ export interface UnitParamsMap {
 
   [UnitType.University]: Record<string, never>;
 
+  [UnitType.Airfield]: Record<string, never>;
+
   // Lenno War ground units: where a new one drives once built (the tile the
   // player clicked); it starts at its nearest factory or city.
   [UnitType.Tank]: {
@@ -137,6 +139,22 @@ export interface UnitParamsMap {
   };
   [UnitType.Submarine]: {
     targetTile?: TileRef;
+  };
+
+  // Lenno War planes: where a new one flies once built; it starts at the
+  // nearest airfield. A loaded bomber carries a bomb.
+  [UnitType.ReconDrone]: {
+    targetTile?: TileRef;
+  };
+  [UnitType.Fighter]: {
+    targetTile?: TileRef;
+  };
+  [UnitType.CombatDrone]: {
+    targetTile?: TileRef;
+  };
+  [UnitType.Bomber]: {
+    targetTile?: TileRef;
+    loaded?: boolean;
   };
 }
 

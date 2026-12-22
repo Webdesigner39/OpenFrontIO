@@ -89,12 +89,73 @@ ODDDO
 ..O..
 """
 
+# Planes: nose up. The game turns them into the direction they fly.
+# Recon drone: long thin wings, slim body, V-tail, 11x9.
+RECON_DRONE = """
+.....O.....
+....OTO....
+....ODO....
+OOOOOTOOOOO
+ODDDDTDDDDO
+....ODO....
+.....D.....
+....OTO....
+...OO.OO...
+"""
+
+# Fighter: swept delta wings, 11x11.
+FIGHTER = """
+.....O.....
+.....T.....
+....OTO....
+....OTO....
+...ODTDO...
+..ODDTDDO..
+.ODDDTDDDO.
+ODDDDTDDDDO
+OOO.OTO.OOO
+...ODTDO...
+...OO.OO...
+"""
+
+# Combat drone: four rotors on a cross frame, 9x9.
+COMBAT_DRONE = """
+.OO...OO.
+OTTO.OTTO
+OTTDODTTO
+.ODDDDDO.
+..ODTDO..
+.ODDDDDO.
+OTTDODTTO
+OTTO.OTTO
+.OO...OO.
+"""
+
+# Bomber: wide wings with four engines, 13x11.
+BOMBER = """
+......O......
+.....OTO.....
+.....OTO.....
+....ODTDO....
+..O.ODTDO.O..
+.OTOODTDOOTO.
+ODDDDDTDDDDDO
+OOOOODTDOOOOO
+.....DTD.....
+....OOTOO....
+...OOO.OOO...
+"""
+
 LENNO_UNITS = [
     ("tank", TANK),
     ("infantry", INFANTRY),
     ("artillery", ARTILLERY),
     ("destroyer", DESTROYER),
     ("submarine", SUBMARINE),
+    ("recondrone", RECON_DRONE),
+    ("fighter", FIGHTER),
+    ("combatdrone", COMBAT_DRONE),
+    ("bomber", BOMBER),
 ]
 
 

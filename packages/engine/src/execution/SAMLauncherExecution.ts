@@ -18,6 +18,7 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 import { SAMMissileExecution } from "./SAMMissileExecution";
+import { shootAtPlanes } from "./utils/AirDefense";
 
 type Target = {
   unit: Unit;
@@ -367,6 +368,9 @@ export class SAMLauncherExecution implements Execution {
     if (this.player !== this.sam.owner()) {
       this.player = this.sam.owner();
     }
+
+    // Planes are shot at with guns: that costs no missile and no cooldown.
+    shootAtPlanes(this.mg, this.sam, ticks);
 
     while (this.sam.missileTimerQueue().length > 0) {
       const frontTime = this.sam.missileTimerQueue()[0];

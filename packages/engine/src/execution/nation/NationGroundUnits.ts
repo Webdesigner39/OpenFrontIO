@@ -64,7 +64,8 @@ export function commandGroundUnits(mg: Game, nation: Player): void {
   }
 }
 
-function currentEnemy(nation: Player): Player | null {
+/** Whom a nation is at war with: its biggest attacker, else its biggest target. */
+export function currentEnemy(nation: Player): Player | null {
   const foe = (p: Player) =>
     p.type() !== PlayerType.Bot && nation.canAttackPlayer(p, true);
   let best: Player | null = null;
@@ -123,7 +124,7 @@ function buildCounter(
 }
 
 /** The enemy border tile closest to `from`, among an even sample of them. */
-function nearestBorderTile(
+export function nearestBorderTile(
   mg: Game,
   enemy: Player,
   from: TileRef,

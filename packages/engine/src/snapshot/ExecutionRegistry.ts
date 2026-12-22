@@ -1,4 +1,6 @@
 // Every entry is `<ClassName>Snapshot`, exported next to its class.
+import { AirfieldExecutionSnapshot } from "../execution/AirfieldExecution";
+import { AirUnitExecutionSnapshot } from "../execution/AirUnitExecution";
 import { AllianceExtensionExecutionSnapshot } from "../execution/alliance/AllianceExtensionExecution";
 import { AllianceRejectExecutionSnapshot } from "../execution/alliance/AllianceRejectExecution";
 import { AllianceRequestExecutionSnapshot } from "../execution/alliance/AllianceRequestExecution";
@@ -21,6 +23,7 @@ import { GroundUnitExecutionSnapshot } from "../execution/GroundUnitExecution";
 import { MarkDisconnectedExecutionSnapshot } from "../execution/MarkDisconnectedExecution";
 import { MirvExecutionSnapshot } from "../execution/MIRVExecution";
 import { MissileSiloExecutionSnapshot } from "../execution/MissileSiloExecution";
+import { MoveAirUnitsExecutionSnapshot } from "../execution/MoveAirUnitsExecution";
 import { MoveGroundUnitsExecutionSnapshot } from "../execution/MoveGroundUnitsExecution";
 import { MoveWarshipExecutionSnapshot } from "../execution/MoveWarshipExecution";
 import { NationExecutionSnapshot } from "../execution/NationExecution";
@@ -81,12 +84,15 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   MirvExecutionSnapshot,
   MissileSiloExecutionSnapshot,
   MoveGroundUnitsExecutionSnapshot,
+  MoveAirUnitsExecutionSnapshot,
   ResearchExecutionSnapshot,
   SetResearchExecutionSnapshot,
   UniversityExecutionSnapshot,
   MoveWarshipExecutionSnapshot,
   NationExecutionSnapshot,
   NavalUnitExecutionSnapshot,
+  AirUnitExecutionSnapshot,
+  AirfieldExecutionSnapshot,
   NoOpExecutionSnapshot,
   NukeExecutionSnapshot,
   PauseExecutionSnapshot,

@@ -15,6 +15,7 @@ import {
   UT_WARSHIP,
   UT_ARTILLERY,
   UT_DESTROYER,
+  AIR_TYPES,
   UT_SUBMARINE,
   UT_TANK,
 } from "../../../types";
@@ -385,6 +386,11 @@ export class FxSpritePass {
     ) {
       this.pushFx(x, y, FX_UNIT_EXPLOSION, now);
       this.pushFx(x, y, FX_SINKING_SHIP, now);
+      return;
+    }
+
+    if (AIR_TYPES.has(typeName)) {
+      this.pushFx(x, y, FX_UNIT_EXPLOSION, now);
       return;
     }
 

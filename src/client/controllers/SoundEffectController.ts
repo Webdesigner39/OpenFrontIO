@@ -162,6 +162,7 @@ export class SoundEffectController implements Controller {
         break;
       case UnitType.City:
       case UnitType.University:
+      case UnitType.Airfield:
         if (unit.owner() === myPlayer) this.emit("build-city");
         break;
       case UnitType.Port:

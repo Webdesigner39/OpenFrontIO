@@ -205,15 +205,22 @@
       "mirv": "Riesige Explosion, trifft nur ausgewählten Spieler",
       "missile_silo": "Ermöglicht den Einsatz von Atomraketen",
       "port": "Sendet Handelsschiffe, um Gold zu generieren",
-      "sam_launcher": "Verteidigt gegen eingehende Atomraketen",
+      "sam_launcher": "Verteidigt gegen eingehende Atomraketen und schießt auf feindliche Flugzeuge",
       "submarine": "Wird in deinem nächsten Hafen gebaut. Für Gegner unsichtbar, bis einer ihrer Zerstörer nah herankommt. Schwere Torpedos gegen Kriegs- und Transportschiffe.",
       "tank": "Wird in deiner nächsten Fabrik gebaut. Fährt über Land und erobert es. Truppenangriffe in seiner Nähe kommen etwa 1,5-mal so schnell voran. Schlägt Infanterie.",
       "warship": "Erobert Handelsschiffe, zerstört Schiffe und Boote",
-      "university": "Bringt Forschungspunkte. Bis zu 5 Stufen zählen."
+      "university": "Bringt Forschungspunkte. Bis zu 5 Stufen zählen.",
+      "airfield": "Baut, repariert und belädt Flugzeuge. Platz für 4 Flugzeuge je Stufe.",
+      "recon_drone": "Startet auf deinem nächsten Flugplatz. Unbewaffneter Späher: entdeckt feindliche U-Boote und Tarnkappenbomber. Truppenangriffe in der Nähe verlieren 10 % weniger Truppen.",
+      "fighter": "Startet auf deinem nächsten Flugplatz. Kreist dort, wo du ihn hinschickst, und schießt feindliche Flugzeuge ab. Trifft nichts am Boden.",
+      "combat_drone": "Startet auf deinem nächsten Flugplatz. Jagt Panzer, Artillerie und Schiffe. Truppenangriffe in der Nähe sind etwa 18 % schneller und verlieren 20 % weniger Truppen.",
+      "bomber": "Klicke auf ein feindliches Gebäude: Er fliegt hin, wirft seine Bombe (Gebäude verliert eine Stufe, Einheiten ringsum werden getroffen) und lädt zu Hause 45 Sekunden nach. Vorsicht vor Flugabwehr und Jägern."
     },
     "not_enough_money": "Nicht genug Geld",
     "upgrade_amount": "x{amount}",
-    "warship_shift_hint": "Halte Shift gedrückt, um alle Kriegsschiffe auf einmal auszuwählen"
+    "warship_shift_hint": "Halte Shift gedrückt, um alle Kriegsschiffe auf einmal auszuwählen",
+    "airfield_full": "Flugplätze voll: {count} Flugzeuge je Stufe",
+    "requires": "Benötigt: {unit}"
   },
   "change_username_modal": {
     "title": "Benutzernamen ändern",
@@ -905,7 +912,8 @@
     "unit_destroyed": "Dein {unit} wurde zerstört",
     "unit_voluntarily_deleted": "Einheit freiwillig gelöscht",
     "wants_to_renew_alliance": "{name} möchte eure Allianz erneuern",
-    "tech_researched": "{tech} wurde erforscht"
+    "tech_researched": "{tech} wurde erforscht",
+    "building_bombed": "{name} hat eines deiner Gebäude bombardiert"
   },
   "featured_stream": {
     "expand": "Ausklappen",
@@ -2511,7 +2519,12 @@
     "submarine": "U-Boot",
     "tank": "Panzer",
     "warship": "Kriegsschiff",
-    "university": "Universität"
+    "university": "Universität",
+    "airfield": "Flugplatz",
+    "recon_drone": "Aufklärungsdrohne",
+    "fighter": "Jäger",
+    "combat_drone": "Kampfdrohne",
+    "bomber": "Bomber"
   },
   "update_available": {
     "desktop": "Eine neue Version von OpenFront ist verfügbar. Sie wird im Hintergrund heruntergeladen; lade über die Update‑Leiste neu, sobald sie bereit ist.",
@@ -2833,7 +2846,7 @@
     },
     "us": {
       "name": "USA",
-      "strength": "30 % mehr Einkommen, günstige Flugabwehr, zwei Ozeane Abstand",
+      "strength": "30 % mehr Einkommen, günstige Flugabwehr und die stärkste Luftwaffe",
       "weakness": "Truppen wachsen langsamer nach, jeder Krieg braucht Schiffe"
     }
   },
@@ -2866,7 +2879,7 @@
     },
     "tech": {
       "airDefense": {
-        "desc": "Flugabwehr ist 35 % billiger und doppelt so schnell gebaut.",
+        "desc": "Du kannst Jäger bauen. Verteidigungsposten schießen auf Flugzeuge; Flugabwehr ist 35 % billiger und doppelt so schnell gebaut.",
         "name": "Flugabwehr"
       },
       "armor": {
@@ -2878,15 +2891,15 @@
         "name": "Blitzkrieg-Doktrin"
       },
       "bombers": {
-        "desc": "Feindliche Verteidigungsposten wirken gegen deine Angriffe nur noch halb so stark.",
+        "desc": "Du kannst Bomber bauen: Sie fliegen weit und zerlegen Gebäude.",
         "name": "Bomber"
       },
       "carriers": {
-        "desc": "Kriegsschiffe tragen Flugzeuge: 30 % mehr Reichweite, 50 % mehr Schaden, 35 % weniger erlittener Schaden.",
+        "desc": "Flugzeuge können deine Kriegsschiffe als Basis nutzen, fern der Heimat. Kriegsschiffe: 30 % mehr Reichweite, 50 % mehr Schaden, 35 % weniger erlittener Schaden.",
         "name": "Flugzeugträger"
       },
       "combatDrones": {
-        "desc": "Drohnen unterstützen jeden Angriff: 8 % weniger Truppenverluste.",
+        "desc": "Du kannst Kampfdrohnen bauen: Jäger auf Panzer, Artillerie und Schiffe.",
         "name": "Kampfdrohnen"
       },
       "destroyerFleet": {
@@ -2894,7 +2907,7 @@
         "name": "Zerstörer-Flotte"
       },
       "droneSwarms": {
-        "desc": "Nochmal 8 % weniger Truppenverluste; Panzer, Infanterie und Artillerie machen 20 % mehr Schaden.",
+        "desc": "Kampf- und Aufklärungsdrohnen kosten die Hälfte. Kampfdrohnen machen 40 % mehr Schaden und fliegen 30 % schneller.",
         "name": "Drohnenschwärme"
       },
       "education": {
@@ -2954,7 +2967,7 @@
         "name": "Schnellere Bahnen"
       },
       "reconDrones": {
-        "desc": "Auch deine Städte, Häfen, Schiffe und Bodentruppen entdecken feindliche U-Boote. Angriffe verlieren 3 % weniger Truppen.",
+        "desc": "Du kannst Flugplätze und Aufklärungsdrohnen bauen. Sie entdecken U-Boote und machen Angriffe billiger.",
         "name": "Aufklärungsdrohnen"
       },
       "rocketArtillery": {
@@ -2970,7 +2983,7 @@
         "name": "Seeminen"
       },
       "stealthBombers": {
-        "desc": "Feindliche Verteidigungsposten bremsen deine Angriffe gar nicht mehr, und Angriffe kommen 15 % schneller voran.",
+        "desc": "Bomber sind unsichtbar, bis sie direkt vor einem Flugplatz, Jäger oder einer Flugabwehr sind. Bomben kosten 2 Gebäudestufen und treffen 50 % härter; feindliche Verteidigungsposten wirken gegen deine Angriffe nur halb.",
         "name": "Tarnkappenbomber"
       },
       "submarines": {
@@ -2982,7 +2995,7 @@
         "name": "Handelsrouten"
       },
       "warEconomy": {
-        "desc": "Schiffe und Bodentruppen kosten 30 % weniger, alle Gebäude sind 30 % schneller gebaut, 10 % mehr Gold.",
+        "desc": "Schiffe, Flugzeuge und Bodentruppen kosten 30 % weniger, alle Gebäude sind 30 % schneller gebaut, 10 % mehr Gold.",
         "name": "Kriegswirtschaft"
       }
     },
@@ -2990,7 +3003,7 @@
     "title": "Forschung"
   },
   "research_mode": {
-    "description": "30 Techs in fünf Ästen. U-Boote, Panzer übers Meer und Atomwaffen müssen erst erforscht werden.",
+    "description": "30 Techs in fünf Ästen. U-Boote, Flugzeuge, Panzer übers Meer und Atomwaffen müssen erst erforscht werden.",
     "off": "Ohne Forschung",
     "on": "Mit Forschung",
     "title": "Forschung"

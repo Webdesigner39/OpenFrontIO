@@ -12,6 +12,7 @@ import {
 import { PlayerLike } from "@openfront/engine-api/game/ReadViews";
 import { TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { NukeType } from "@openfront/engine-api/StatsSchemas";
+import { airUnitStats } from "@openfront/engine-lib/configuration/AirUnits";
 import { Config } from "@openfront/engine-lib/configuration/Config";
 import { CountryStructure } from "@openfront/engine-lib/configuration/Countries";
 import { groundUnitStats } from "@openfront/engine-lib/configuration/GroundUnits";
@@ -411,6 +412,11 @@ export class EngineConfig extends Config {
           (numUnits: number) => Math.min(1_000_000, pow2(numUnits) * 150_000),
           UnitType.University,
         );
+      case UnitType.Airfield:
+        return this.costWrapper(
+          (numUnits: number) => Math.min(1_000_000, pow2(numUnits) * 200_000),
+          UnitType.Airfield,
+        );
       case UnitType.City:
         return this.costWrapper(
           (numUnits: number) => Math.min(1_000_000, pow2(numUnits) * 125_000),
@@ -434,6 +440,16 @@ export class EngineConfig extends Config {
       case UnitType.Destroyer:
       case UnitType.Submarine: {
         const { baseCost, maxCost } = navalUnitStats(type);
+        return this.costWrapper(
+          (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
+          type,
+        );
+      }
+      case UnitType.ReconDrone:
+      case UnitType.Fighter:
+      case UnitType.CombatDrone:
+      case UnitType.Bomber: {
+        const { baseCost, maxCost } = airUnitStats(type);
         return this.costWrapper(
           (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
           type,

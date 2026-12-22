@@ -1,5 +1,6 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { AIR_SUPPORT } from "@openfront/engine-lib/configuration/AirUnits";
 import { FRONT_SUPPORT } from "@openfront/engine-lib/configuration/GroundUnits";
 import { Game, Player, Unit } from "../../game/Game";
 
@@ -8,6 +9,8 @@ export interface SupportFlags {
   tank: boolean;
   artillery: boolean;
   infantry: boolean;
+  recon: boolean;
+  combatDrone: boolean;
 }
 
 /**
@@ -23,8 +26,10 @@ export function supportFlags(
     tank: attacker.unitCount(UnitType.Tank) > 0,
     artillery: attacker.unitCount(UnitType.Artillery) > 0,
     infantry: defender.unitCount(UnitType.Infantry) > 0,
+    recon: attacker.unitCount(UnitType.ReconDrone) > 0,
+    combatDrone: attacker.unitCount(UnitType.CombatDrone) > 0,
   };
-  return flags.tank || flags.artillery || flags.infantry ? flags : null;
+  return Object.values(flags).some((present) => present) ? flags : null;
 }
 
 // A unit on a troop ship supports nobody.
@@ -32,8 +37,8 @@ const ashore = (u: Unit) => u.isLoaded() !== true;
 const dugIn = (u: Unit) => ashore(u) && u.targetTile() === undefined;
 
 /**
- * Lenno War combined arms: what the ground units around `tile` do to an
- * attack on it (rules and numbers in FRONT_SUPPORT). Kinds add up, several
+ * Lenno War combined arms: what the ground units and planes around `tile`
+ * do to an attack on it (numbers in FRONT_SUPPORT and AIR_SUPPORT). Kinds add up, several
  * units of one kind do not.
  */
 export function frontSupport(
@@ -70,6 +75,17 @@ export function frontSupport(
     near(UnitType.Infantry, infantry.range, defender, dugIn)
   ) {
     apply(infantry);
+  }
+  const { recon, combatDrone } = AIR_SUPPORT;
+  const flying = (u: Unit) => u.isActive();
+  if (flags.recon && near(UnitType.ReconDrone, recon.range, attacker, flying)) {
+    apply(recon);
+  }
+  if (
+    flags.combatDrone &&
+    near(UnitType.CombatDrone, combatDrone.range, attacker, flying)
+  ) {
+    apply(combatDrone);
   }
   return { cost, loss };
 }

@@ -1,4 +1,5 @@
 import {
+  AirUnits,
   BuildMenus,
   PlayerBuildableUnitType,
   UnitType,
@@ -14,6 +15,9 @@ import {
   TouchGhostPlacementMoveEvent,
   TouchGhostPlacementSelectEvent,
 } from "../../src/client/InputHandler";
+
+/** Tiles missing without research and airfield: university, four planes. */
+const HIDDEN_TILES = 1 + AirUnits.types.length;
 
 function makeDisplay(
   ghostStructure: UnitType | null = null,
@@ -42,8 +46,7 @@ function makeDisplay(
     inSpawnPhase: () => false,
     config: () => ({
       missingTech: () => null,
-      // Without research there is no university (Config.isUnitDisabled), so
-      // there is one tile less than unit types.
+      // Without research there is no university (Config.isUnitDisabled).
       isUnitDisabled: (unitType: UnitType) =>
         unitType === UnitType.University || disabledUnits.includes(unitType),
       gameConfig: () => ({ tutorial }),
@@ -130,9 +133,9 @@ describe("mobile UnitDisplay layout", () => {
       expect(grid?.classList.contains("lg:auto-cols-max")).toBe(true);
       expect(grid?.classList.contains("side-bar:grid-flow-row")).toBe(true);
       expect(grid?.classList.contains("side-bar:grid-cols-1")).toBe(true);
-      // Lenno War: 15 with the destroyer, submarine, tank, infantry and
-      // artillery tiles.
-      expect(grid?.children).toHaveLength(15);
+      // Lenno War: 16 with the airfield, destroyer, submarine, tank, infantry
+      // and artillery tiles.
+      expect(grid?.children).toHaveLength(16);
     } finally {
       display.remove();
     }
@@ -144,7 +147,9 @@ describe("mobile UnitDisplay layout", () => {
       await display.updateComplete;
 
       const grid = display.querySelector<HTMLElement>(".unit-display-grid");
-      expect(grid?.children).toHaveLength(BuildMenus.types.length - 2);
+      expect(grid?.children).toHaveLength(
+        BuildMenus.types.length - HIDDEN_TILES - 1,
+      );
     } finally {
       display.remove();
     }
@@ -371,7 +376,7 @@ describe("mobile UnitDisplay layout", () => {
       const highlights: ToggleStructureEvent[] = [];
       eventBus.on(ToggleStructureEvent, (event) => highlights.push(event));
       await display.updateComplete;
-      const item = display.querySelectorAll(".unit-display-grid > *")[5];
+      const item = display.querySelectorAll(".unit-display-grid > *")[6];
       const button = item.querySelector("div > div") as HTMLElement;
 
       const tap = () =>
@@ -915,7 +920,7 @@ describe("mobile UnitDisplay layout", () => {
     const { display } = makeDisplay();
     try {
       await display.updateComplete;
-      const warshipItem = display.querySelectorAll(".unit-display-grid > *")[6];
+      const warshipItem = display.querySelectorAll(".unit-display-grid > *")[7];
       warshipItem.dispatchEvent(new MouseEvent("mouseenter"));
       await display.updateComplete;
 
@@ -1406,7 +1411,7 @@ describe("UnitDisplay tiles", () => {
       await display.updateComplete;
 
       const tiles = display.querySelectorAll('[role="button"]');
-      expect(tiles).toHaveLength(BuildMenus.types.length - 1);
+      expect(tiles).toHaveLength(BuildMenus.types.length - HIDDEN_TILES);
       // The label replaces the tile's own text, so it carries the count.
       expect(tiles[0].getAttribute("aria-label")).toBe("unit_type.city, 0");
       const pressed = [...tiles].filter(
@@ -1471,7 +1476,9 @@ describe("UnitDisplay tiles", () => {
     const { display } = makeDisplay();
     try {
       // With a port and a silo, so no tile shows a lock in place of its count.
-      (display.game.myPlayer() as any).units = () => [{}];
+      (display.game.myPlayer() as any).units = () => [
+        { isUnderConstruction: () => false, level: () => 1 },
+      ];
       display.requestUpdate();
       await display.updateComplete;
 
@@ -1497,10 +1504,38 @@ describe("UnitDisplay tiles", () => {
       const items = [
         ...(display.querySelector(".unit-display-grid")?.children ?? []),
       ];
-      expect(items).toHaveLength(BuildMenus.types.length - 2);
+      expect(items).toHaveLength(BuildMenus.types.length - HIDDEN_TILES - 1);
       for (const item of items) {
         expect(item.firstElementChild?.getAttribute("role")).toBe("button");
       }
+    } finally {
+      display.remove();
+    }
+  });
+
+  test("planes join the row with an airfield and lock while it is full", async () => {
+    const { display } = makeDisplay();
+    const owned = new Map<UnitType, object[]>();
+    const airfield = { isUnderConstruction: () => false, level: () => 1 };
+    try {
+      (display.game.myPlayer() as any).units = (...types: UnitType[]) =>
+        types.flatMap((type) => owned.get(type) ?? []);
+      const state = async () => {
+        display.requestUpdate();
+        await display.updateComplete;
+        return display
+          .querySelector('[data-unit="bomber"] [role="button"]')
+          ?.getAttribute("data-build-state");
+      };
+      expect(await state()).toBeUndefined();
+      owned.set(UnitType.Airfield, [
+        { ...airfield, isUnderConstruction: () => true },
+      ]);
+      expect(await state()).toBe("locked");
+      owned.set(UnitType.Airfield, [airfield]);
+      expect(await state()).toBe("ready");
+      owned.set(UnitType.Fighter, [{}, {}, {}, {}]);
+      expect(await state()).toBe("locked");
     } finally {
       display.remove();
     }
@@ -1705,8 +1740,9 @@ describe("why a unit cannot be built", () => {
       display.requestUpdate();
       await display.updateComplete;
       expect(player.gold).toHaveBeenCalledTimes(1);
-      // Silo, port and (Lenno War, for ground units) factory and city.
-      expect(player.units).toHaveBeenCalledTimes(4);
+      // Silo, port and (Lenno War, for ground units and planes) factory, city
+      // and airfield.
+      expect(player.units).toHaveBeenCalledTimes(5);
     } finally {
       display.remove();
     }

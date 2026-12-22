@@ -1,10 +1,12 @@
 import {
+  AirUnits,
   BuildableUnit,
   BuildMenus,
   Gold,
   PlayerBuildableUnitType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { PLANES_PER_AIRFIELD_LEVEL } from "@openfront/engine-lib/configuration/AirUnits";
 import type { Tech } from "@openfront/engine-lib/configuration/Research";
 import { renderNumber } from "@openfront/engine-lib/Format";
 import { EventBus } from "@openfront/shared/EventBus";
@@ -40,6 +42,11 @@ interface BuildNeeds {
   hasPort: boolean;
   hasFactory: boolean;
   hasCity: boolean;
+  /** The planes join the row with the first airfield, even an unfinished one. */
+  showPlanes: boolean;
+  hasAirfield: boolean;
+  /** Every airfield level is full (AirUnits.ts). */
+  hangarsFull: boolean;
 }
 
 // Look. Sizes, colours, radii and spacing of each part live here, so a
@@ -53,6 +60,8 @@ interface BuildNeeds {
 // to 36px, instead of scrolling. From 586px tall they stay 48px.
 const TILE =
   "relative flex w-full items-center justify-center rounded-sm border text-white cursor-pointer transition-colors h-6.5 lg:min-w-11 max-lg:landscape:h-7.5 side-bar:h-[clamp(2.25rem,calc((100dvh-6.625rem)/10),3rem)] side-bar:min-w-6.5";
+// From lg the row is full without the planes, so they wrap into a second one.
+const WITH_PLANES = "lg:flex lg:flex-wrap lg:justify-center";
 // The armed unit (picked, waiting for a spot on the map) is filled blue.
 const TILE_SELECTION = {
   idle: "border-white/15 pointer-fine:hover:bg-white/10 active:bg-white/15",
@@ -113,6 +122,11 @@ export class UnitDisplay extends LitElement implements Controller {
   private _artillery = 0;
   private _destroyers = 0;
   private _submarines = 0;
+  private _airfields = 0;
+  private _reconDrones = 0;
+  private _fighters = 0;
+  private _combatDrones = 0;
+  private _bombers = 0;
   private _factories = 0;
   private _universities = 0;
   private _missileSilo = 0;
@@ -607,12 +621,21 @@ export class UnitDisplay extends LitElement implements Controller {
   // reads them once here instead of once per tile.
   private buildNeeds(): BuildNeeds {
     const player = this.game?.myPlayer();
+    const allAirfields = player?.units(UnitType.Airfield) ?? [];
+    const airfields = allAirfields.filter((a) => !a.isUnderConstruction());
+    const room =
+      airfields.reduce((sum, a) => sum + a.level(), 0) *
+      PLANES_PER_AIRFIELD_LEVEL;
     return {
       gold: player?.gold() ?? 0n,
       hasSilo: (player?.units(UnitType.MissileSilo).length ?? 0) > 0,
       hasPort: (player?.units(UnitType.Port).length ?? 0) > 0,
       hasFactory: (player?.units(UnitType.Factory).length ?? 0) > 0,
       hasCity: (player?.units(UnitType.City).length ?? 0) > 0,
+      showPlanes: allAirfields.length > 0,
+      hasAirfield: airfields.length > 0,
+      hangarsFull:
+        room > 0 && (player?.units(...AirUnits.types).length ?? 0) >= room,
     };
   }
 
@@ -637,6 +660,12 @@ export class UnitDisplay extends LitElement implements Controller {
         break;
       case UnitType.Infantry:
         if (!needs.hasCity) return "locked";
+        break;
+      case UnitType.ReconDrone:
+      case UnitType.Fighter:
+      case UnitType.CombatDrone:
+      case UnitType.Bomber:
+        if (!needs.hasAirfield || needs.hangarsFull) return "locked";
         break;
     }
     return this.cost(item) <= needs.gold ? "ready" : "poor";
@@ -665,6 +694,11 @@ export class UnitDisplay extends LitElement implements Controller {
         tech: translateText(`research.tech.${tech.id}.name`),
       });
     }
+    if (AirUnits.has(item) && this.buildNeeds().hasAirfield) {
+      return translateText("build_menu.airfield_full", {
+        count: PLANES_PER_AIRFIELD_LEVEL,
+      });
+    }
     return translateText("build_menu.requires", {
       unit: translateText(
         item === UnitType.Warship ||
@@ -675,7 +709,9 @@ export class UnitDisplay extends LitElement implements Controller {
             ? "unit_type.factory"
             : item === UnitType.Infantry
               ? "unit_type.city"
-              : "unit_type.missile_silo",
+              : AirUnits.has(item)
+                ? "unit_type.airfield"
+                : "unit_type.missile_silo",
       ),
     });
   }
@@ -703,6 +739,11 @@ export class UnitDisplay extends LitElement implements Controller {
     this._samLauncher = player.totalUnitLevels(UnitType.SAMLauncher);
     this._factories = player.totalUnitLevels(UnitType.Factory);
     this._universities = player.totalUnitLevels(UnitType.University);
+    this._airfields = player.totalUnitLevels(UnitType.Airfield);
+    this._reconDrones = player.units(UnitType.ReconDrone).length;
+    this._fighters = player.units(UnitType.Fighter).length;
+    this._combatDrones = player.units(UnitType.CombatDrone).length;
+    this._bombers = player.units(UnitType.Bomber).length;
     this._warships = player.totalUnitLevels(UnitType.Warship);
     this._tanks = player.units(UnitType.Tank).length;
     this._infantry = player.units(UnitType.Infantry).length;
@@ -751,7 +792,8 @@ export class UnitDisplay extends LitElement implements Controller {
           @scroll=${this.onScroll}
         >
           <div
-            class="unit-display-grid grid gap-0.5 lg:gap-1 grid-rows-1 grid-flow-col auto-cols-fr lg:auto-cols-max lg:w-fit lg:mx-auto side-bar:grid-rows-none side-bar:grid-flow-row side-bar:grid-cols-1"
+            class="unit-display-grid grid gap-0.5 lg:gap-1 grid-rows-1 grid-flow-col auto-cols-fr lg:auto-cols-max lg:w-fit lg:mx-auto side-bar:grid-rows-none side-bar:grid-flow-row side-bar:grid-cols-1
+              ${needs.showPlanes ? WITH_PLANES : ""}"
           >
             ${this.renderUnitItem(
               "city",
@@ -774,6 +816,14 @@ export class UnitDisplay extends LitElement implements Controller {
               this._universities,
               UnitType.University,
               "university",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "airfield",
+              this._airfields,
+              UnitType.Airfield,
+              "airfield",
               "",
               needs,
             )}
@@ -881,6 +931,38 @@ export class UnitDisplay extends LitElement implements Controller {
               this.getHotkey("buildMIRV", "Digit0"),
               needs,
             )}
+            ${this.renderUnitItem(
+              "recon-drone",
+              this._reconDrones,
+              UnitType.ReconDrone,
+              "recon_drone",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "fighter",
+              this._fighters,
+              UnitType.Fighter,
+              "fighter",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "combat-drone",
+              this._combatDrones,
+              UnitType.CombatDrone,
+              "combat_drone",
+              "",
+              needs,
+            )}
+            ${this.renderUnitItem(
+              "bomber",
+              this._bombers,
+              UnitType.Bomber,
+              "bomber",
+              "",
+              needs,
+            )}
           </div>
         </div>
         ${this.renderUnitTooltip(needs)}
@@ -907,7 +989,11 @@ export class UnitDisplay extends LitElement implements Controller {
     hotkey: string,
     needs: BuildNeeds,
   ) {
-    if (!this.isUnitDisplayed(unitType)) {
+    if (
+      !this.isUnitDisplayed(unitType) ||
+      // Without an airfield four locked tiles would only crowd the row.
+      (AirUnits.has(unitType) && !needs.showPlanes)
+    ) {
       return html``;
     }
     const selected = this.uiState.ghostStructure === unitType;

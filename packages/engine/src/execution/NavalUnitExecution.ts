@@ -5,11 +5,15 @@ import {
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import {
+  RECON_DETECTION_RANGE,
+  STEALTH_DETECTION_RANGE,
+  STEALTH_SPOTTERS,
+} from "@openfront/engine-lib/configuration/AirUnits";
+import {
   navalUnitDamageVs,
   navalUnitStats,
   NavalUnitType,
   PORT_RULES,
-  RECON_SPOTTERS,
   SUBMARINE_DETECTION_RANGE,
 } from "@openfront/engine-lib/configuration/NavalUnits";
 import {
@@ -35,6 +39,7 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 import { ShellExecution } from "./ShellExecution";
+import { shootAtPlanes } from "./utils/AirDefense";
 import { movesThisTick } from "./utils/TravelSpeed";
 
 // Ships a naval unit can shoot at.
@@ -48,21 +53,27 @@ const TARGET_TYPES: UnitType[] = [
 
 /**
  * Lenno War: whether `viewer` can see (and so shoot) `unit`. Everything is
- * visible except an enemy submarine, which shows only while one of the
- * viewer's destroyers is within SUBMARINE_DETECTION_RANGE of it; with recon
- * drones (Research.ts) any of the viewer's RECON_SPOTTERS will do. The client
- * hides undetected submarines with the same rule.
+ * visible except enemy submarines and stealth bombers. A submarine shows
+ * while one of the viewer's destroyers is within SUBMARINE_DETECTION_RANGE of
+ * it, a stealth bomber while one of the STEALTH_SPOTTERS is within
+ * STEALTH_DETECTION_RANGE, and both within RECON_DETECTION_RANGE of a recon
+ * drone. The client hides them with the same rule (UnitPass).
  */
 export function isVisibleTo(mg: Game, unit: Unit, viewer: Player): boolean {
-  if (unit.type() !== UnitType.Submarine) return true;
+  const type = unit.type();
+  const hidden =
+    type === UnitType.Submarine ||
+    (type === UnitType.Bomber &&
+      mg.config().techs(unit.owner()).abilities.has("stealth"));
+  if (!hidden) return true;
   if (unit.owner() === viewer || viewer.isFriendly(unit.owner())) return true;
-  return mg.anyUnitNearby(
-    unit.tile(),
-    SUBMARINE_DETECTION_RANGE,
-    mg.config().techs(viewer).abilities.has("recon")
-      ? RECON_SPOTTERS
-      : [UnitType.Destroyer],
-    (d) => d.owner() === viewer && d.isActive(),
+  const spotted = (range: number, by: readonly UnitType[]) =>
+    mg.anyUnitNearby(unit.tile(), range, by, (u) => u.isActive(), viewer.id());
+  return (
+    (type === UnitType.Submarine
+      ? spotted(SUBMARINE_DETECTION_RANGE, [UnitType.Destroyer])
+      : spotted(STEALTH_DETECTION_RANGE, STEALTH_SPOTTERS)) ||
+    spotted(RECON_DETECTION_RANGE, [UnitType.ReconDrone])
   );
 }
 
@@ -123,6 +134,9 @@ export class NavalUnitExecution implements Execution {
     }
     if (ticks % 10 === 0) this.repair();
     this.fight(ticks);
+    if (this.type === UnitType.Destroyer) {
+      shootAtPlanes(this.mg, unit, ticks);
+    }
     const speed = this.mg.config().techs(unit.owner()).speed[this.type] ?? 1;
     for (let i = movesThisTick(ticks, speed); i > 0; i--) this.sail();
   }

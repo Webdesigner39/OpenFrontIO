@@ -27,6 +27,10 @@ export const UT_INFANTRY = "Infantry" as const;
 export const UT_ARTILLERY = "Artillery" as const;
 export const UT_DESTROYER = "Destroyer" as const;
 export const UT_SUBMARINE = "Submarine" as const;
+export const UT_RECON_DRONE = "Recon Drone" as const;
+export const UT_FIGHTER = "Fighter" as const;
+export const UT_COMBAT_DRONE = "Combat Drone" as const;
+export const UT_BOMBER = "Bomber" as const;
 
 // Structures
 export const UT_CITY = "City" as const;
@@ -36,6 +40,7 @@ export const UT_DEFENSE_POST = "Defense Post" as const;
 export const UT_SAM_LAUNCHER = "SAM Launcher" as const;
 export const UT_MISSILE_SILO = "Missile Silo" as const;
 export const UT_UNIVERSITY = "University" as const;
+export const UT_AIRFIELD = "Airfield" as const;
 
 // ---------------------------------------------------------------------------
 // Derived sets
@@ -49,6 +54,15 @@ export const STRUCTURE_TYPES: ReadonlySet<string> = new Set([
   UT_SAM_LAUNCHER,
   UT_MISSILE_SILO,
   UT_UNIVERSITY,
+  UT_AIRFIELD,
+]);
+
+/** Lenno War planes: drawn above structures, turned into their course. */
+export const AIR_TYPES: ReadonlySet<string> = new Set([
+  UT_RECON_DRONE,
+  UT_FIGHTER,
+  UT_COMBAT_DRONE,
+  UT_BOMBER,
 ]);
 
 export const NUKE_TYPES: ReadonlySet<string> = new Set([
@@ -107,10 +121,15 @@ export const ALL_UNIT_TYPES = [
   UT_SAM_LAUNCHER,
   UT_MISSILE_SILO,
   UT_UNIVERSITY,
+  UT_AIRFIELD,
   UT_TRAIN,
   UT_TANK,
   UT_INFANTRY,
   UT_ARTILLERY,
   UT_DESTROYER,
   UT_SUBMARINE,
+  UT_RECON_DRONE,
+  UT_FIGHTER,
+  UT_COMBAT_DRONE,
+  UT_BOMBER,
 ] as const;

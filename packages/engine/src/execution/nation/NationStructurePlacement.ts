@@ -161,6 +161,7 @@ export class NationStructurePlacement {
         return this.inlandValue(type);
       // Safe behind the lines, like silos.
       case UnitType.University:
+      case UnitType.Airfield:
         return this.inlandValue(type);
       case UnitType.Factory:
         return this.factoryValue();
@@ -174,7 +175,7 @@ export class NationStructurePlacement {
   }
 
   /**
-   * Value function for MissileSilo and University.
+   * Value function for MissileSilo, University and Airfield.
    * Prefers high elevation, distance from border, and spacing from same-type structures.
    */
   private inlandValue(type: UnitType): (tile: TileRef) => number {
@@ -531,6 +532,7 @@ export class NationStructurePlacement {
         case UnitType.MissileSilo:
         case UnitType.Port:
         case UnitType.University:
+        case UnitType.Airfield:
           if (weightByLevel && coveredBySam(unit.tile())) break;
           protectEntries.push({
             tile: unit.tile(),

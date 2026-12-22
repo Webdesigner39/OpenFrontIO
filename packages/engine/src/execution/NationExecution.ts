@@ -34,6 +34,7 @@ import type {
   SnapshotReader,
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
+import { commandAirUnits } from "./nation/NationAirUnits";
 import { NationAllianceBehavior } from "./nation/NationAllianceBehavior";
 import { NationAttackBehavior } from "./nation/NationAttackBehavior";
 import { NationEmojiBehavior } from "./nation/NationEmojiBehavior";
@@ -270,6 +271,7 @@ export class NationExecution implements Execution {
     this.handleEmbargoesToHostileNations();
     this.attackBehavior.maybeAttack();
     commandGroundUnits(this.mg, this.player);
+    commandAirUnits(this.mg, this.player);
     this.warshipBehavior.counterWarshipInfestation();
     this.nukeBehavior.maybeSendNuke();
   }

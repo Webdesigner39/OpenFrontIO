@@ -21,6 +21,7 @@ import { EmbargoAllExecution } from "./EmbargoAllExecution";
 import { EmbargoExecution } from "./EmbargoExecution";
 import { EmojiExecution } from "./EmojiExecution";
 import { MarkDisconnectedExecution } from "./MarkDisconnectedExecution";
+import { MoveAirUnitsExecution } from "./MoveAirUnitsExecution";
 import { MoveGroundUnitsExecution } from "./MoveGroundUnitsExecution";
 import { MoveWarshipExecution } from "./MoveWarshipExecution";
 import { NationExecution } from "./NationExecution";
@@ -88,6 +89,8 @@ export class Executor {
           intent.unitIds,
           intent.tile,
         );
+      case "move_air_units":
+        return new MoveAirUnitsExecution(player, intent.unitIds, intent.tile);
       case "research":
         return new SetResearchExecution(player, intent.goal);
       case "spawn":

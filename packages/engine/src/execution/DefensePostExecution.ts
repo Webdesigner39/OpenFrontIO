@@ -8,6 +8,7 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 import { ShellExecution } from "./ShellExecution";
+import { shootAtPlanes } from "./utils/AirDefense";
 
 export class DefensePostExecution implements Execution {
   private mg: Game;
@@ -55,6 +56,13 @@ export class DefensePostExecution implements Execution {
     // Do nothing while the structure is under construction
     if (this.post.isUnderConstruction()) {
       return;
+    }
+
+    if (
+      this.mg.config().techs(this.post.owner()).abilities.has("flak") ||
+      !this.mg.config().researchMode()
+    ) {
+      shootAtPlanes(this.mg, this.post, ticks);
     }
 
     if (this.target !== null && !this.target.isActive()) {

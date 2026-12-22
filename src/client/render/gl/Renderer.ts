@@ -950,10 +950,14 @@ export class GPURenderer {
       }
       this.samRadiusPass.setAllies(friendly);
       this.unitPass.setAllies(friendly);
-      this.unitPass.setRecon(
-        techBonuses(localPS?.research.techs ?? 0).abilities.has("recon"),
-      );
     }
+    const stealthOwners = new Set<number>();
+    for (const [sid, ps] of players) {
+      if (techBonuses(ps.research.techs).abilities.has("stealth")) {
+        stealthOwners.add(sid);
+      }
+    }
+    this.unitPass.setStealthOwners(stealthOwners);
   }
 
   /** Re-resolve player name strings live (e.g. anonymous-names toggle). */

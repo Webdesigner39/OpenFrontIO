@@ -37,19 +37,26 @@
  *   Shells emit 2 instances (pos + lastPos) to match live game's 2-pixel trail.
  */
 
-import type { Config } from "@openfront/engine-lib/configuration/Config";
 import {
-  RECON_SPOTTERS,
-  SUBMARINE_DETECTION_RANGE,
-} from "@openfront/engine-lib/configuration/NavalUnits";
+  RECON_DETECTION_RANGE,
+  STEALTH_DETECTION_RANGE,
+  STEALTH_SPOTTERS,
+} from "@openfront/engine-lib/configuration/AirUnits";
+import type { Config } from "@openfront/engine-lib/configuration/Config";
+import { SUBMARINE_DETECTION_RANGE } from "@openfront/engine-lib/configuration/NavalUnits";
 import { assetUrl } from "@openfront/shared/AssetUrls";
 import type { RendererConfig, UnitState } from "../../types";
 import {
+  AIR_TYPES,
   SMOOTHED_NUKE_TYPES,
   UT_ARTILLERY,
   UT_DESTROYER,
   UT_INFANTRY,
   UT_SUBMARINE,
+  UT_RECON_DRONE,
+  UT_FIGHTER,
+  UT_COMBAT_DRONE,
+  UT_BOMBER,
   TrainType,
   UT_ATOM_BOMB,
   UT_HYDROGEN_BOMB,
@@ -104,6 +111,10 @@ const UNIT_ORDER = [
   UT_ARTILLERY,
   UT_DESTROYER,
   UT_SUBMARINE,
+  UT_RECON_DRONE,
+  UT_FIGHTER,
+  UT_COMBAT_DRONE,
+  UT_BOMBER,
 ] as const;
 
 const ATLAS_COLS = UNIT_ORDER.length;
@@ -138,7 +149,7 @@ const TRAIN_FIRST_COL = UNIT_ORDER.indexOf("TrainEngine");
  *   uint8 atlasIdx         —  1 byte  (atlas column 0–11)
  *   uint8 flags            —  1 byte  (0 = normal, 1 = flicker, 2 = angry, 3 = trade-friendly, 4 = retreating, 5 = flicker-untargetable)
  *   uint8 flickerHash      —  1 byte  (per-instance flicker phase offset)
- *   1 byte padding         — aligns to 4-byte boundary
+ *   uint8 heading          —  1 byte  (planes: course, 256 = full turn clockwise, 0 = up)
  */
 const FLOATS_PER_INSTANCE = 4;
 const BYTES_PER_INSTANCE = FLOATS_PER_INSTANCE * 4;
@@ -215,9 +226,9 @@ function createUnitVao(
   gl.vertexAttribPointer(1, 3, gl.FLOAT, false, BYTES_PER_INSTANCE, 0);
   gl.vertexAttribDivisor(1, 1);
 
-  // Attribute 2: per-instance (atlasIdx, flags, flickerHash) — 3 uint8s at offset 12, converted to float
+  // Attribute 2: per-instance (atlasIdx, flags, flickerHash, heading) — 4 uint8s at offset 12, converted to float
   gl.enableVertexAttribArray(2);
-  gl.vertexAttribPointer(2, 3, gl.UNSIGNED_BYTE, false, BYTES_PER_INSTANCE, 12);
+  gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, BYTES_PER_INSTANCE, 12);
   gl.vertexAttribDivisor(2, 1);
 
   gl.bindVertexArray(null);
@@ -289,7 +300,9 @@ export class UnitPass {
   // Trade-friendly detection: enemy trade ships heading to a self/allied port
   private localPlayerID = 0;
   private friendlyOwners = new Set<number>();
-  private recon = false;
+  private stealthOwners: ReadonlySet<number> = new Set();
+  /** Last course of each plane by unit id, kept while it stands still. */
+  private headings = new Map<number, number>();
   private structures: Map<number, UnitState> = new Map();
 
   constructor(
@@ -450,6 +463,7 @@ export class UnitPass {
     this.groundBuf.uint8[byteOff + 12] = atlasIdx;
     this.groundBuf.uint8[byteOff + 13] = flags;
     this.groundBuf.uint8[byteOff + 14] = flickerHashByte(x, y);
+    this.groundBuf.uint8[byteOff + 15] = 0;
     this.groundCount++;
   }
 
@@ -459,6 +473,7 @@ export class UnitPass {
     ownerID: number,
     atlasIdx: number,
     flags: number,
+    heading = 0,
   ): void {
     this.missileBuf.ensureCapacity(this.missileCount + 1);
     const off = this.missileCount * FLOATS_PER_INSTANCE;
@@ -469,7 +484,19 @@ export class UnitPass {
     this.missileBuf.uint8[byteOff + 12] = atlasIdx;
     this.missileBuf.uint8[byteOff + 13] = flags;
     this.missileBuf.uint8[byteOff + 14] = flickerHashByte(x, y);
+    this.missileBuf.uint8[byteOff + 15] = heading;
     this.missileCount++;
+  }
+
+  /** A plane's course as a byte (see the instance layout). */
+  private heading(unit: UnitState, x: number, y: number): number {
+    if (unit.pos === unit.lastPos) return this.headings.get(unit.id) ?? 0;
+    const lx = unit.lastPos % this.mapW;
+    const ly = (unit.lastPos - lx) / this.mapW;
+    const turn = Math.atan2(x - lx, ly - y) / (2 * Math.PI);
+    const heading = Math.round(turn * 256) & 255;
+    this.headings.set(unit.id, heading);
+    return heading;
   }
 
   setFrameTick(frameTick: number): void {
@@ -485,42 +512,55 @@ export class UnitPass {
     this.missileCount = 0;
     this.smoothSegs.length = 0;
 
-    // Lenno War: enemy submarines are drawn only while one of the local
-    // player's destroyers (with recon drones, more kinds of units) is close
-    // enough to spot them: the same rule as the engine's isVisibleTo.
-    const spotters: number[] = [];
-    for (const unit of units.values()) {
-      if (
-        unit.isActive &&
-        (unit.unitType === UT_DESTROYER ||
-          (this.recon &&
-            (RECON_SPOTTERS as readonly string[]).includes(unit.unitType))) &&
-        unit.ownerID === this.localPlayerID
-      ) {
-        spotters.push(unit.pos);
-      }
-    }
-    const spotted = (pos: number): boolean => {
+    // Lenno War: enemy submarines and stealth bombers are drawn only while one
+    // of the local player's units spots them: the same rule as the engine's
+    // isVisibleTo.
+    const own = [...units.values()].filter(
+      (u) => u.isActive && u.ownerID === this.localPlayerID,
+    );
+    const spotted = (
+      pos: number,
+      range: number,
+      by: readonly string[],
+    ): boolean => {
       const x = pos % this.mapW;
       const y = (pos - x) / this.mapW;
-      return spotters.some((d) => {
-        const dx = d % this.mapW;
-        const dy = (d - dx) / this.mapW;
-        return Math.abs(dx - x) + Math.abs(dy - y) <= SUBMARINE_DETECTION_RANGE;
+      return own.some((u) => {
+        if (!by.includes(u.unitType) || u.underConstruction) return false;
+        const dx = u.pos % this.mapW;
+        const dy = (u.pos - dx) / this.mapW;
+        return (dx - x) ** 2 + (dy - y) ** 2 <= range * range;
       });
     };
+    const isHidden = (unit: UnitState): boolean => {
+      const submarine = unit.unitType === UT_SUBMARINE;
+      if (
+        !submarine &&
+        !(unit.unitType === UT_BOMBER && this.stealthOwners.has(unit.ownerID))
+      ) {
+        return false;
+      }
+      if (
+        this.localPlayerID <= 0 ||
+        unit.ownerID === this.localPlayerID ||
+        this.friendlyOwners.has(unit.ownerID)
+      ) {
+        return false;
+      }
+      return !(
+        (submarine
+          ? spotted(unit.pos, SUBMARINE_DETECTION_RANGE, [UT_DESTROYER])
+          : spotted(unit.pos, STEALTH_DETECTION_RANGE, STEALTH_SPOTTERS)) ||
+        spotted(unit.pos, RECON_DETECTION_RANGE, [UT_RECON_DRONE])
+      );
+    };
+    for (const id of this.headings.keys()) {
+      if (!units.has(id)) this.headings.delete(id);
+    }
 
     for (const unit of units.values()) {
-      if (
-        unit.unitType === UT_SUBMARINE &&
-        this.localPlayerID > 0 &&
-        unit.ownerID !== this.localPlayerID &&
-        !this.friendlyOwners.has(unit.ownerID) &&
-        !spotted(unit.pos)
-      ) {
-        continue;
-      }
       if (!unit.isActive || unit.waitTicks > 0) continue;
+      if (isHidden(unit)) continue;
 
       let atlasIdx = this.typeToAtlasCol.get(unit.unitType);
 
@@ -589,21 +629,29 @@ export class UnitPass {
         // Untargetable nukes render dimmed so players can tell SAMs can't hit them
         flags = unit.targetable ? FLAG_FLICKER : FLAG_FLICKER_UNTARGETABLE;
       }
-      const isMissile = MISSILE_TYPES.has(unit.unitType);
+      const isPlane = AIR_TYPES.has(unit.unitType);
+      const isMissile = isPlane || MISSILE_TYPES.has(unit.unitType);
 
       const x = unit.pos % this.mapW;
       const y = (unit.pos - x) / this.mapW;
 
       if (isMissile) {
         if (
-          SMOOTHED_NUKE_TYPES.has(unit.unitType) &&
+          (isPlane || SMOOTHED_NUKE_TYPES.has(unit.unitType)) &&
           unit.lastPos !== unit.pos
         ) {
           const lx = unit.lastPos % this.mapW;
           const ly = (unit.lastPos - lx) / this.mapW;
           this.smoothSegs.push(this.missileCount, lx, ly, x, y);
         }
-        this.emitMissile(x, y, unit.ownerID, atlasIdx, flags);
+        this.emitMissile(
+          x,
+          y,
+          unit.ownerID,
+          atlasIdx,
+          flags,
+          isPlane ? this.heading(unit, x, y) : 0,
+        );
 
         // Shells emit a second instance at lastPos (2-pixel trail effect)
         if (unit.unitType === UT_SHELL && unit.lastPos !== unit.pos) {
@@ -648,9 +696,9 @@ export class UnitPass {
   setLocalPlayer(id: number): void {
     this.localPlayerID = id;
   }
-  /** Recon drones: more than destroyers spots submarines (Research.ts). */
-  setRecon(active: boolean): void {
-    this.recon = active;
+  /** Players whose bombers are stealth bombers (Research.ts). */
+  setStealthOwners(owners: ReadonlySet<number>): void {
+    this.stealthOwners = owners;
   }
   setAllies(allies: Set<number>): void {
     this.friendlyOwners = allies;

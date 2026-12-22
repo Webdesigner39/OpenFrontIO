@@ -5,7 +5,7 @@ layout(location = 0) in vec2 aPos;
 
 // Per-instance attributes
 layout(location = 1) in vec3 aInstPos;   // x, y, ownerID
-layout(location = 2) in vec3 aInstFlags; // atlasIdx, flags, flickerHash (uint8→float)
+layout(location = 2) in vec4 aInstFlags; // atlasIdx, flags, flickerHash, heading (uint8→float)
 
 uniform mat3  uCamera;
 
@@ -56,5 +56,11 @@ void main() {
 
   // Map the enlarged quad back to sprite cell space: the central 1/scale
   // portion is the sprite, anything outside [0,1] is glow-only margin.
-  vCellUV = (aPos - 0.5) * scale + 0.5;
+  // Planes are turned into their course: the quad stays upright and looks up
+  // the sprite turned back (heading 0, everything else, leaves it as it is).
+  vec2 cell = (aPos - 0.5) * scale;
+  float turn = aInstFlags.w * (6.28318530718 / 256.0);
+  float c = cos(turn);
+  float s = sin(turn);
+  vCellUV = vec2(c * cell.x + s * cell.y, c * cell.y - s * cell.x) + 0.5;
 }

@@ -35,6 +35,7 @@ export type { BonusEvent, FrameEvents } from "./FrameEvents";
 
 // Unit type string constants and derived sets
 export {
+  AIR_TYPES,
   ALL_UNIT_TYPES,
   NUKE_MAGNITUDES,
   NUKE_TYPES,
@@ -53,11 +54,16 @@ export {
   UT_MIRV_WARHEAD,
   UT_MISSILE_SILO,
   UT_UNIVERSITY,
+  UT_AIRFIELD,
   UT_PORT,
   UT_SAM_LAUNCHER,
   UT_SAM_MISSILE,
   UT_SHELL,
   UT_SUBMARINE,
+  UT_RECON_DRONE,
+  UT_FIGHTER,
+  UT_COMBAT_DRONE,
+  UT_BOMBER,
   UT_TANK,
   UT_TRADE_SHIP,
   UT_TRAIN,

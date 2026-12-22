@@ -217,19 +217,25 @@
     "title": "Your account is banned"
   },
   "build_menu": {
+    "airfield_full": "Airfields full: {count} planes per level",
     "desc": {
+      "airfield": "Builds, repairs and rearms planes. Room for 4 planes per level.",
       "artillery": "Built at your nearest factory. Long range. Your troop attacks in range lose 30% fewer troops. Beats tanks, loses to infantry.",
       "atom_bomb": "Small explosion",
+      "bomber": "Click an enemy building: it flies there, drops its bomb (building loses a level, units around are hit) and returns to rearm for 45 seconds. Beware of SAM launchers and fighters.",
       "city": "Increases max population",
+      "combat_drone": "Starts at your nearest airfield. Hunts tanks, artillery and ships. Your troop attacks near it are about 18% faster and lose 20% fewer troops.",
       "defense_post": "Increases defenses of nearby borders",
       "destroyer": "Built at your nearest port. Fast escort: the only ship that spots submarines, and strong against them and transport ships. Loses to warships.",
       "factory": "Creates railroads and spawns trains",
+      "fighter": "Starts at your nearest airfield. Circles where you send it and shoots down enemy planes. Cannot hit anything on the ground.",
       "hydrogen_bomb": "Large explosion",
       "infantry": "Built in your nearest city. Cheap and slow. Standing still it digs in and slows enemy attacks nearby. Beats artillery, loses to tanks.",
       "mirv": "Huge explosion, only targets selected player",
       "missile_silo": "Used to launch nukes",
       "port": "Sends trade ships to generate gold",
-      "sam_launcher": "Defends against incoming nukes",
+      "recon_drone": "Starts at your nearest airfield. Unarmed scout: spots enemy submarines and stealth bombers. Your troop attacks near it lose 10% fewer troops.",
+      "sam_launcher": "Defends against incoming nukes and shoots at enemy planes",
       "submarine": "Built at your nearest port. Hidden from enemies until one of their destroyers comes close. Heavy torpedoes against warships and transport ships.",
       "tank": "Built at your nearest factory. Drives over land and takes it. Troop attacks near it advance about 1.5 times as fast. Beats infantry.",
       "university": "Earns research points. Up to 5 levels count.",
@@ -1106,7 +1112,7 @@
     },
     "us": {
       "name": "United States",
-      "strength": "30% more income, cheap SAM launchers, two oceans of distance",
+      "strength": "30% more income, cheap air defense and the strongest air force",
       "weakness": "Troops grow back slower, every war needs ships"
     }
   },
@@ -1355,6 +1361,7 @@
     "betrayal_debuff_ends": "{time} seconds left until betrayal debuff ends",
     "betrayal_description": "You broke your alliance with {name}, making you a TRAITOR ({malusPercent}% defense debuff for {durationText})",
     "betrayed_you": "{name} broke their alliance with you",
+    "building_bombed": "{name} bombed one of your buildings",
     "conquered_no_gold": "Conquered {name} (didn't play, no gold awarded)",
     "duration_second": "1 second",
     "duration_seconds_plural": "{seconds} seconds",
@@ -3166,7 +3173,7 @@
     },
     "tech": {
       "airDefense": {
-        "desc": "SAM launchers are 35% cheaper and built twice as fast.",
+        "desc": "You can build fighters. Defense posts shoot at planes; SAM launchers are 35% cheaper and built twice as fast.",
         "name": "Air defense"
       },
       "armor": {
@@ -3178,15 +3185,15 @@
         "name": "Blitzkrieg doctrine"
       },
       "bombers": {
-        "desc": "Enemy defense posts work only half as well against your attacks.",
+        "desc": "You can build bombers: they fly far and knock down buildings.",
         "name": "Bombers"
       },
       "carriers": {
-        "desc": "Warships carry planes: 30% more range, 50% more damage, 35% less damage taken.",
+        "desc": "Planes can use your warships as bases, far from home. Warships: 30% more range, 50% more damage, 35% less damage taken.",
         "name": "Aircraft carriers"
       },
       "combatDrones": {
-        "desc": "Drones support every attack: 8% fewer troops lost.",
+        "desc": "You can build combat drones: hunters for tanks, artillery and ships.",
         "name": "Combat drones"
       },
       "destroyerFleet": {
@@ -3194,7 +3201,7 @@
         "name": "Destroyer fleet"
       },
       "droneSwarms": {
-        "desc": "Another 8% fewer troops lost; tanks, infantry and artillery deal 20% more damage.",
+        "desc": "Combat and recon drones cost half. Combat drones deal 40% more damage and fly 30% faster.",
         "name": "Drone swarms"
       },
       "education": {
@@ -3254,7 +3261,7 @@
         "name": "Faster railways"
       },
       "reconDrones": {
-        "desc": "Your cities, ports, ships and ground units spot enemy submarines too. Attacks lose 3% fewer troops.",
+        "desc": "You can build airfields and recon drones. They spot submarines and make attacks cheaper.",
         "name": "Recon drones"
       },
       "rocketArtillery": {
@@ -3270,7 +3277,7 @@
         "name": "Sea mines"
       },
       "stealthBombers": {
-        "desc": "Enemy defense posts no longer slow your attacks at all, and attacks advance 15% faster.",
+        "desc": "Bombers are hidden until right in front of an airfield, fighter or SAM launcher. Bombs take 2 building levels and hit 50% harder; enemy defense posts work half as well against your attacks.",
         "name": "Stealth bombers"
       },
       "submarines": {
@@ -3282,7 +3289,7 @@
         "name": "Trade routes"
       },
       "warEconomy": {
-        "desc": "Ships and ground units cost 30% less, all buildings are built 30% faster, 10% more gold.",
+        "desc": "Ships, planes and ground units cost 30% less, all buildings are built 30% faster, 10% more gold.",
         "name": "War economy"
       }
     },
@@ -3290,7 +3297,7 @@
     "title": "Research"
   },
   "research_mode": {
-    "description": "30 techs in five branches. Submarines, sea crossings for tanks and nuclear weapons have to be researched first.",
+    "description": "30 techs in five branches. Submarines, planes, sea crossings for tanks and nuclear weapons have to be researched first.",
     "off": "Without research",
     "on": "With research",
     "title": "Research"
@@ -3889,18 +3896,23 @@
     "title": "Tutorial"
   },
   "unit_type": {
+    "airfield": "Airfield",
     "artillery": "Artillery",
     "atom_bomb": "Atom Bomb",
     "boat": "Boat",
+    "bomber": "Bomber",
     "city": "City",
+    "combat_drone": "Combat Drone",
     "defense_post": "Defense Post",
     "destroyer": "Destroyer",
     "factory": "Factory",
+    "fighter": "Fighter",
     "hydrogen_bomb": "Hydrogen Bomb",
     "infantry": "Infantry",
     "mirv": "MIRV",
     "missile_silo": "Missile Silo",
     "port": "Port",
+    "recon_drone": "Recon Drone",
     "sam_launcher": "SAM Launcher",
     "submarine": "Submarine",
     "tank": "Tank",

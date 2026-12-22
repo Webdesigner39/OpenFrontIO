@@ -13,7 +13,8 @@ import { NavalUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
  * - It shoots enemy ships in range, the one it hurts most first (`damageVs`,
  *   1 when not listed), with the warship's shells.
  * - Submarines are hidden: enemies can only see and shoot one while an enemy
- *   destroyer is within `detectionRange` of it (`detectsSubmarines`).
+ *   destroyer is within SUBMARINE_DETECTION_RANGE of it, or an enemy recon
+ *   drone within RECON_DETECTION_RANGE (AirUnits.ts).
  */
 export interface NavalUnitStats {
   /** Health when built. */
@@ -42,18 +43,6 @@ export type NavalUnitType = (typeof NavalUnits.types)[number];
 
 /** How close a destroyer must be to spot a submarine, in tiles. */
 export const SUBMARINE_DETECTION_RANGE = 12;
-
-/** What spots submarines once a player has recon drones (Research.ts). */
-export const RECON_SPOTTERS: readonly UnitType[] = [
-  UnitType.Destroyer,
-  UnitType.Submarine,
-  UnitType.Warship,
-  UnitType.Port,
-  UnitType.City,
-  UnitType.Tank,
-  UnitType.Infantry,
-  UnitType.Artillery,
-];
 
 export const NAVAL_UNITS: Readonly<Record<NavalUnitType, NavalUnitStats>> = {
   // Fast escort: hunts submarines and transport ships; a battleship

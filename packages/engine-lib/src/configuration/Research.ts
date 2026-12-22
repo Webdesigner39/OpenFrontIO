@@ -1,4 +1,5 @@
 import {
+  AirUnits,
   GroundUnits,
   NavalUnits,
   Structures,
@@ -25,8 +26,8 @@ import {
  * The texts players read are in resources/lang (research.tech.<id>.*); change
  * the numbers there too.
  *
- * Air branch: there are no planes yet, so its techs work as support for
- * troops and ships. They get their own units with the air force.
+ * Air branch: its techs unlock the planes one by one; how those fight is in
+ * AirUnits.ts.
  */
 export const RESEARCH_BRANCHES = [
   "land",
@@ -62,8 +63,12 @@ export const TIERS: readonly { points: number; seconds: number }[] = [
 
 /** Things a tech switches on that are more than a number. */
 export type TechAbility =
-  /** Own cities, ports, ships and ground units spot submarines too. */
-  | "recon"
+  /** Defense posts shoot at planes too (AirUnits.ts AA_GUNS). */
+  | "flak"
+  /** Bombers are hidden and hit harder (AirUnits.ts). */
+  | "stealth"
+  /** Warships are bases for planes. */
+  | "carriers"
   /** Enemy ships near own ports take damage (SEA_MINES). */
   | "seaMines"
   /** Ground units may take ship at a port and cross the sea. */
@@ -127,6 +132,7 @@ export const ESPIONAGE_COST = 0.7;
 const all = (types: readonly UnitType[], factor: number): UnitFactors =>
   Object.fromEntries(types.map((t) => [t, factor]));
 const GROUND = GroundUnits.types;
+const PLANES = AirUnits.types;
 const SHIPS = [UnitType.Warship, ...NavalUnits.types];
 const BOMBS = [UnitType.AtomBomb, UnitType.HydrogenBomb, UnitType.MIRV];
 
@@ -154,15 +160,25 @@ export const RESEARCH_TREE = {
     },
   },
   air: {
-    reconDrones: { ability: "recon", attackLosses: 0.97 },
+    reconDrones: { unlocks: [UnitType.Airfield, UnitType.ReconDrone] },
     airDefense: {
+      unlocks: [UnitType.Fighter],
+      ability: "flak",
       cost: { [UnitType.SAMLauncher]: 0.65 },
       buildTime: { [UnitType.SAMLauncher]: 0.5 },
     },
-    combatDrones: { attackLosses: 0.92 },
-    bombers: { enemyPosts: 0.5 },
-    droneSwarms: { attackLosses: 0.92, damage: all(GROUND, 1.2) },
-    stealthBombers: { enemyPosts: 0, attackSpeed: 1.15 },
+    combatDrones: { unlocks: [UnitType.CombatDrone] },
+    bombers: { unlocks: [UnitType.Bomber] },
+    droneSwarms: {
+      cost: { [UnitType.CombatDrone]: 0.5, [UnitType.ReconDrone]: 0.5 },
+      damage: { [UnitType.CombatDrone]: 1.4 },
+      speed: { [UnitType.CombatDrone]: 1.3 },
+    },
+    stealthBombers: {
+      ability: "stealth",
+      damage: { [UnitType.Bomber]: 1.5 },
+      enemyPosts: 0.5,
+    },
   },
   navy: {
     fasterShips: { speed: all(SHIPS, 1.35) },
@@ -175,6 +191,7 @@ export const RESEARCH_TREE = {
       damageTaken: { [UnitType.Destroyer]: 0.8 },
     },
     carriers: {
+      ability: "carriers",
       range: { [UnitType.Warship]: 1.3 },
       damage: { [UnitType.Warship]: 1.5 },
       damageTaken: { [UnitType.Warship]: 0.65 },
@@ -195,7 +212,7 @@ export const RESEARCH_TREE = {
     oil: { gold: 1.15, speed: { [UnitType.Tank]: 1.2 } },
     warEconomy: {
       gold: 1.1,
-      cost: all([...GROUND, ...SHIPS], 0.7),
+      cost: all([...GROUND, ...SHIPS, ...PLANES], 0.7),
       buildTime: all(Structures.types, 0.7),
     },
   },
