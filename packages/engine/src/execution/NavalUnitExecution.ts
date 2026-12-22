@@ -16,6 +16,8 @@ import {
   PORT_RULES,
   SUBMARINE_DETECTION_RANGE,
 } from "@openfront/engine-lib/configuration/NavalUnits";
+import { holdsPoint } from "@openfront/engine-lib/configuration/StrategicPoints";
+import { isWithin } from "@openfront/engine-lib/game/PlacedPoints";
 import {
   zInt,
   zPlayerRef,
@@ -57,7 +59,8 @@ const TARGET_TYPES: UnitType[] = [
  * while one of the viewer's destroyers is within SUBMARINE_DETECTION_RANGE of
  * it, a stealth bomber while one of the STEALTH_SPOTTERS is within
  * STEALTH_DETECTION_RANGE, and both within RECON_DETECTION_RANGE of a recon
- * drone. The client hides them with the same rule (UnitPass).
+ * drone. A strategic point with `watch` shows submarines around it to its
+ * holder. The client hides them with the same rule (UnitPass).
  */
 export function isVisibleTo(mg: Game, unit: Unit, viewer: Player): boolean {
   const type = unit.type();
@@ -69,12 +72,27 @@ export function isVisibleTo(mg: Game, unit: Unit, viewer: Player): boolean {
   if (unit.owner() === viewer || viewer.isFriendly(unit.owner())) return true;
   const spotted = (range: number, by: readonly UnitType[]) =>
     mg.anyUnitNearby(unit.tile(), range, by, (u) => u.isActive(), viewer.id());
+  if (type === UnitType.Submarine && isWatched(mg, unit, viewer)) return true;
   return (
     (type === UnitType.Submarine
       ? spotted(SUBMARINE_DETECTION_RANGE, [UnitType.Destroyer])
       : spotted(STEALTH_DETECTION_RANGE, STEALTH_SPOTTERS)) ||
     spotted(RECON_DETECTION_RANGE, [UnitType.ReconDrone])
   );
+}
+
+function isWatched(mg: Game, unit: Unit, viewer: Player): boolean {
+  const held = viewer.strategicPoints();
+  if (held === 0) return false;
+  return mg
+    .config()
+    .strategicPoints()
+    .some(
+      (p) =>
+        p.bonus.watch === true &&
+        holdsPoint(held, p.index) &&
+        isWithin(mg, unit.tile(), p, p.radius),
+    );
 }
 
 /** What to build: a naval unit type, its owner and where it should sail. */

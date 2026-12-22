@@ -1,6 +1,7 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import { MessageType, UnitType } from "@openfront/engine-api/game/GameTypes";
 import { renderNumber } from "@openfront/engine-lib/Format";
+import { isWithin } from "@openfront/engine-lib/game/PlacedPoints";
 import {
   zInt,
   zPlayerRef,
@@ -23,6 +24,7 @@ import type {
   SnapshotReader,
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
+import { isBarred, pointHolder } from "./StrategicPointsExecution";
 
 export class TradeShipExecution implements Execution {
   private active = true;
@@ -33,6 +35,8 @@ export class TradeShipExecution implements Execution {
   private tilesTraveled = 0;
   private motionPlanId = 1;
   private motionPlanDst: TileRef | null = null;
+  /** Straits passed on this trip, with who gets toll for them. */
+  private tolls: { point: number; holder: Player | null }[] = [];
 
   constructor(
     private origOwner: Player,
@@ -166,6 +170,7 @@ export class TradeShipExecution implements Execution {
         }
         this.tradeShip.move(result.node);
         this.tilesTraveled++;
+        this.passStraits(result.node);
         break;
       case PathStatus.COMPLETE:
         this.complete();
@@ -178,6 +183,50 @@ export class TradeShipExecution implements Execution {
         this.active = false;
         return;
     }
+  }
+
+  /**
+   * Lenno War strategic points: a strait notes its toll when a ship passes,
+   * paid from the cargo on arrival; a barred player's ship is seized.
+   */
+  private passStraits(tile: TileRef): void {
+    if (this.wasCaptured) return;
+    for (const point of this.mg.config().strategicPoints()) {
+      if (point.bonus.toll === undefined) continue;
+      if (!isWithin(this.mg, tile, point, point.passRadius)) continue;
+      if (this.tolls.some((t) => t.point === point.index)) continue;
+      const holder = pointHolder(this.mg, point.index);
+      if (holder !== null && isBarred(holder, this.origOwner)) {
+        holder.captureUnit(this.tradeShip!);
+        return;
+      }
+      const free =
+        holder === null ||
+        [this.origOwner, this._dstPort.owner()].some(
+          (p) => p === holder || holder.isFriendly(p),
+        );
+      this.tolls.push({ point: point.index, holder: free ? null : holder });
+    }
+  }
+
+  /** Pays the tolls out of `gold` and returns what is left of it. */
+  private payTolls(gold: bigint): bigint {
+    let left = gold;
+    for (const { point: index, holder } of this.tolls) {
+      const point = this.mg
+        .config()
+        .strategicPoints()
+        .find((p) => p.index === index);
+      if (point === undefined || holder === null || !holder.isAlive()) continue;
+      const percent = BigInt(Math.round((point.bonus.toll ?? 0) * 100));
+      const share = (gold * percent) / 100n;
+      left -= share;
+      // Both traders pay their share, so the holder gets it twice.
+      const toll = share * 2n;
+      holder.addGold(toll, this.mg.ref(point.x, point.y));
+      holder.addTradeGold(toll);
+    }
+    return left > 0n ? left : 0n;
   }
 
   private complete() {
@@ -210,14 +259,15 @@ export class TradeShipExecution implements Execution {
         .stats()
         .boatCapturedTrade(this.tradeShip!.owner(), this.origOwner, gold);
     } else {
-      this.srcPort.owner().addGold(gold, this.srcPort.tile());
-      this._dstPort.owner().addGold(gold, this._dstPort.tile());
-      this.srcPort.owner().addTradeGold(gold);
-      this._dstPort.owner().addTradeGold(gold);
+      const pay = this.payTolls(gold);
+      this.srcPort.owner().addGold(pay, this.srcPort.tile());
+      this._dstPort.owner().addGold(pay, this._dstPort.tile());
+      this.srcPort.owner().addTradeGold(pay);
+      this._dstPort.owner().addTradeGold(pay);
       // Record stats
       this.mg
         .stats()
-        .boatArriveTrade(this.srcPort.owner(), this._dstPort.owner(), gold);
+        .boatArriveTrade(this.srcPort.owner(), this._dstPort.owner(), pay);
     }
     return;
   }
@@ -247,6 +297,10 @@ export class TradeShipExecution implements Execution {
       tilesTraveled: this.tilesTraveled,
       motionPlanId: this.motionPlanId,
       motionPlanDst: this.motionPlanDst,
+      tolls: this.tolls.map((t) => ({
+        point: t.point,
+        holder: t.holder === null ? null : w.player(t.holder),
+      })),
       origOwner: w.player(this.origOwner),
       srcPort: w.unit(this.srcPort),
       dstPort: w.unit(this._dstPort),
@@ -264,6 +318,10 @@ export class TradeShipExecution implements Execution {
     this.tilesTraveled = s.tilesTraveled;
     this.motionPlanId = s.motionPlanId;
     this.motionPlanDst = s.motionPlanDst;
+    this.tolls = (s.tolls ?? []).map((t) => ({
+      point: t.point,
+      holder: t.holder === null ? null : r.player(t.holder),
+    }));
     this.origOwner = r.player(s.origOwner);
     this.srcPort = r.unit(s.srcPort);
     this._dstPort = r.unit(s.dstPort);
@@ -280,6 +338,10 @@ const TradeShipExecutionStateSchema = z.object({
   tilesTraveled: zInt(),
   motionPlanId: zInt(),
   motionPlanDst: zTile().nullable(),
+  // Absent in snapshots written before strategic points.
+  tolls: z
+    .array(z.object({ point: zInt(), holder: zPlayerRef().nullable() }))
+    .optional(),
   origOwner: zPlayerRef(),
   srcPort: zRef(),
   dstPort: zRef(),

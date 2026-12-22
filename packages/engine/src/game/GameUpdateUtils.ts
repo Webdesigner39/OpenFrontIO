@@ -70,6 +70,7 @@ export function diffPlayerUpdate(
     prev.researchTech === next.researchTech &&
     prev.researchDoneTick === next.researchDoneTick &&
     prev.researchGoal === next.researchGoal &&
+    prev.strategicPoints === next.strategicPoints &&
     numberArrayEqual(prev.allies, next.allies) &&
     numberArrayEqual(prev.targets, next.targets) &&
     stringArrayEqual(
@@ -147,6 +148,10 @@ export function diffPlayerUpdate(
     prev.researchDoneTick === next.researchDoneTick,
   );
   setIfDifferent("researchGoal", prev.researchGoal === next.researchGoal);
+  setIfDifferent(
+    "strategicPoints",
+    prev.strategicPoints === next.strategicPoints,
+  );
   setIfDifferent("allies", numberArrayEqual(prev.allies, next.allies));
   setIfDifferent("targets", numberArrayEqual(prev.targets, next.targets));
   setIfDifferent(

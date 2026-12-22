@@ -239,6 +239,13 @@ function createUnitVao(
 // UnitPass
 // ---------------------------------------------------------------------------
 
+/** A circle on the map, in tiles. */
+export interface WatchedZone {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export class UnitPass {
   private gl: WebGL2RenderingContext;
   private settings: RenderSettings;
@@ -301,6 +308,7 @@ export class UnitPass {
   private localPlayerID = 0;
   private friendlyOwners = new Set<number>();
   private stealthOwners: ReadonlySet<number> = new Set();
+  private watchedZones: readonly WatchedZone[] = [];
   /** Last course of each plane by unit id, kept while it stands still. */
   private headings = new Map<number, number>();
   private structures: Map<number, UnitState> = new Map();
@@ -547,6 +555,7 @@ export class UnitPass {
       ) {
         return false;
       }
+      if (submarine && this.isWatched(unit.pos)) return false;
       return !(
         (submarine
           ? spotted(unit.pos, SUBMARINE_DETECTION_RANGE, [UT_DESTROYER])
@@ -695,6 +704,17 @@ export class UnitPass {
   }
   setLocalPlayer(id: number): void {
     this.localPlayerID = id;
+  }
+  private isWatched(pos: number): boolean {
+    const x = pos % this.mapW;
+    const y = (pos - x) / this.mapW;
+    return this.watchedZones.some(
+      (z) => (z.x - x) ** 2 + (z.y - y) ** 2 <= z.radius * z.radius,
+    );
+  }
+  /** Around these the local player sees every submarine (StrategicPoints.ts). */
+  setWatchedZones(zones: readonly WatchedZone[]): void {
+    this.watchedZones = zones;
   }
   /** Players whose bombers are stealth bombers (Research.ts). */
   setStealthOwners(owners: ReadonlySet<number>): void {

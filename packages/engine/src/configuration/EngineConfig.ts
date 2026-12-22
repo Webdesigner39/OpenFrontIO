@@ -539,7 +539,10 @@ export class EngineConfig extends Config {
       );
       const country = this.countryOf(player)?.cost?.[types[0]] ?? 1;
       const tech = this.techs(player).cost[types[0]] ?? 1;
-      return BigInt(Math.round(costFn(numUnits + extraUnits) * country * tech));
+      const point = this.points(player).cost[types[0]] ?? 1;
+      return BigInt(
+        Math.round(costFn(numUnits + extraUnits) * country * tech * point),
+      );
     };
   }
 

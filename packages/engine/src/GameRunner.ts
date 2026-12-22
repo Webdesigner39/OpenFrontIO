@@ -55,6 +55,7 @@ import { PlayerExecution } from "./execution/PlayerExecution";
 import { RecomputeRailClusterExecution } from "./execution/RecomputeRailClusterExecution";
 import { ResearchExecution } from "./execution/ResearchExecution";
 import { SpawnTimerExecution } from "./execution/SpawnTimerExecution";
+import { StrategicPointsExecution } from "./execution/StrategicPointsExecution";
 import { WarshipExecution } from "./execution/WarshipExecution";
 import { WinCheckExecution } from "./execution/WinCheckExecution";
 import { Game, Player } from "./game/Game";
@@ -298,6 +299,9 @@ export class GameRunner {
           new PseudoRandom(simpleHash(this.execManager.gameID()) + 11),
         ),
       );
+    }
+    if (this.game.config().strategicPoints().length > 0) {
+      this.game.addExecution(new StrategicPointsExecution());
     }
     if (!this.game.config().isUnitDisabled(UnitType.Factory)) {
       this.game.addExecution(

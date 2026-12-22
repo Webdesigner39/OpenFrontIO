@@ -207,6 +207,7 @@ export class PlayerImpl implements Player {
   private _disconnectSnapshot: DisconnectSnapshot | null = null;
   private _playable = false;
   private _country: string | null = null;
+  private _strategicPoints = 0;
   private _research: PlayerResearch = {
     techs: 0,
     sixtieths: 0,
@@ -438,6 +439,7 @@ export class PlayerImpl implements Player {
       researchTech: this._research.tech,
       researchDoneTick: this._research.doneTick,
       researchGoal: this._research.goal,
+      strategicPoints: this._strategicPoints,
     };
   }
 
@@ -777,6 +779,14 @@ export class PlayerImpl implements Player {
 
   techs(): number {
     return this._research.techs;
+  }
+
+  strategicPoints(): number {
+    return this._strategicPoints;
+  }
+
+  setStrategicPoints(points: number): void {
+    this._strategicPoints = points;
   }
 
   setCountry(country: string | null): void {
@@ -2105,6 +2115,7 @@ export class PlayerImpl implements Player {
       playable: this._playable,
       country: this._country,
       research: { ...this._research },
+      strategicPoints: this._strategicPoints,
       // Never assigned until the first PlayerExecution tick; keep that apart
       // from an explicit null.
       largestClusterBoundingBox: box
@@ -2185,6 +2196,7 @@ export class PlayerImpl implements Player {
     this._playable = s.playable;
     this._country = s.country;
     this._research = { ...s.research };
+    this._strategicPoints = s.strategicPoints;
     this.lastSentUpdate = undefined;
     const box = s.largestClusterBoundingBox;
     this.largestClusterBoundingBox = box
@@ -2200,7 +2212,7 @@ export class PlayerImpl implements Player {
 
 export const PlayerSnapshot = snapshotType({
   name: "Player",
-  version: 4,
+  version: 5,
   migrations: {
     // v1 had no scenario nations, so none was playable.
     1: (d) => ({ ...d, playable: false }),
@@ -2211,6 +2223,8 @@ export const PlayerSnapshot = snapshotType({
       ...d,
       research: { techs: 0, sixtieths: 0, tech: null, doneTick: 0, goal: null },
     }),
+    // v4 had no strategic points.
+    4: (d) => ({ ...d, strategicPoints: 0 }),
   },
   schema: z.object({
     smallID: zInt(),
@@ -2272,6 +2286,7 @@ export const PlayerSnapshot = snapshotType({
       .nullable(),
     playable: z.boolean(),
     country: z.string().nullable(),
+    strategicPoints: zInt(),
     research: z.object({
       techs: zInt(),
       sixtieths: zInt(),

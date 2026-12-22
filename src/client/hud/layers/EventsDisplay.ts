@@ -159,6 +159,7 @@ const EVENT_ICONS: Record<MessageType, OfIconName> = {
   [MessageType.CAPTURED_ENEMY_UNIT]: "sword",
   [MessageType.UNIT_DESTROYED]: "explosion",
   [MessageType.TECH_RESEARCHED]: "flask",
+  [MessageType.STRATEGIC_POINT]: "land",
   [MessageType.ALLIANCE_ACCEPTED]: "alliance",
   [MessageType.ALLIANCE_REJECTED]: "alliance",
   [MessageType.ALLIANCE_REQUEST]: "alliance-request",
@@ -668,6 +669,13 @@ export class EventsDisplay extends LitElement implements Controller {
       typeof params.tech === "string"
     ) {
       params = { ...params, tech: translateText(params.tech) };
+    }
+
+    if (
+      event.messageType === MessageType.STRATEGIC_POINT &&
+      typeof params.point === "string"
+    ) {
+      params = { ...params, point: translateText(params.point) };
     }
 
     if (params.name === undefined || event.focusPlayerID === undefined) {

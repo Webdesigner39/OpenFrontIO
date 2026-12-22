@@ -47,7 +47,9 @@ export type SoundEffect =
   | "plane-launch"
   | "drone-launch"
   | "research-done"
-  | "under-attack";
+  | "under-attack"
+  | "point-won"
+  | "point-lost";
 
 export const soundEffectUrls: ReadonlyMap<SoundEffect, string> = new Map([
   ["ka-ching", assetUrl("sounds/effects/ka-ching.mp3")],
@@ -97,6 +99,8 @@ export const soundEffectUrls: ReadonlyMap<SoundEffect, string> = new Map([
   ["drone-launch", assetUrl("sounds/effects/drone-launch.mp3")],
   ["research-done", assetUrl("sounds/effects/research-done.mp3")],
   ["under-attack", assetUrl("sounds/effects/under-attack.mp3")],
+  ["point-won", assetUrl("sounds/effects/point-won.mp3")],
+  ["point-lost", assetUrl("sounds/effects/point-lost.mp3")],
 ]);
 
 export type AmbienceTrack = "city" | "factory" | "missile-silo" | "sam-silo";
@@ -137,6 +141,8 @@ const CUE_CATEGORY: Record<SoundEffect, Exclude<CueCategory, "ambience">> = {
   message: "alerts",
   "research-done": "alerts",
   "under-attack": "alerts",
+  "point-won": "alerts",
+  "point-lost": "alerts",
 
   // Effects — the world and the player's own actions.
   "atom-launch": "effects",

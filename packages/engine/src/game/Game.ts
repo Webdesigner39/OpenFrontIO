@@ -390,6 +390,9 @@ export interface Player extends PlayerLike {
   /** Nations mode: the country this player leads (Countries.ts). */
   country(): string | null;
   setCountry(country: string | null): void;
+  /** Strategic points held, a bit per point (StrategicPointsExecution). */
+  strategicPoints(): number;
+  setStrategicPoints(points: number): void;
   /** Research progress; ResearchExecution updates it in place. */
   research(): PlayerResearch;
   techs(): number;

@@ -14,6 +14,8 @@ describe("SoundEffectController", () => {
   const quiet = {
     research: () => ({ techs: 0, tech: null }),
     incomingAttacks: () => [],
+    strategicPoints: () => 0,
+    isAlive: () => true,
   };
   let eventBus: EventBus;
   let played: string[];
@@ -320,7 +322,10 @@ describe("SoundEffectController", () => {
       smallID: () => 1,
       research: () => ({ techs, tech }),
       incomingAttacks: () => attacks,
+      strategicPoints: () => points,
+      isAlive: () => true,
     };
+    let points: number;
     const nation = { isPlayer: () => true, type: () => PlayerType.Nation };
     const bot = { isPlayer: () => true, type: () => PlayerType.Bot };
     let techs: number;
@@ -352,6 +357,7 @@ describe("SoundEffectController", () => {
       techs = 0;
       tech = null;
       attacks = [];
+      points = 0;
       onScreen = true;
       game.myPlayer = () => me;
       game.inSpawnPhase = () => false;
@@ -426,6 +432,24 @@ describe("SoundEffectController", () => {
       tickWithUnits();
       tickWithUnits();
       expect(played).toEqual(["research-done"]);
+    });
+
+    it("plays strategic points won in play and lost, not the first ones", () => {
+      points = 0b1;
+      tickWithUnits();
+      expect(played).toEqual([]);
+      game.updatesSinceLastTick = () => ({
+        [GameUpdateType.DisplayEvent]: [
+          { messageType: MessageType.STRATEGIC_POINT, focusPlayerID: 1 },
+        ],
+      });
+      points = 0b11;
+      controller.tick();
+      expect(played).toEqual(["point-won"]);
+      game.updatesSinceLastTick = () => ({});
+      points = 0b10;
+      controller.tick();
+      expect(played).toEqual(["point-won", "point-lost"]);
     });
 
     it("sounds the horn once for an offensive, never for bots", () => {

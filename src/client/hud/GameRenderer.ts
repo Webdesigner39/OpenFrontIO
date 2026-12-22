@@ -49,6 +49,7 @@ import { ReplayPanel } from "./layers/ReplayPanel";
 import { ResearchPanel } from "./layers/ResearchPanel";
 import { SettingsModal } from "./layers/SettingsModal";
 import { SpawnTimer } from "./layers/SpawnTimer";
+import { StrategicPointsLayer } from "./layers/StrategicPointsLayer";
 import { TutorialPanel } from "./layers/TutorialPanel";
 import { UnitDisplay } from "./layers/UnitDisplay";
 import { WinModal } from "./layers/WinModal";
@@ -302,6 +303,15 @@ export function createRenderer(
   countryPicker.game = game;
   countryPicker.eventBus = eventBus;
 
+  const strategicPoints = document.querySelector(
+    "strategic-points",
+  ) as StrategicPointsLayer;
+  if (!(strategicPoints instanceof StrategicPointsLayer)) {
+    console.error("strategic points not found");
+  }
+  strategicPoints.game = game;
+  strategicPoints.transformHandler = transformHandler;
+
   const researchPanel = document.querySelector(
     "research-panel",
   ) as ResearchPanel;
@@ -397,6 +407,7 @@ export function createRenderer(
     ),
     spawnTimer,
     countryPicker,
+    strategicPoints,
     researchPanel,
     immunityTimer,
     gameLeftSidebar,
@@ -426,6 +437,7 @@ export function createRenderer(
     buildMenu,
     spawnTimer,
     countryPicker,
+    strategicPoints,
     researchPanel,
     immunityTimer,
     gameLeftSidebar,

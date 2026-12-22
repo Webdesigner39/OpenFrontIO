@@ -43,6 +43,7 @@ import { SetResearchExecutionSnapshot } from "../execution/SetResearchExecution"
 import { ShellExecutionSnapshot } from "../execution/ShellExecution";
 import { SpawnExecutionSnapshot } from "../execution/SpawnExecution";
 import { SpawnTimerExecutionSnapshot } from "../execution/SpawnTimerExecution";
+import { StrategicPointsExecutionSnapshot } from "../execution/StrategicPointsExecution";
 import { TargetPlayerExecutionSnapshot } from "../execution/TargetPlayerExecution";
 import { TradeShipExecutionSnapshot } from "../execution/TradeShipExecution";
 import { TrainExecutionSnapshot } from "../execution/TrainExecution";
@@ -106,6 +107,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   ShellExecutionSnapshot,
   SpawnExecutionSnapshot,
   CountryStartExecutionSnapshot,
+  StrategicPointsExecutionSnapshot,
   SpawnTimerExecutionSnapshot,
   GroundUnitExecutionSnapshot,
   TargetPlayerExecutionSnapshot,

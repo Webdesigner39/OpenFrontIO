@@ -17,6 +17,7 @@ import {
   hasCountries,
 } from "../game/CountryBorders";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
+import { PlacedPoint, placePoints } from "../game/PlacedPoints";
 import { assertNever } from "../Util";
 import { airUnitStats } from "./AirUnits";
 import { COUNTRIES, Country, CountryId } from "./Countries";
@@ -31,6 +32,7 @@ import {
   techBonuses,
   TIERS,
 } from "./Research";
+import { PointBonuses, pointBonuses } from "./StrategicPoints";
 
 export interface NukeMagnitude {
   inner: number;
@@ -117,6 +119,8 @@ export const GAME_PACE: Readonly<Record<GameSpeed, number>> = {
   slow: 0.5,
   veryslow: 0.35,
 };
+
+const NO_POINTS: readonly PlacedPoint[] = [];
 
 export class Config {
   private unitInfoCache = new Map<UnitType, UnitInfo>();
@@ -223,6 +227,19 @@ export class Config {
     return COUNTRIES[id as CountryId] ?? null;
   }
 
+  /** The strategic points on this game's map; part of nations mode. */
+  strategicPoints(): readonly PlacedPoint[] {
+    const borders = this.countryBorders();
+    return borders === null
+      ? NO_POINTS
+      : placePoints(borders, this.researchMode());
+  }
+
+  /** What the strategic points a player holds add up to; neutral without any. */
+  points(player: PlayerLike): PointBonuses {
+    return pointBonuses(player.strategicPoints?.() ?? 0);
+  }
+
   /** Whether this game is played with the research tree (Research.ts). */
   researchMode(): boolean {
     return this._gameConfig.research === true;
@@ -266,7 +283,9 @@ export class Config {
 
   private researchFactor(player: PlayerLike): number {
     return (
-      this.techs(player).research * (this.countryOf(player)?.research?.all ?? 1)
+      this.techs(player).research *
+      this.points(player).research *
+      (this.countryOf(player)?.research?.all ?? 1)
     );
   }
 
@@ -555,7 +574,8 @@ export class Config {
     toAdd *=
       this.gamePace() *
       (this.countryOf(player)?.growth ?? 1) *
-      this.techs(player).growth;
+      this.techs(player).growth *
+      this.points(player).growth;
 
     if (player.type() === PlayerType.Bot) {
       toAdd *= 0.5;

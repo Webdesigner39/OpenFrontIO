@@ -13,6 +13,7 @@ import {
   TerraNullius,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { holdsPoint } from "@openfront/engine-lib/configuration/StrategicPoints";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import { Versioned } from "@openfront/engine-lib/snapshot/SnapshotType";
 import {
@@ -33,6 +34,7 @@ import type {
 } from "../../snapshot/SnapshotContext";
 import { AttackExecution } from "../AttackExecution";
 import { DonateTroopsExecution } from "../DonateTroopExecution";
+import { isEmpire } from "../StrategicPointsExecution";
 import { TransportShipExecution } from "../TransportShipExecution";
 import { AiAttackBehavior, BoatRoute } from "../utils/AiAttackBehavior";
 import { planBotAttacks, walledInBots } from "./BotAnnexation";
@@ -69,6 +71,13 @@ function boxGap(a: Box, b: Box): number {
   const dy = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y);
   return dx + dy;
 }
+
+// AI nations go for a strategic point if its holder has fewer troops than this
+// share of their own.
+const POINT_HOLDER_MAX_TROOPS = 0.85;
+// With this many points of their own they stop hunting for more, so the leader
+// does not collect them all.
+const ENOUGH_POINTS = 3;
 
 export class NationAttackBehavior extends AiAttackBehavior {
   private botAttackTroopsSent: number = 0;
@@ -505,6 +514,12 @@ export class NationAttackBehavior extends AiAttackBehavior {
       return false;
     };
 
+    // Lenno War: a neighbor on a strategic point is worth more than the weakest one
+    const points = (): boolean => {
+      const target = pick((enemies) => this.findPointHolder(enemies));
+      return target !== null ? this.sendAttack(target) : false;
+    };
+
     const victim = (): boolean => {
       const victim = pick((enemies) => this.findVictim(enemies));
       if (victim) {
@@ -581,14 +596,14 @@ export class NationAttackBehavior extends AiAttackBehavior {
         return [nuked, bots, retaliate, assist, betray, hated, weakest];
       case Difficulty.Medium:
         // prettier-ignore
-        return [bots, nuked, assist, betray, hated, afk, traitor, crown, weakest, island, donate];
+        return [bots, nuked, assist, betray, hated, afk, traitor, crown, points, weakest, island, donate];
       case Difficulty.Hard:
         // Strong veryWeak and juicy strats after the distracting hated strat, to make the nations weaker than impossible
         // prettier-ignore
-        return [bots, assist, betray, nuked, traitor, afk, hated, veryWeak, juicy, victim, crown, weakest, island, donate];
+        return [bots, assist, betray, nuked, traitor, afk, hated, veryWeak, points, juicy, victim, crown, weakest, island, donate];
       case Difficulty.Impossible:
         // prettier-ignore
-        return [bots, veryWeak, betray, assist, victim, crown, traitor, juicy, afk, nuked, hated, weakest, island, donate];
+        return [bots, veryWeak, betray, assist, victim, crown, traitor, points, juicy, afk, nuked, hated, weakest, island, donate];
       default:
         assertNever(difficulty);
     }
@@ -980,6 +995,29 @@ export class NationAttackBehavior extends AiAttackBehavior {
 
     // enemies is already sorted by troops (ascending), so first match is weakest very weak enemy
     return veryWeakEnemies.length > 0 ? veryWeakEnemies[0] : null;
+  }
+
+  // Holder of the most strategic points we could plausibly beat; the weakest of equals
+  private findPointHolder(enemies: Player[]): Player | null {
+    const points = this.game.config().strategicPoints();
+    const heldBy = (player: Player) =>
+      points.filter((p) => holdsPoint(player.strategicPoints(), p.index))
+        .length;
+    if (heldBy(this.player) >= ENOUGH_POINTS) return null;
+    if (isEmpire(this.game, this.player)) return null;
+    let best: Player | null = null;
+    let most = 0;
+    for (const enemy of enemies) {
+      if (enemy.troops() > this.player.troops() * POINT_HOLDER_MAX_TROOPS) {
+        continue;
+      }
+      const held = heldBy(enemy);
+      if (held > most) {
+        best = enemy;
+        most = held;
+      }
+    }
+    return best;
   }
 
   // Juiciest enemy (Hard & Impossible only) we could plausibly beat (troops <= 75% of ours)

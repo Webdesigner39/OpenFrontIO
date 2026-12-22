@@ -12,6 +12,8 @@
 import type { MapLayer } from "@openfront/engine-api/game/MapFiles";
 import type { Config } from "@openfront/engine-lib/configuration/Config";
 import { techBonuses } from "@openfront/engine-lib/configuration/Research";
+import { holdsPoint } from "@openfront/engine-lib/configuration/StrategicPoints";
+import type { PlacedPoint } from "@openfront/engine-lib/game/PlacedPoints";
 import { translateText } from "../../Utils";
 import type { SpiralRibbon } from "../frame/SpiralTrails";
 import type {
@@ -195,6 +197,7 @@ export class GPURenderer {
 
   // Local player relationship data (for SAM radius coloring)
   private localPlayerID = 0;
+  private readonly strategicPoints: readonly PlacedPoint[];
   private playerTeams = new Map<number, string>(); // smallID → team
 
   // Alt-view: affiliation recoloring (space hold)
@@ -224,6 +227,7 @@ export class GPURenderer {
     caf: typeof cancelAnimationFrame = cancelAnimationFrame.bind(window),
   ) {
     this.canvas = canvas;
+    this.strategicPoints = config.strategicPoints();
     // Settings are resolved (defaults + user overrides) by the caller and
     // passed in, so every pass — including texture-baking ones like terrain —
     // is built with the final values. Live changes mutate this object in place.
@@ -958,6 +962,12 @@ export class GPURenderer {
       }
     }
     this.unitPass.setStealthOwners(stealthOwners);
+    const held = players.get(this.localPlayerID)?.strategicPoints ?? 0;
+    this.unitPass.setWatchedZones(
+      this.strategicPoints.filter(
+        (p) => p.bonus.watch === true && holdsPoint(held, p.index),
+      ),
+    );
   }
 
   /** Re-resolve player name strings live (e.g. anonymous-names toggle). */

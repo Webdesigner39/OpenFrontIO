@@ -155,6 +155,7 @@ export function makePlayerUpdate(
     researchTech: null,
     researchDoneTick: 0,
     researchGoal: null,
+    strategicPoints: 0,
     lastDeleteUnitTick: 0,
     isLobbyCreator: false,
     ...overrides,

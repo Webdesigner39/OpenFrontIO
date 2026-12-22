@@ -398,6 +398,7 @@ export const PLAYER_FIELDS: readonly FieldDef<PlayerFields>[] = [
   field(["outgoingEmojis", list(EMOJI)]),
   field(["country", maybe(STRING, null)]),
   field(["research", RESEARCH]),
+  field(["strategicPoints", U32]),
 ];
 
 export const UNIT_FIELDS: readonly FieldDef<UnitFields>[] = [

@@ -98,6 +98,8 @@ export interface PlayerState {
   betrayals: number;
   /** Nations mode: the country this player leads (engine-lib Countries.ts). */
   country: string | null;
+  /** Strategic points held, a bit per point (engine-lib StrategicPoints.ts). */
+  strategicPoints: number;
   research: ResearchState;
   hasSpawned: boolean;
   /** TileRef the player picked as their spawn (undefined if not yet spawned). */

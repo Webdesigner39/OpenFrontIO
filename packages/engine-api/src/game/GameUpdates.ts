@@ -300,6 +300,8 @@ export interface PlayerUpdate {
   researchDoneTick?: number;
   /** Index of the tech the player works towards. */
   researchGoal?: number | null;
+  /** Strategic points held, a bit per point (engine-lib StrategicPoints.ts). */
+  strategicPoints?: number;
 }
 
 export interface AllianceView {

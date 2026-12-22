@@ -27,6 +27,8 @@ export interface PlayerLike {
   country?(): string | null;
   /** Researched techs, a bit per tech (engine-lib Research.ts). */
   techs?(): number;
+  /** Strategic points held, a bit per point (engine-lib StrategicPoints.ts). */
+  strategicPoints?(): number;
   numTilesOwned(): number;
   troops(): number;
   gold(): Gold;

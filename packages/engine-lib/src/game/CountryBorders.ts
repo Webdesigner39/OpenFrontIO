@@ -32,7 +32,7 @@ export class CountryBorders {
 
   constructor(
     readonly gameMap: BorderMap,
-    private readonly scale: 1 | 2,
+    readonly scale: 1 | 2,
   ) {
     const data = COUNTRY_BORDER_DATA[gameMap];
     this.countries = data.countries;

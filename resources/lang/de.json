@@ -913,7 +913,10 @@
     "unit_voluntarily_deleted": "Einheit freiwillig gelöscht",
     "wants_to_renew_alliance": "{name} möchte eure Allianz erneuern",
     "tech_researched": "{tech} wurde erforscht",
-    "building_bombed": "{name} hat eines deiner Gebäude bombardiert"
+    "building_bombed": "{name} hat eines deiner Gebäude bombardiert",
+    "strategic_point_taken": "{name} hält jetzt einen strategischen Punkt: {point}",
+    "strategic_point_lost": "Du hast einen strategischen Punkt verloren: {point}",
+    "strategic_point_outgrown": "Dein Reich ist zu groß für strategische Punkte: {point} ist verloren"
   },
   "featured_stream": {
     "expand": "Ausklappen",
@@ -2806,7 +2809,7 @@
     },
     "eg": {
       "name": "Ägypten",
-      "strength": "Wüste bremst Angreifer um 35 %, 40 % mehr Handelsgold",
+      "strength": "Wüste bremst Angreifer um 35 %, 20 % mehr Handelsgold, startet auf der Weltkarte mit dem Suezkanal",
       "weakness": "20 % weniger Einkommen, durchschnittliche Armee"
     },
     "fr": {
@@ -3007,5 +3010,43 @@
     "off": "Ohne Forschung",
     "on": "Mit Forschung",
     "title": "Forschung"
+  },
+  "strategic_point": {
+    "alps": {
+      "effect": "Angriffe auf dein Gebiet hier kommen {slow} % langsamer voran und verlieren {losses} % mehr Truppen.",
+      "name": "Alpen"
+    },
+    "bosporus": {
+      "effect": "Fremde Handelsschiffe zahlen bei der Durchfahrt {toll} % ihrer Ladung als Zoll.",
+      "name": "Bosporus"
+    },
+    "gibraltar": {
+      "effect": "Fremde Handelsschiffe zahlen {toll} % ihrer Ladung als Zoll, und feindliche U-Boote sind hier sichtbar.",
+      "name": "Straße von Gibraltar"
+    },
+    "held_by": "Gehört {name}",
+    "nobody": "Gehört niemandem. Reiche mit mehr als {percent} % der Karte können keine Punkte halten.",
+    "panama": {
+      "effect": "Fremde Handelsschiffe zahlen bei der Durchfahrt {toll} % ihrer Ladung als Zoll.",
+      "name": "Panamakanal"
+    },
+    "ruhr": {
+      "effect": "Panzer und Artillerie kosten {cost} % weniger.",
+      "name": "Ruhrgebiet"
+    },
+    "siliconValley": {
+      "effect": "Du forschst {research} % schneller.",
+      "name": "Silicon Valley"
+    },
+    "strait_rules": "Verbündete fahren kostenlos durch. Wen du mit einem Embargo belegst, der verliert hier seine Handelsschiffe, und seine Kriegsschiffe nehmen Schaden.",
+    "suez": {
+      "effect": "Fremde Handelsschiffe zahlen bei der Durchfahrt {toll} % ihrer Ladung als Zoll.",
+      "name": "Suezkanal"
+    },
+    "ukraine": {
+      "effect": "Deine Truppen wachsen {growth} % schneller nach.",
+      "name": "Kornkammer Ukraine"
+    },
+    "yours": "Gehört dir"
   }
 }

@@ -2,6 +2,8 @@ import { TileRef } from "@openfront/engine-api/game/GameMap";
 import { UnitType } from "@openfront/engine-api/game/GameTypes";
 import { AIR_SUPPORT } from "@openfront/engine-lib/configuration/AirUnits";
 import { FRONT_SUPPORT } from "@openfront/engine-lib/configuration/GroundUnits";
+import { holdsPoint } from "@openfront/engine-lib/configuration/StrategicPoints";
+import { isWithin } from "@openfront/engine-lib/game/PlacedPoints";
 import { Game, Player, Unit } from "../../game/Game";
 
 /** Which kinds of support can matter for an attack; worked out once a tick. */
@@ -90,10 +92,30 @@ export function frontSupport(
   return { cost, loss };
 }
 
+/** What a strategic point its owner holds does to an attack on `tile`. */
+function pointDefense(
+  mg: Game,
+  tile: TileRef,
+  defender: Player,
+): { slow: number; losses: number } | undefined {
+  const held = defender.strategicPoints();
+  if (held === 0) return undefined;
+  return mg
+    .config()
+    .strategicPoints()
+    .find(
+      (p) =>
+        p.bonus.defense !== undefined &&
+        holdsPoint(held, p.index) &&
+        isWithin(mg, tile, p, p.radius),
+    )?.bonus.defense;
+}
+
 /**
  * Everything beyond terrain and numbers that shapes an attack on one tile:
  * the ground units around it, the attacker's techs and, in nations mode, the
- * attacker's pace and the defender's home land (Countries.ts). Undefined when nothing applies.
+ * attacker's pace, the defender's home land (Countries.ts) and a fortress point
+ * (StrategicPoints.ts). Undefined when nothing applies.
  */
 export function attackSupport(
   mg: Game,
@@ -113,7 +135,14 @@ export function attackSupport(
   const pace =
     (config.countryOf(attacker)?.attackSpeed ?? 1) * techs.attackSpeed;
   const losses = techs.attackLosses;
-  if (flags === null && home === undefined && pace === 1 && losses === 1) {
+  const fortress = pointDefense(mg, tile, defender);
+  if (
+    flags === null &&
+    home === undefined &&
+    fortress === undefined &&
+    pace === 1 &&
+    losses === 1
+  ) {
     return undefined;
   }
   const units =
@@ -127,7 +156,7 @@ export function attackSupport(
           home?.noTanks ? { ...flags, tank: false } : flags,
         );
   return {
-    cost: (units.cost * (home?.slow ?? 1)) / pace,
-    loss: units.loss * (home?.losses ?? 1) * losses,
+    cost: (units.cost * (home?.slow ?? 1) * (fortress?.slow ?? 1)) / pace,
+    loss: units.loss * (home?.losses ?? 1) * (fortress?.losses ?? 1) * losses,
   };
 }

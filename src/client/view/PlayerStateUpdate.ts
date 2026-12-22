@@ -34,6 +34,9 @@ export function applyStateUpdate(target: PlayerState, pu: PlayerUpdate): void {
   if (pu.isDecaying !== undefined) target.isDecaying = pu.isDecaying;
   if (pu.betrayals !== undefined) target.betrayals = pu.betrayals;
   if (pu.country !== undefined) target.country = pu.country;
+  if (pu.strategicPoints !== undefined) {
+    target.strategicPoints = pu.strategicPoints;
+  }
   if (
     pu.techs !== undefined ||
     pu.researchPoints !== undefined ||

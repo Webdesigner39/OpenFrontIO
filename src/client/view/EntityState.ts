@@ -175,6 +175,7 @@ export function playerStateFromUpdate(pu: PlayerUpdate): PlayerState {
     markedDoomsdayClockTick: pu.markedDoomsdayClockTick ?? -1,
     betrayals: pu.betrayals!,
     country: pu.country ?? null,
+    strategicPoints: pu.strategicPoints ?? 0,
     research: {
       techs: pu.techs ?? 0,
       points: pu.researchPoints ?? 0,

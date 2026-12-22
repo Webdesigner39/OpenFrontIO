@@ -504,6 +504,11 @@ export class PlayerView implements PlayerLike {
     return this.state.country;
   }
 
+  /** Strategic points held, a bit per point (engine-lib StrategicPoints.ts). */
+  strategicPoints(): number {
+    return this.state.strategicPoints;
+  }
+
   techs(): number {
     return this.state.research.techs;
   }

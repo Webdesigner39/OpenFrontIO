@@ -596,6 +596,7 @@ export function getMessageTypeClasses(type: MessageType): string {
     case MessageType.UNIT_DESTROYED:
     case MessageType.NUKE_DETONATED:
       return severityColors["fail"];
+    case MessageType.STRATEGIC_POINT:
     case MessageType.ATTACK_CANCELLED:
     case MessageType.ATTACK_REQUEST:
     case MessageType.DONATION_SENT:

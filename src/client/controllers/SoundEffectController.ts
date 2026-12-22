@@ -99,6 +99,7 @@ export class SoundEffectController implements Controller {
   private knownAttacks = new Set<string>();
   private knownTechs = 0;
   private wasResearching = false;
+  private knownPoints = 0;
   /** Build cues of the current tick, played together at its end. */
   private buildCues: SoundEffect[] = [];
   private lastMirvHitSoundTick = -Infinity;
@@ -152,6 +153,7 @@ export class SoundEffectController implements Controller {
     const myPlayer = this.game.myPlayer();
     if (myPlayer === null) return;
     this.handleResearch(myPlayer);
+    this.handleStrategicPoints(myPlayer);
     this.handleIncomingAttacks(myPlayer);
     for (const c of updates[GameUpdateType.ConquestEvent] ?? []) {
       if (c.conquerorId === myPlayer.id()) {
@@ -227,6 +229,22 @@ export class SoundEffectController implements Controller {
     }
     this.knownTechs = techs;
     this.wasResearching = tech !== null;
+  }
+
+  private handleStrategicPoints(myPlayer: PlayerView): void {
+    // The news, as the points held from the start are none.
+    const news =
+      this.game.updatesSinceLastTick()?.[GameUpdateType.DisplayEvent];
+    const won = (news ?? []).some(
+      (e) =>
+        e.messageType === MessageType.STRATEGIC_POINT &&
+        e.focusPlayerID === myPlayer.smallID(),
+    );
+    const held = myPlayer.strategicPoints();
+    const lost = (this.knownPoints & ~held) !== 0;
+    this.knownPoints = held;
+    if (won) this.emit("point-won");
+    else if (lost && myPlayer.isAlive()) this.emit("point-lost");
   }
 
   /** A horn when a player or nation (not a bot) opens a new attack on us. */

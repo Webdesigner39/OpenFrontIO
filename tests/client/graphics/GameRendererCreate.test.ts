@@ -50,6 +50,7 @@ const HUD_TAGS = [
   "tutorial-panel",
   "onboarding-overlay",
   "country-picker",
+  "strategic-points",
   "research-panel",
 ] as const;
 

@@ -587,6 +587,10 @@ EFFECTS = {
     "under-attack": (lambda: fx(1.6, [(brass(n, .26, 3000), t, .4, 0, .4)
         for t in (0, .34) for n in (57, 58, 69)] + [(drum("taiko"), 0, .6, 0, .3),
         (drum("taiko"), .34, .6, 0, .3)], 1.4), -17),
+    "point-won": (lambda: fx(2, fanfare([((62, 66), .5), ((66, 69, 74), 2)], 0.3) + [
+        (drum("low"), .15, .45, 0, .3)], 1.6), -18),
+    "point-lost": (lambda: fx(2, fanfare([((62, 65), .5), ((57, 60, 63), 2)], 0.3, 1000) + [
+        (drum("low"), .15, .5, 0, .4)], 1.8), -18),
 }  # fmt: skip
 
 MUSIC = {

@@ -30,9 +30,6 @@ import type { ResearchBranch, TechId } from "./Research";
  *
  * A country is playable on a map if CountryBorders.gen.ts has its borders
  * there. The texts players read are in resources/lang (country.<id>.*).
- *
- * Still to come: air force and drones, and the Suez toll with the strategic
- * points.
  */
 export type CountryId =
   | "us"
@@ -278,7 +275,7 @@ export const COUNTRIES: Record<CountryId, Country> = {
     name: "Egypt",
     flag: "eg",
     gold: 0.8,
-    trade: 1.4,
+    trade: 1.2, // on top of the Suez toll (StrategicPoints.ts)
     home: { slow: 1.35, losses: 1.2 }, // desert
     research: { navy: 1.25 },
     techs: ["fasterShips", "seaMines", "equipment"],

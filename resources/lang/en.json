@@ -1072,7 +1072,7 @@
     },
     "eg": {
       "name": "Egypt",
-      "strength": "Desert slows attackers by 35%, 40% more trade income",
+      "strength": "Desert slows attackers by 35%, 20% more trade income, starts with the Suez Canal on the world map",
       "weakness": "20% less income, ordinary army"
     },
     "fr": {
@@ -1389,6 +1389,9 @@
     "sent_emoji_all": "Sent everyone: {emoji}",
     "sent_gold_to_player": "Sent {gold} gold to {name}",
     "sent_troops_to_player": "Sent {troops} troops to {name}",
+    "strategic_point_lost": "You lost a strategic point: {point}",
+    "strategic_point_outgrown": "Your empire is too big to hold strategic points: {point} is lost",
+    "strategic_point_taken": "{name} now holds a strategic point: {point}",
     "tech_researched": "{tech} has been researched",
     "time_to_answer": "{seconds, plural, one {# second} other {# seconds}} to answer",
     "trade_ship_captured": "Your trade ship was captured by {name}",
@@ -3770,6 +3773,44 @@
     "tribes_purchase_description": "Your name gets assigned to a bot tribe in real multiplayer games. It goes live right away.",
     "tribes_purchase_heading": "Buy a Tribe Name",
     "your_tribes_heading": "Your Tribe Names"
+  },
+  "strategic_point": {
+    "alps": {
+      "effect": "Attacks on your land here advance {slow}% slower and lose {losses}% more troops.",
+      "name": "Alps"
+    },
+    "bosporus": {
+      "effect": "Foreign trade ships passing through pay {toll}% of their cargo as toll.",
+      "name": "Bosporus"
+    },
+    "gibraltar": {
+      "effect": "Foreign trade ships pay {toll}% of their cargo as toll, and enemy submarines are visible here.",
+      "name": "Strait of Gibraltar"
+    },
+    "held_by": "Held by {name}",
+    "nobody": "Held by nobody. Empires with more than {percent}% of the map cannot hold points.",
+    "panama": {
+      "effect": "Foreign trade ships passing through pay {toll}% of their cargo as toll.",
+      "name": "Panama Canal"
+    },
+    "ruhr": {
+      "effect": "Tanks and artillery cost {cost}% less.",
+      "name": "Ruhr"
+    },
+    "siliconValley": {
+      "effect": "You research {research}% faster.",
+      "name": "Silicon Valley"
+    },
+    "strait_rules": "Allies pass for free. Players you have an embargo on lose their trade ships here, and their warships take damage.",
+    "suez": {
+      "effect": "Foreign trade ships passing through pay {toll}% of their cargo as toll.",
+      "name": "Suez Canal"
+    },
+    "ukraine": {
+      "effect": "Your troops grow back {growth}% faster.",
+      "name": "Breadbasket of Ukraine"
+    },
+    "yours": "You hold this"
   },
   "streaming_now": {
     "live_count": "{count} Streaming",
