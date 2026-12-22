@@ -281,7 +281,13 @@ def play_theme(song, at, beat, sound, gain, shift=0, pan=0.0, send=0.5, hold=1.0
         at += beats * beat
 
 
-def calm(bpm, bars, chords, arp, parts, seed, shift=0):
+def pizzicato(midi, seconds):
+    """Plucked strings, short and dry."""
+    n = int(0.5 * SR)
+    return voice(midi - 12, 0.5, 1400, 0, 61) * env(n, 0.004, 0.2) * decay(n, 0.45)
+
+
+def calm(bpm, bars, chords, arp, parts, seed, shift=0, pluck=bell):
     """A quiet track. `parts` maps an instrument to the bars it plays in."""
     beat = 60 / bpm
     bar = 4 * beat
@@ -303,7 +309,7 @@ def calm(bpm, bars, chords, arp, parts, seed, shift=0):
                 late = r.uniform(0, 0.012)
                 gain = 0.15 * r.uniform(0.75, 1.1)
                 when = at + step * bar / len(arp) + late
-                song.add(bell(scale[i], 2.6), when, gain, 0.5 * math.sin(step), 0.7)
+                song.add(pluck(scale[i], 2.6), when, gain, 0.5 * math.sin(step), 0.7)
         if b in parts.get("pulse", ()):
             for step in range(8):
                 gain = 0.13 if step % 4 == 0 else 0.075
@@ -327,18 +333,6 @@ def calm(bpm, bars, chords, arp, parts, seed, shift=0):
 
 def span(*pairs):
     return {b for start, end in pairs for b in range(start, end)}
-
-
-def menu_theme():
-    # Slow build: theme alone, then with horns and drums, then alone again.
-    return calm(
-        76, 40, THEME_CHORDS, [0, None, 1, 2, 3, None, 2, 1],
-        {
-            "bass": span((4, 40)), "arp": span((0, 12), (20, 40)),
-            "pulse": span((16, 32)), "drum": span((16, 32)), "tick": span((24, 32)),
-            "theme": (16, 24), "solo": (8, 32),
-        }, 1,
-    )  # fmt: skip
 
 
 def gameplay_1():
@@ -371,8 +365,8 @@ def gameplay_3():
         {
             "bass": span((0, 62)), "arp": span((8, 32), (40, 60)),
             "pulse": span((0, 32), (40, 64)), "tick": span((8, 32), (40, 56)),
-            "drum": span((16, 32), (48, 56)), "theme": (16, 48), "solo": (32,),
-        }, 4, 2,
+            "drum": span((16, 32), (48, 56)), "theme": (16, 48), "solo": (),
+        }, 4, 2, pizzicato,
     )  # fmt: skip
 
 
@@ -388,7 +382,10 @@ def war(bpm, bars, chords, riff, parts, shift=0):
         at = b * bar
         step_len = bar / len(riff)
         if b in parts["riff"]:
-            for step, (offset, accent) in enumerate(riff):
+            for step, hit in enumerate(riff):
+                if hit is None:
+                    continue
+                offset, accent = hit
                 note = root + 12 + offset + shift
                 gain = 0.32 if accent else 0.17
                 song.add(staccato(note, 0.24), at + step * step_len, gain, -0.3, 0.25)
@@ -440,6 +437,20 @@ def war_1():
             "pad": span((8, 72)), "bass": span((4, 72)),
             "stabs": span((8, 16), (32, 40)), "theme": (16, 24, 56),
         },
+    )  # fmt: skip
+
+
+def menu_theme():
+    # A slow, heroic march: horns and drums, none of the piano of the calm ones.
+    riff = [(0, 1), None, (0, 0), (0, 0), (7, 1), None, (0, 0), None]
+    return war(
+        88, 48, THEME_CHORDS, riff,
+        {
+            "riff": span((4, 46)), "high": span((24, 40)),
+            "drums": span((8, 24), (28, 48)), "snare": span((16, 24), (32, 46)),
+            "pad": span((0, 48)), "bass": span((0, 48)),
+            "stabs": span((24, 28)), "theme": (0, 8, 16, 32),
+        }, -2,
     )  # fmt: skip
 
 
