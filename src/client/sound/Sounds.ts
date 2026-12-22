@@ -33,7 +33,21 @@ export type SoundEffect =
   | "spawn"
   | "game-start"
   | "victory"
-  | "defeat";
+  | "defeat"
+  // Lenno War
+  | "shell-shot"
+  | "bomb-hit"
+  | "unit-lost"
+  | "build-tank"
+  | "build-infantry"
+  | "build-artillery"
+  | "build-submarine"
+  | "build-airfield"
+  | "build-university"
+  | "plane-launch"
+  | "drone-launch"
+  | "research-done"
+  | "under-attack";
 
 export const soundEffectUrls: ReadonlyMap<SoundEffect, string> = new Map([
   ["ka-ching", assetUrl("sounds/effects/ka-ching.mp3")],
@@ -69,6 +83,20 @@ export const soundEffectUrls: ReadonlyMap<SoundEffect, string> = new Map([
   ["game-start", assetUrl("sounds/effects/game-start.mp3")],
   ["victory", assetUrl("sounds/effects/victory.mp3")],
   ["defeat", assetUrl("sounds/effects/defeat.mp3")],
+  // Lenno War: made by scripts/branding/make-audio.py
+  ["shell-shot", assetUrl("sounds/effects/shell-shot.mp3")],
+  ["bomb-hit", assetUrl("sounds/effects/bomb-hit.mp3")],
+  ["unit-lost", assetUrl("sounds/effects/unit-lost.mp3")],
+  ["build-tank", assetUrl("sounds/effects/build-tank.mp3")],
+  ["build-infantry", assetUrl("sounds/effects/build-infantry.mp3")],
+  ["build-artillery", assetUrl("sounds/effects/build-artillery.mp3")],
+  ["build-submarine", assetUrl("sounds/effects/build-submarine.mp3")],
+  ["build-airfield", assetUrl("sounds/effects/build-airfield.mp3")],
+  ["build-university", assetUrl("sounds/effects/build-university.mp3")],
+  ["plane-launch", assetUrl("sounds/effects/plane-launch.mp3")],
+  ["drone-launch", assetUrl("sounds/effects/drone-launch.mp3")],
+  ["research-done", assetUrl("sounds/effects/research-done.mp3")],
+  ["under-attack", assetUrl("sounds/effects/under-attack.mp3")],
 ]);
 
 export type AmbienceTrack = "city" | "factory" | "missile-silo" | "sam-silo";
@@ -107,6 +135,8 @@ const CUE_CATEGORY: Record<SoundEffect, Exclude<CueCategory, "ambience">> = {
   "alliance-declined": "alerts",
   "alliance-broken": "alerts",
   message: "alerts",
+  "research-done": "alerts",
+  "under-attack": "alerts",
 
   // Effects — the world and the player's own actions.
   "atom-launch": "effects",
@@ -129,6 +159,17 @@ const CUE_CATEGORY: Record<SoundEffect, Exclude<CueCategory, "ambience">> = {
   "game-start": "effects",
   victory: "effects",
   defeat: "effects",
+  "shell-shot": "effects",
+  "bomb-hit": "effects",
+  "unit-lost": "effects",
+  "build-tank": "effects",
+  "build-infantry": "effects",
+  "build-artillery": "effects",
+  "build-submarine": "effects",
+  "build-airfield": "effects",
+  "build-university": "effects",
+  "plane-launch": "effects",
+  "drone-launch": "effects",
 };
 
 /** Channel of a cue. A pure function of the name — call sites never choose. */
@@ -136,6 +177,16 @@ export function categoryOf(name: SoundEffect | AmbienceTrack): CueCategory {
   return ambienceUrls.has(name as AmbienceTrack)
     ? "ambience"
     : CUE_CATEGORY[name as SoundEffect];
+}
+
+/**
+ * What the soundtrack should sound like: quiet pieces while nobody is
+ * fighting the player, drums while a war is on (see MusicMoodController).
+ */
+export type MusicMood = "calm" | "war";
+
+export class SetMusicMoodEvent implements GameEvent {
+  constructor(public readonly mood: MusicMood) {}
 }
 
 export class SetAmbienceEvent implements GameEvent {

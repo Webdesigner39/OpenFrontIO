@@ -166,12 +166,10 @@ describe("master volume default", () => {
 
   afterEach(pretendWeb);
 
-  it("starts web silent when the player has never chosen any audio value", () => {
-    // Parity with main, where both old sliders defaulted to 0, and ordinary
-    // autoplay etiquette: nothing should start making noise by itself.
+  it("starts the web build audible too", () => {
+    // Lenno War: upstream starts silent on the web.
     const s = new UserSettings();
-    expect(s.audioVolume("master")).toBe(0);
-    // The channels themselves are untouched — only master differs.
+    expect(s.audioVolume("master")).toBeCloseTo(0.9);
     expect(s.audioVolume("music")).toBeCloseTo(0.5);
     expect(s.audioVolume("effects")).toBeCloseTo(0.7);
     expect(s.audioVolume("alerts")).toBeCloseTo(0.8);
@@ -184,92 +182,16 @@ describe("master volume default", () => {
     expect(new UserSettings().audioVolume("master")).toBeCloseTo(0.9);
   });
 
-  it("keeps a returning web player audible when only a legacy key is stored", () => {
-    // Master has no legacy key, so without this carve-out a player who had
-    // deliberately set the old sliders would upgrade into silence.
-    localStorage.setItem("settings.backgroundMusicVolume", "0.5");
-    const s = new UserSettings();
-    expect(s.audioVolume("master")).toBeCloseTo(0.9);
-    expect(s.audioVolume("music")).toBeCloseTo(0.5);
-  });
-
-  it("counts a stored channel key as having chosen, even at zero", () => {
-    localStorage.setItem("settings.audio.effects", "0");
-    const s = new UserSettings();
-    expect(s.audioVolume("master")).toBeCloseTo(0.9);
-    expect(s.audioVolume("effects")).toBe(0);
-  });
-
-  it("announces master when the first write flips the carve-out", () => {
-    // Otherwise the mixer stays at master 0 — a silent game — while the tab
-    // shows master at its default.
+  it("does not announce master when another channel is written", () => {
     const seen: unknown[] = [];
     const type = `${USER_SETTINGS_CHANGED_EVENT}:settings.audio.master`;
     const listener = (e: Event) => seen.push((e as CustomEvent).detail);
     globalThis.addEventListener(type, listener);
 
-    const s = new UserSettings();
-    expect(s.audioVolume("master")).toBe(0);
-    s.setAudioVolume("effects", 0.7);
-
-    globalThis.removeEventListener(type, listener);
-    expect(s.audioVolume("master")).toBeCloseTo(0.9);
-    expect(seen).toEqual(["0.9"]);
-  });
-
-  it("announces the flip through the legacy setters too", () => {
-    const seen: unknown[] = [];
-    const type = `${USER_SETTINGS_CHANGED_EVENT}:settings.audio.master`;
-    const listener = (e: Event) => seen.push((e as CustomEvent).detail);
-    globalThis.addEventListener(type, listener);
-
-    new UserSettings().setBackgroundMusicVolume(0.5);
-
-    globalThis.removeEventListener(type, listener);
-    expect(seen).toEqual(["0.9"]);
-  });
-
-  it("announces the flip only once, not on every later write", () => {
-    const seen: unknown[] = [];
-    const type = `${USER_SETTINGS_CHANGED_EVENT}:settings.audio.master`;
-    const listener = (e: Event) => seen.push((e as CustomEvent).detail);
-    globalThis.addEventListener(type, listener);
-
-    const s = new UserSettings();
-    s.setAudioVolume("effects", 0.7);
-    s.setAudioVolume("music", 0.3);
-    s.setAudioVolume("alerts", 0.2);
-
-    globalThis.removeEventListener(type, listener);
-    expect(seen).toEqual(["0.9"]);
-  });
-
-  it("does not announce a flip when master is stored", () => {
-    const s = new UserSettings();
-    s.setAudioVolume("master", 0.3);
-    const seen: unknown[] = [];
-    const type = `${USER_SETTINGS_CHANGED_EVENT}:settings.audio.master`;
-    const listener = (e: Event) => seen.push((e as CustomEvent).detail);
-    globalThis.addEventListener(type, listener);
-
-    s.setAudioVolume("effects", 0.7);
+    new UserSettings().setAudioVolume("effects", 0.2);
 
     globalThis.removeEventListener(type, listener);
     expect(seen).toEqual([]);
-    expect(s.audioVolume("master")).toBeCloseTo(0.3);
-  });
-
-  it("trips the carve-out on a legacy effects value alone", () => {
-    localStorage.setItem("settings.soundEffectsVolume", "0.65");
-    expect(new UserSettings().audioVolume("master")).toBeCloseTo(0.9);
-  });
-
-  it("does not trip the carve-out on the blur toggles alone", () => {
-    // Those are not a volume choice, so they must not unmute a web player.
-    const s = new UserSettings();
-    s.setMuteOnBlur(true);
-    s.setAlertsWhenUnfocused(false);
-    expect(new UserSettings().audioVolume("master")).toBe(0);
   });
 
   it("lets a stored master value win on either platform", () => {
@@ -330,9 +252,7 @@ describe("resetAudio", () => {
     s.resetAudio();
 
     const after = new UserSettings();
-    // Silent on web, because nothing is stored any more — not even the
-    // legacy keys that would otherwise trip the master carve-out.
-    expect(after.audioVolume("master")).toBe(0);
+    expect(after.audioVolume("master")).toBeCloseTo(0.9);
     expect(after.audioVolume("music")).toBeCloseTo(0.5);
     expect(after.audioVolume("effects")).toBeCloseTo(0.7);
     expect(after.audioVolume("alerts")).toBeCloseTo(0.8);
@@ -406,7 +326,7 @@ describe("resetAudio", () => {
     s.resetAudio();
 
     globalThis.removeEventListener(type, listener);
-    expect(seen).toEqual(["0"]);
+    expect(seen).toEqual(["0.9"]);
     expect(seen.every((d) => !isNaN(parseFloat(String(d))))).toBe(true);
   });
 });
@@ -419,20 +339,11 @@ describe("one-time audio reset", () => {
 
   afterEach(pretendWeb);
 
-  it("clears the state that had a web player hearing cues they never chose", () => {
-    // The reported case: the old build's music slider was dragged once and
-    // effects was left alone, so the master carve-out reads "has chosen" and
-    // the four channels that slider never covered fall through to the new
-    // defaults. Audible, at full level, opted into by nobody.
+  it("clears the old two-slider values", () => {
     localStorage.setItem("settings.backgroundMusicVolume", "0.4");
-    const before = new UserSettings();
-    expect(before.audioVolume("master")).toBeCloseTo(0.9);
-    expect(before.audioVolume("effects")).toBeCloseTo(0.7);
-
     expect(new UserSettings().resetAudioOnce()).toBe(true);
 
-    const after = new UserSettings();
-    expect(after.audioVolume("master")).toBe(0);
+    expect(new UserSettings().audioVolume("music")).toBeCloseTo(0.5);
     expect(localStorage.getItem("settings.backgroundMusicVolume")).toBeNull();
   });
 
@@ -508,6 +419,6 @@ describe("one-time audio reset", () => {
     new UserSettings().resetAudioOnce();
 
     globalThis.removeEventListener(type, listener);
-    expect(seen).toEqual(["0"]);
+    expect(seen).toEqual(["0.9"]);
   });
 });

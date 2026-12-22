@@ -5,22 +5,30 @@ import { AudioMixer, PlayableCategory, streamsMusic } from "./AudioMixer";
 import {
   AmbienceTrack,
   ambienceUrls,
+  MusicMood,
   PlaySoundEffectEvent,
   SetAmbienceEvent,
+  SetMusicMoodEvent,
   SoundEffect,
 } from "./Sounds";
 
 const AMBIENCE_FADE_MS = 500;
+// How long the old track lingers under the new one when the mood changes.
+const MOOD_FADE_MS = 2500;
 
 /**
- * The gameplay playlist. A game starts on a random track and plays the rest
- * in order, round and round, so short games do not always hear the same one.
+ * The gameplay playlists, one per mood. A game starts on a random calm track
+ * and plays the rest in order, round and round, so short games do not always
+ * hear the same one. A mood change fades over to the other list.
  */
-const GAMEPLAY_TRACKS = [
-  "sounds/music/gameplay.mp3",
-  "sounds/music/gameplay-2.mp3",
-  "sounds/music/gameplay-3.mp3",
-];
+const PLAYLISTS: Record<MusicMood, readonly string[]> = {
+  calm: [
+    "sounds/music/gameplay.mp3",
+    "sounds/music/gameplay-2.mp3",
+    "sounds/music/gameplay-3.mp3",
+  ],
+  war: ["sounds/music/war.mp3", "sounds/music/war-2.mp3"],
+};
 
 /**
  * The audio a running game owns: the gameplay playlist and the structure
@@ -33,14 +41,21 @@ export class SoundManager {
   private wantsMusic = false;
   /** play() has been called, so it must not be called a second time. */
   private musicStarted = false;
-  /** Index into GAMEPLAY_TRACKS of the track backgroundMusic holds. */
-  private track = Math.floor(Math.random() * GAMEPLAY_TRACKS.length);
+  private mood: MusicMood = "calm";
+  /** Where each playlist stands; backgroundMusic holds the mood's track. */
+  private track: Record<MusicMood, number> = {
+    calm: Math.floor(Math.random() * PLAYLISTS.calm.length),
+    war: 0,
+  };
+  /** Tracks on their way out after a mood change. */
+  private leavingMusic = new Set<Howl>();
   private ambienceTracks = new Map<AmbienceTrack, Howl>();
   private currentAmbience: AmbienceTrack | null = null;
   private fadingOut = new Set<Howl>();
   private fadingIn = new Set<Howl>();
   private onPlaySoundEffect: (e: PlaySoundEffectEvent) => void;
   private onSetAmbience: (e: SetAmbienceEvent) => void;
+  private onSetMusicMood: (e: SetMusicMoodEvent) => void;
   private stopFollowingVolume: () => void;
 
   constructor(
@@ -53,6 +68,8 @@ export class SoundManager {
     this.onSetAmbience = (e) => this.setAmbience(e.track, e.gain);
     eventBus.on(PlaySoundEffectEvent, this.onPlaySoundEffect);
     eventBus.on(SetAmbienceEvent, this.onSetAmbience);
+    this.onSetMusicMood = (e) => this.setMusicMood(e.mood);
+    eventBus.on(SetMusicMoodEvent, this.onSetMusicMood);
 
     // Ambience is crossfaded here rather than registered with the mixer, so
     // the mixer cannot stomp a fade in progress. Re-target on every change.
@@ -72,7 +89,7 @@ export class SoundManager {
   private buildBackgroundMusic(): void {
     this.safely("initialize background music", () => {
       const music = new Howl({
-        src: [assetUrl(GAMEPLAY_TRACKS[this.track])],
+        src: [assetUrl(PLAYLISTS[this.mood][this.track[this.mood]])],
         volume: 0,
         // Stream it. Howler's default Web Audio path XHRs the whole file and
         // decodes it to PCM before the first note, and each track is ~4.5 MB,
@@ -134,13 +151,61 @@ export class SoundManager {
     this.safely("unload background music", () => old.unload());
     this.backgroundMusic = null;
     this.musicStarted = false;
-    if (advance) this.track = (this.track + 1) % GAMEPLAY_TRACKS.length;
+    if (advance) this.advanceTrack();
     this.buildBackgroundMusic();
     // Not after a failure: a file that keeps failing would retry in a loop.
     if (advance) this.startMusicIfAudible();
   }
 
+  private advanceTrack(): void {
+    const next = this.track[this.mood] + 1;
+    this.track[this.mood] = next % PLAYLISTS[this.mood].length;
+  }
+
+  /**
+   * Fades from one playlist to the other. The list being left moves on a
+   * track, so coming back to it does not repeat the piece just heard.
+   */
+  private setMusicMood(mood: MusicMood): void {
+    if (mood === this.mood) return;
+    const old = this.backgroundMusic;
+    const wasPlaying = this.musicStarted;
+    this.backgroundMusic = null;
+    this.musicStarted = false;
+    if (wasPlaying) this.advanceTrack();
+    this.mood = mood;
+    if (old !== null) this.releaseMusic(old, wasPlaying);
+    this.buildBackgroundMusic();
+    this.startMusicIfAudible();
+  }
+
+  private releaseMusic(music: Howl, fade: boolean): void {
+    // Unregistered first, or a slider move would pull the volume back up.
+    this.mixer.unregister(music);
+    this.safely("release background music", () => {
+      const from = music.volume() as number;
+      // A fade from a value to itself never completes in Howler.
+      if (!fade || from === 0) {
+        music.unload();
+        return;
+      }
+      this.leavingMusic.add(music);
+      const unload = () => {
+        if (!this.leavingMusic.delete(music)) return;
+        this.safely("unload background music", () => music.unload());
+      };
+      music.once("fade", unload);
+      music.once("end", unload);
+      music.fade(from, 0, MOOD_FADE_MS);
+    });
+  }
+
   dispose(): void {
+    this.eventBus.off(SetMusicMoodEvent, this.onSetMusicMood);
+    this.leavingMusic.forEach((music) =>
+      this.safely("unload background music", () => music.unload()),
+    );
+    this.leavingMusic.clear();
     this.eventBus.off(PlaySoundEffectEvent, this.onPlaySoundEffect);
     this.eventBus.off(SetAmbienceEvent, this.onSetAmbience);
     this.stopFollowingVolume();

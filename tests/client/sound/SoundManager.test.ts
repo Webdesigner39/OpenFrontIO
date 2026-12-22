@@ -78,6 +78,7 @@ import { SoundManager } from "../../../src/client/sound/SoundManager";
 import {
   PlaySoundEffectEvent,
   SetAmbienceEvent,
+  SetMusicMoodEvent,
 } from "../../../src/client/sound/Sounds";
 import { UserSettings } from "../../../src/client/UserSettings";
 
@@ -399,6 +400,58 @@ describe("background music", () => {
     music.playing.mockReturnValue(true);
     soundManager.playBackgroundMusic();
     expect(music.play).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("music mood", () => {
+  it("fades from the calm track to a war track and back", () => {
+    soundManager.playBackgroundMusic();
+    const calm = currentMusic();
+
+    eventBus.emit(new SetMusicMoodEvent("war"));
+    const war = currentMusic();
+    expect(war.src).toContain("sounds/music/war.mp3");
+    expect(war.play).toHaveBeenCalledTimes(1);
+    expect(calm.fade).toHaveBeenCalledWith(expect.any(Number), 0, 2500);
+    expect(calm.unload).not.toHaveBeenCalled();
+    calm._fire("fade", -1);
+    expect(calm.unload).toHaveBeenCalledTimes(1);
+
+    eventBus.emit(new SetMusicMoodEvent("calm"));
+    expect(currentMusic().src).toContain("gameplay");
+    // Not the piece that was cut off, but the one after it.
+    expect(currentMusic().src).not.toBe(calm.src);
+  });
+
+  it("leaves the outgoing track alone when the slider moves", () => {
+    soundManager.playBackgroundMusic();
+    const calm = currentMusic();
+    eventBus.emit(new SetMusicMoodEvent("war"));
+    calm.volume.mockClear();
+    settings.setAudioVolume("music", 0.4);
+    expect(calm.volume).not.toHaveBeenCalled();
+  });
+
+  it("stays in the war playlist when a war track ends", () => {
+    soundManager.playBackgroundMusic();
+    eventBus.emit(new SetMusicMoodEvent("war"));
+    currentMusic()._fire("end", -1);
+    expect(currentMusic().src).toContain("war-2.mp3");
+  });
+
+  it("does not fetch the war track while music is off", () => {
+    settings.setAudioVolume("music", 0);
+    soundManager.playBackgroundMusic();
+    eventBus.emit(new SetMusicMoodEvent("war"));
+    expect(currentMusic().load).not.toHaveBeenCalled();
+  });
+
+  it("releases a track still fading when the game ends", () => {
+    soundManager.playBackgroundMusic();
+    const calm = currentMusic();
+    eventBus.emit(new SetMusicMoodEvent("war"));
+    soundManager.dispose();
+    expect(calm.unload).toHaveBeenCalledTimes(1);
   });
 });
 
