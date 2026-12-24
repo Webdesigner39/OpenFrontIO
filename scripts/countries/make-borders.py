@@ -1,4 +1,4 @@
-"""Rasterises real country borders onto the World and Europe maps.
+"""Rasterises real country borders onto the world and Europe maps.
 
 Lenno War's nations mode. Source: Natural Earth 1:50m "Admin 0 - Countries"
 (public domain), not kept in the repo:
@@ -21,14 +21,21 @@ from PIL import Image, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "packages/engine-lib/src/game/CountryBorders.gen.ts"
 
-# Both maps are equirectangular: x = x0 + kx * longitude, y = y0 - ky *
+# All maps are equirectangular: x = x0 + kx * longitude, y = y0 - ky *
 # latitude, in degrees and Normal-size tiles. Fitted to the maps' coastlines.
 RAD = np.pi / 180
+# By GameMapType value.
 MAPS = {
     "World": {
         "folder": "world",
         "proj": (964.764, 326.605 * RAD, 530.125, 340.192 * RAD),
         "countries": ["us", "ru", "de", "pt", "au", "br", "jp", "eg"],
+    },
+    # Four times World's land: room for every country there is.
+    "World 4000": {
+        "folder": "world4000",
+        "proj": (1925.67, 653.4 * RAD, 1059.13, 676.52 * RAD),
+        "countries": ["us", "ru", "de", "pt", "au", "br", "jp", "eg", "fr", "gb", "it", "tr"],
     },
     "Europe": {
         "folder": "europe",
@@ -46,6 +53,8 @@ CRIMEA = (32.3, 44.2, 36.65, 46.2)
 # Nations on the maps that are part of a playable country, under a flag of
 # their own.
 PARTS = ["Alaska", "California", "Texas", "Siberia"]
+PARTS += ["Kansas", "Massachusetts", "Michigan", "Minnesota", "Mississippi"]
+PARTS += ["Montana", "Utah", "Washington", "Amazonas", "Nawan-mirri"]
 PARTS += ["England", "Scotland", "Wales", "Northern Ireland", "Monaco"]
 
 
@@ -59,8 +68,12 @@ def rings(feature):
         if feature["properties"]["ISO_A2_EH"] == "RU" and inside:
             print("left out of ru:", round(lon, 1), round(lat, 1))
             continue
+        # French Guiana and the islands are part of France in the source: here
+        # they are nobody's.
+        france = feature["properties"]["ISO_A2_EH"] == "FR"
+        overseas = france and not (lon > -10 and lat > 40)
         for i, ring in enumerate(poly):
-            yield i == 0, np.array(ring)
+            yield i == 0, overseas, np.array(ring)
 
 
 def rasterise(features, spec, width, height):
@@ -70,13 +83,14 @@ def rasterise(features, spec, width, height):
     for f in features:
         iso = f["properties"]["ISO_A2_EH"].lower()
         value = spec["countries"].index(iso) + 1 if iso in spec["countries"] else other
-        layer = Image.new("1", (width, height))
-        draw = ImageDraw.Draw(layer)
-        for is_outer, ring in rings(f):
+        home, abroad = (Image.new("1", (width, height)) for _ in range(2))
+        for is_outer, overseas, ring in rings(f):
+            draw = ImageDraw.Draw(abroad if overseas else home)
             pts = np.c_[(x0 + kx * ring[:, 0]) / 2, (y0 - ky * ring[:, 1]) / 2]
             if len(pts) > 2:
                 draw.polygon([tuple(p) for p in pts.tolist()], fill=1 if is_outer else 0)
-        ids[np.asarray(layer)] = value
+        ids[np.asarray(home)] = value
+        ids[np.asarray(abroad)] = other
     for _ in range(GROW):
         grown = ids.copy()
         for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
@@ -136,7 +150,7 @@ def main():
         print(name, len(rle), "characters")
         x0, kx, y0, ky = spec["proj"]
         out += [
-            f"  {name}: {{",
+            f"  {json.dumps(name)}: {{",
             f"    width: {w},",
             f"    height: {h},",
             f"    projection: {{ x0: {x0}, kx: {kx:.6f}, y0: {y0}, ky: {ky:.6f} }},",
@@ -146,7 +160,7 @@ def main():
             "  },",
         ]
         if len(sys.argv) > 2:
-            pal = np.array([[0, 0, 0]] + [[(i * 97) % 200 + 55, (i * 57) % 200 + 55, (i * 151) % 200 + 55] for i in range(1, 9)], np.uint8)
+            pal = np.array([[0, 0, 0]] + [[(i * 97) % 200 + 55, (i * 57) % 200 + 55, (i * 151) % 200 + 55] for i in range(1, 13)], np.uint8)
             img = pal[ids]
             img[~land] = (10, 20, 40)
             img[land & (ids == 0)] = (90, 90, 90)

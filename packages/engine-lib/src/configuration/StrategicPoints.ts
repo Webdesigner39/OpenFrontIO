@@ -51,14 +51,16 @@ export interface StrategicPoint {
   lat: number;
   lon: number;
   radius: number;
+  /** Instead of POINT_RULES.passRadius. */
+  passRadius?: number;
   maps: readonly GameMapType[];
   /** Only in games with research. */
   needsResearch?: boolean;
   bonus: PointBonus;
 }
 
-const BOTH = [GameMapType.World, GameMapType.Europe];
-const WORLD = [GameMapType.World];
+const WORLD = [GameMapType.World, GameMapType.World4000];
+const BOTH = [...WORLD, GameMapType.Europe];
 
 export const STRATEGIC_POINTS: readonly StrategicPoint[] = [
   {
@@ -90,6 +92,7 @@ export const STRATEGIC_POINTS: readonly StrategicPoint[] = [
     lat: 41.1,
     lon: 29.05,
     radius: 1.6,
+    passRadius: 0.6, // ships cut the corner on World 4000
     maps: BOTH,
     bonus: { toll: 0.15 },
   },

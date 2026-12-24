@@ -111,13 +111,18 @@ describe("country borders", () => {
   test.each([
     [GameMapType.World, GameMapSize.Normal],
     [GameMapType.World, GameMapSize.Compact],
+    [GameMapType.World4000, GameMapSize.Normal],
+    [GameMapType.World4000, GameMapSize.Compact],
     [GameMapType.Europe, GameMapSize.Compact],
   ])("each capital on %s (%s) lies in its country", async (map, size) => {
     const { runner, game } = await start({ gameMap: map, gameMapSize: size });
     step(runner, 3);
     const borders = countryBorders(map, size === GameMapSize.Compact)!;
     expect(borders.fits(game.map())).toBe(true);
-    expect(borders.countries).toHaveLength(8);
+    // World 4000 has room for all of them.
+    expect(borders.countries).toHaveLength(
+      map === GameMapType.World4000 ? Object.keys(COUNTRIES).length : 8,
+    );
     for (const id of borders.countries) {
       const { lat, lon } = COUNTRIES[id].start[0];
       const real = borders.position(lat, lon);
@@ -213,6 +218,34 @@ describe("starting as a country", () => {
     expect(nations.filter((p) => !p.isAlive())).toHaveLength(2);
   });
 
+  test("all twelve start on World 4000, none of its own nations inside them", async () => {
+    const { runner, game } = await start({
+      gameMap: GameMapType.World4000,
+      nations: "default",
+    });
+    step(runner, 3);
+    const borders = countryBorders(GameMapType.World4000, true)!;
+    // France is the one in Europe, without French Guiana.
+    const guiana = borders.position(4, -53);
+    expect(borders.countryAtCell(guiana.x, guiana.y)).toBeNull();
+    // The map's own nations stand next to the countries, not in them.
+    const manifest = await maps.getMapData(GameMapType.World4000).manifest();
+    const replaced = replacedNations(GameMapType.World4000);
+    for (const { name, coordinates } of manifest.nations) {
+      if (coordinates === undefined || replaced.includes(name)) continue;
+      const [x, y] = coordinates.map((c) => Math.floor(c / 2));
+      expect([name, borders.countryAtCell(x, y)]).toEqual([name, null]);
+    }
+    step(runner, 1, [pick(game, "tr")]);
+    step(runner, game.config().numSpawnPhaseTurns() + 5);
+    expect(human(game).country()).toBe("tr");
+    for (const id of countriesOn(GameMapType.World4000)) {
+      const player = leader(game, id);
+      expect([id, player.isAlive()]).toEqual([id, true]);
+      expect([id, player.units(UnitType.City).length > 0]).toEqual([id, true]);
+    }
+  });
+
   test("a singleplayer round starts with the pick", async () => {
     const { runner, game } = await start({ gameType: GameType.Singleplayer });
     step(runner, 3);
@@ -266,7 +299,11 @@ describe("starting as a country", () => {
   });
 
   test("the map's other nations stay, without doubles", async () => {
-    for (const gameMap of [GameMapType.World, GameMapType.Europe]) {
+    for (const gameMap of [
+      GameMapType.World,
+      GameMapType.World4000,
+      GameMapType.Europe,
+    ]) {
       const { game, info } = await start({ gameMap, nations: "default" });
       const names = game
         .allPlayers()

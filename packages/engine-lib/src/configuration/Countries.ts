@@ -59,7 +59,7 @@ export interface Country {
   name: string;
   /** File in resources/flags. */
   flag: string;
-  /** One number, or one per map where the country's share of it differs. */
+  /** One number, or world maps and Europe apart where its share differs. */
   troops?: number | { World: number; Europe: number };
   growth?: number;
   gold?: number;

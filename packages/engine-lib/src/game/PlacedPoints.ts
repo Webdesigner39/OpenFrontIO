@@ -55,7 +55,7 @@ function computePoints(
         radius: tiles(point.radius),
         passRadius: Math.max(
           POINT_RULES.minPassTiles,
-          tiles(POINT_RULES.passRadius),
+          tiles(point.passRadius ?? POINT_RULES.passRadius),
         ),
         bonus: point.bonus,
       },

@@ -329,6 +329,7 @@ describe("on the real maps", () => {
     const on = (map: GameMapType, research: boolean) =>
       placePoints(countryBorders(map, true)!, research).map((p) => p.id);
     expect(on(GameMapType.World, true)).toHaveLength(8);
+    expect(on(GameMapType.World4000, true)).toHaveLength(8);
     expect(on(GameMapType.World, false)).not.toContain("siliconValley");
     expect(on(GameMapType.Europe, true)).toEqual([
       "gibraltar",
@@ -349,6 +350,8 @@ describe("on the real maps", () => {
   test.each([
     [GameMapType.World, false],
     [GameMapType.World, true],
+    [GameMapType.World4000, false],
+    [GameMapType.World4000, true],
     [GameMapType.Europe, false],
     [GameMapType.Europe, true],
   ])(
