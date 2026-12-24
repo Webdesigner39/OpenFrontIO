@@ -37,6 +37,7 @@ import {
   groundUnitStats,
   GroundUnitType,
 } from "@openfront/engine-lib/configuration/GroundUnits";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import { andFN, manhattanDistFN } from "@openfront/engine-lib/game/GameMapImpl";
 import { TileSet } from "@openfront/engine-lib/game/TileSet";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
@@ -1547,6 +1548,12 @@ export class PlayerImpl implements Player {
     if (unit.owner() !== this) {
       return false;
     }
+    if (
+      unit.type() === UnitType.DefensePost &&
+      unit.level() >= TRENCH.maxLevel
+    ) {
+      return false;
+    }
     return true;
   }
 
@@ -1582,7 +1589,11 @@ export class PlayerImpl implements Player {
 
     const validTiles =
       tile !== null && units.some((u) => Structures.has(u))
-        ? this.validStructureSpawnTiles(tile)
+        ? this.validStructureSpawnTiles(tile, false)
+        : [];
+    const trenchTiles =
+      tile !== null && units.includes(UnitType.DefensePost)
+        ? this.validStructureSpawnTiles(tile, true)
         : [];
 
     const len = units.length;
@@ -1605,7 +1616,11 @@ export class PlayerImpl implements Player {
             canUpgrade = existingUnit.id();
           }
         }
-        canBuild = this.canSpawnUnitType(u, tile, validTiles);
+        canBuild = this.canSpawnUnitType(
+          u,
+          tile,
+          u === UnitType.DefensePost ? trenchTiles : validTiles,
+        );
       }
 
       // A hold-to-build preview may need the new placement's rails even
@@ -1680,8 +1695,6 @@ export class PlayerImpl implements Player {
       case UnitType.Submarine:
         return this.warshipSpawn(targetTile);
       case UnitType.Tank:
-      case UnitType.Infantry:
-      case UnitType.Artillery:
         return this.groundUnitSpawn(unitType, targetTile);
       case UnitType.ReconDrone:
       case UnitType.Fighter:
@@ -1704,7 +1717,11 @@ export class PlayerImpl implements Player {
       case UnitType.Factory:
       case UnitType.University:
       case UnitType.Airfield:
-        return this.landBasedStructureSpawn(targetTile, validTiles);
+        return this.landBasedStructureSpawn(
+          targetTile,
+          validTiles,
+          unitType === UnitType.DefensePost,
+        );
       default:
         assertNever(unitType);
     }
@@ -1763,7 +1780,7 @@ export class PlayerImpl implements Player {
   }
 
   portSpawn(tile: TileRef, validTiles: TileRef[] | null): TileRef | false {
-    const tiles = validTiles ?? this.validStructureSpawnTiles(tile);
+    const tiles = validTiles ?? this.validStructureSpawnTiles(tile, false);
     for (const t of tiles) {
       if (this.mg.isShore(t)) {
         return t;
@@ -1792,7 +1809,7 @@ export class PlayerImpl implements Player {
   }
 
   /**
-   * Lenno War: a ground unit is built at the owner's finished factory or city
+   * Lenno War: a ground unit is built at the owner's finished factory
    * (GroundUnits.ts `builtAt`) nearest to the clicked land tile, and drives
    * there from it.
    */
@@ -1815,15 +1832,21 @@ export class PlayerImpl implements Player {
   landBasedStructureSpawn(
     tile: TileRef,
     validTiles: TileRef[] | null = null,
+    trench = false,
   ): TileRef | false {
-    const tiles = validTiles ?? this.validStructureSpawnTiles(tile);
+    const tiles = validTiles ?? this.validStructureSpawnTiles(tile, trench);
     if (tiles.length === 0) {
       return false;
     }
     return tiles[0];
   }
 
-  private validStructureSpawnTiles(tile: TileRef): TileRef[] {
+  /**
+   * Own tiles near `tile` far enough from other structures, nearest first. A
+   * trench keeps the full distance from other trenches only, so it can be dug
+   * right in front of a city, and a city built right behind it.
+   */
+  private validStructureSpawnTiles(tile: TileRef, trench: boolean): TileRef[] {
     if (this.mg.owner(tile) !== this) {
       return [];
     }
@@ -1876,11 +1899,16 @@ export class PlayerImpl implements Player {
     }
 
     const minDistSquared = this.mg.config().structureMinDist() ** 2;
+    const trenchDistSquared = TRENCH.buildingDist ** 2;
     const valid: TileRef[] = [];
     for (const t of nearbyTiles) {
       let blocked = false;
       for (const { unit } of nearbyUnits) {
-        if (this.mg.euclideanDistSquared(unit.tile(), t) < minDistSquared) {
+        const other = (unit.type() === UnitType.DefensePost) !== trench;
+        if (
+          this.mg.euclideanDistSquared(unit.tile(), t) <
+          (other ? trenchDistSquared : minDistSquared)
+        ) {
           blocked = true;
           break;
         }

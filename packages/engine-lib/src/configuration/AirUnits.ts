@@ -31,7 +31,7 @@ export interface AirUnitStats {
   shotDamage: number;
   /** What it shoots at, with the damage factor against each type. */
   damageVs: Readonly<Partial<Record<UnitType, number>>>;
-  /** Gold for the first unit; each further one costs this much more. */
+  /** Gold for the first unit; each further one owned adds half of it. */
   baseCost: number;
   /** Upper limit of the rising cost. */
   maxCost: number;
@@ -49,8 +49,8 @@ export const AIR_UNITS: Readonly<Record<AirUnitType, AirUnitStats>> = {
     reloadTicks: 0,
     shotDamage: 0,
     damageVs: {},
-    baseCost: 75_000,
-    maxCost: 300_000,
+    baseCost: 50_000,
+    maxCost: 200_000,
   },
   // Clears the sky, and only the sky.
   [UnitType.Fighter]: {
@@ -66,10 +66,10 @@ export const AIR_UNITS: Readonly<Record<AirUnitType, AirUnitStats>> = {
       [UnitType.CombatDrone]: 1.2,
       [UnitType.ReconDrone]: 1,
     },
-    baseCost: 200_000,
-    maxCost: 800_000,
+    baseCost: 125_000,
+    maxCost: 500_000,
   },
-  // Hunts tanks, artillery and ships.
+  // Hunts tanks and ships.
   [UnitType.CombatDrone]: {
     maxHealth: 350,
     tilesPerSecond: 10,
@@ -79,8 +79,6 @@ export const AIR_UNITS: Readonly<Record<AirUnitType, AirUnitStats>> = {
     shotDamage: 110,
     damageVs: {
       [UnitType.Tank]: 1.4,
-      [UnitType.Artillery]: 1.6,
-      [UnitType.Infantry]: 0.8,
       [UnitType.TransportShip]: 1,
       [UnitType.Destroyer]: 0.7,
       [UnitType.Submarine]: 1,
@@ -88,8 +86,8 @@ export const AIR_UNITS: Readonly<Record<AirUnitType, AirUnitStats>> = {
       [UnitType.ReconDrone]: 0.5,
       [UnitType.CombatDrone]: 0.5,
     },
-    baseCost: 150_000,
-    maxCost: 600_000,
+    baseCost: 100_000,
+    maxCost: 400_000,
   },
   // One bomb per flight, against buildings and massed units.
   [UnitType.Bomber]: {
@@ -100,8 +98,8 @@ export const AIR_UNITS: Readonly<Record<AirUnitType, AirUnitStats>> = {
     reloadTicks: 0,
     shotDamage: 0,
     damageVs: {},
-    baseCost: 400_000,
-    maxCost: 1_600_000,
+    baseCost: 300_000,
+    maxCost: 1_200_000,
   },
 };
 

@@ -254,19 +254,19 @@ exports[`attack scenarios > plains 100-troop attack vs 1M defender 1`] = `
 
 exports[`attack scenarios > plains 400-tile turtle, 4M troops (10k/tile) under a defense post, attacked with 1M 1`] = `
 {
-  "attackerLossPerSecond": 588200,
-  "attackerLossPerTile": 31250,
+  "attackerLossPerSecond": 555600,
+  "attackerLossPerTile": 23810,
   "attackerTiles": 9600,
   "attackerTroopsLost": 1000000,
   "defenderEliminated": false,
-  "defenderLossPerSecond": 188200,
+  "defenderLossPerSecond": 233300,
   "defenderLossPerTile": 10000,
   "defenderTiles": 400,
-  "defenderTroopsLost": 320000,
+  "defenderTroopsLost": 420000,
   "finished": true,
-  "ticks": 17,
-  "tilesConquered": 32,
-  "tilesPerSecond": 18.82,
+  "ticks": 18,
+  "tilesConquered": 42,
+  "tilesPerSecond": 23.33,
 }
 `;
 

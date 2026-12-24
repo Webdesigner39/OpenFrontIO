@@ -13,7 +13,6 @@ import {
   UT_SHELL,
   UT_TRAIN,
   UT_WARSHIP,
-  UT_ARTILLERY,
   UT_DESTROYER,
   AIR_TYPES,
   UT_SUBMARINE,
@@ -372,7 +371,7 @@ export class FxSpritePass {
       return;
     }
 
-    if (typeName === UT_TANK || typeName === UT_ARTILLERY) {
+    if (typeName === UT_TANK) {
       this.pushFx(x, y, FX_UNIT_EXPLOSION, now);
       // The wreck burns on for a while.
       this.pushDebris(x, y, FX_MINI_SMOKE_FIRE, now);

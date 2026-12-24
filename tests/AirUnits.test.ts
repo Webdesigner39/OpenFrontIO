@@ -260,8 +260,8 @@ describe("Fighting", () => {
 
   test("drones over the front help the attacker", () => {
     const support = () => {
-      const flags = supportFlags(red, blue);
-      return flags && frontSupport(game, at(120, 100), red, blue, flags);
+      const flags = supportFlags(red);
+      return flags && frontSupport(game, at(120, 100), red, flags);
     };
     expect(support()).toBeNull();
     place(red, UnitType.ReconDrone, 115);

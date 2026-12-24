@@ -16,6 +16,7 @@ import {
 } from "@openfront/engine-api/EditorCommands";
 import { Difficulty, UnitType } from "@openfront/engine-api/game/GameTypes";
 import { GameConfigSchema, ID } from "@openfront/engine-api/Schemas";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import { generateID } from "@openfront/shared/SharedUtil";
 import { z } from "zod";
 
@@ -485,9 +486,8 @@ function checkStructure(doc: ScenarioDocument, s: ScenarioStructure): void {
   if (doc.config.disabledUnits?.includes(s.type)) {
     throw new Error(`${s.type} is disabled in this scenario`);
   }
-  // The one structure Config doesn't make upgradable.
-  if (s.level > 1 && s.type === UnitType.DefensePost) {
-    throw new Error(`${s.type} has no levels`);
+  if (s.level > TRENCH.maxLevel && s.type === UnitType.DefensePost) {
+    throw new Error(`${s.type} has only ${TRENCH.maxLevel} levels`);
   }
 }
 

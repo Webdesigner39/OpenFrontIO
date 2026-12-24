@@ -24,10 +24,12 @@ export class RangeCirclePass {
   private uCenter: WebGLUniformLocation;
   private uRadius: WebGLUniformLocation;
   private uColor: WebGLUniformLocation;
+  private uHalf: WebGLUniformLocation;
 
   private centerX = 0;
   private centerY = 0;
   private radius = 0;
+  private half = { x: 0, y: 0 };
   private warning: RangeWarning = "none";
   private settings: RenderSettings;
 
@@ -40,6 +42,7 @@ export class RangeCirclePass {
     this.uCenter = gl.getUniformLocation(this.program, "uCenter")!;
     this.uRadius = gl.getUniformLocation(this.program, "uRadius")!;
     this.uColor = gl.getUniformLocation(this.program, "uColor")!;
+    this.uHalf = gl.getUniformLocation(this.program, "uHalf")!;
 
     // Unit quad [0,1]
     this.vao = gl.createVertexArray()!;
@@ -61,6 +64,7 @@ export class RangeCirclePass {
       this.centerX = data.radiusTileX;
       this.centerY = data.radiusTileY;
       this.radius = data.rangeRadius;
+      this.half = data.rangeHalf ?? { x: 0, y: 0 };
       this.warning = data.rangeWarning;
     } else {
       this.radius = 0;
@@ -78,6 +82,7 @@ export class RangeCirclePass {
 
     gl.uniform2f(this.uCenter, this.centerX, this.centerY);
     gl.uniform1f(this.uRadius, this.radius);
+    gl.uniform2f(this.uHalf, this.half.x, this.half.y);
     const s = this.settings.rangeCircle;
     if (this.warning === "breaksAlliance") {
       gl.uniform3f(

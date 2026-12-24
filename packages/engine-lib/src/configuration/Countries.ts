@@ -23,10 +23,10 @@ import type { ResearchBranch, TechId } from "./Research";
  *                  costs 20 % fewer points and less time
  *   - techs        what it knows from the start (games with research only).
  *                  Never leave out a lower tier of the same branch.
- *   - start        what stands there when the round begins, at its real
- *                  latitude and longitude. A city level adds 250,000 to the
- *                  army limit, so a small country with many city levels
- *                  keeps up with a huge empty one.
+ *   - start        its capital first, then its other real cities, factories
+ *                  and ports by latitude and longitude. The round begins with
+ *                  the capital and the nearest factory and port that fit on
+ *                  the land around it (COUNTRY_START).
  *
  * A country is playable on a map if CountryBorders.gen.ts has its borders
  * there. The texts players read are in resources/lang (country.<id>.*).
@@ -94,8 +94,18 @@ const port = (lat: number, lon: number, level = 1): StartStructure => ({
   level,
 });
 
-/** The army a country starts with, as a share of its army limit. */
-export const COUNTRY_START_TROOPS = 0.35;
+/**
+ * How a round begins: every country holds only the land around its capital,
+ * the same amount for all, and has to take the rest of its old land itself.
+ */
+export const COUNTRY_START = {
+  /** Land it keeps: one part in this many of all land on the map. */
+  landShare: 900,
+  /** Army, compared to an ordinary start without countries. */
+  troops: 2,
+  /** Highest level its capital can have. */
+  capitalLevel: 2,
+} as const;
 
 export const COUNTRIES: Record<CountryId, Country> = {
   // Money, distance and the strongest air force.
@@ -127,10 +137,10 @@ export const COUNTRIES: Record<CountryId, Country> = {
   ru: {
     name: "Russia",
     flag: "ru",
-    troops: { World: 1.1, Europe: 0.6 },
-    gold: 0.75,
+    troops: { World: 1.3, Europe: 0.6 },
+    gold: 0.85,
     cost: {
-      [UnitType.Infantry]: 0.6,
+      [UnitType.DefensePost]: 0.7,
       [UnitType.Warship]: 1.3,
       [UnitType.Destroyer]: 1.3,
       [UnitType.Submarine]: 1.3,
@@ -145,11 +155,11 @@ export const COUNTRIES: Record<CountryId, Country> = {
       [UnitType.Destroyer]: 0.85,
       [UnitType.Submarine]: 0.85,
     },
-    home: { slow: 1.35, losses: 1.15 }, // winter
+    home: { slow: 1.35, losses: 1.35 }, // winter
     research: { land: 1.25 },
     techs: ["equipment", "medicine", "reconDrones"],
     start: [
-      city(55.75, 37.6, 1), // Moscow
+      city(55.75, 37.6, 2), // Moscow
       city(59.6, 31, 1), // Saint Petersburg
       city(55, 82.9, 1), // Novosibirsk
       factory(56.3, 44), // Nizhny Novgorod
@@ -190,7 +200,6 @@ export const COUNTRIES: Record<CountryId, Country> = {
       [UnitType.Destroyer]: 0.75,
       [UnitType.Submarine]: 0.75,
       [UnitType.Tank]: 1.25,
-      [UnitType.Artillery]: 1.25,
     },
     buildTime: { [UnitType.Port]: 0.5 },
     damage: { [UnitType.Destroyer]: 1.2, [UnitType.Tank]: 0.85 },
@@ -247,7 +256,7 @@ export const COUNTRIES: Record<CountryId, Country> = {
     name: "Japan",
     flag: "jp",
     gold: 0.8,
-    trade: 1.6,
+    trade: 1.4,
     cost: { [UnitType.Destroyer]: 0.8, [UnitType.Warship]: 0.8 },
     buildTime: {
       [UnitType.City]: 0.7,
@@ -258,7 +267,6 @@ export const COUNTRIES: Record<CountryId, Country> = {
       [UnitType.Warship]: 1.2,
       [UnitType.Destroyer]: 1.2,
       [UnitType.Tank]: 1.1,
-      [UnitType.Artillery]: 1.1,
     },
     research: { all: 1.15 },
     techs: ["fasterShips", "medicine", "education"],
@@ -292,8 +300,8 @@ export const COUNTRIES: Record<CountryId, Country> = {
     name: "France",
     flag: "fr",
     growth: 1.1,
-    cost: { [UnitType.Artillery]: 0.75, [UnitType.DefensePost]: 0.7 },
-    damage: { [UnitType.Artillery]: 1.2 },
+    cost: { [UnitType.DefensePost]: 0.6 },
+    damage: { [UnitType.DefensePost]: 1.3 },
     attackSpeed: 0.9,
     research: { land: 1.25 },
     techs: ["equipment", "medicine", "income"],
@@ -347,7 +355,7 @@ export const COUNTRIES: Record<CountryId, Country> = {
     name: "Türkiye",
     flag: "tr",
     gold: 0.9,
-    cost: { [UnitType.Infantry]: 0.8, [UnitType.DefensePost]: 0.8 },
+    cost: { [UnitType.DefensePost]: 0.7, [UnitType.Tank]: 0.85 },
     home: { slow: 1.2, losses: 1.1 }, // highlands
     research: { land: 1.25 },
     techs: ["equipment", "armor", "medicine"],

@@ -74,8 +74,6 @@ const OWN_BUILD_CUE: Partial<Record<UnitType, SoundEffect>> = {
   [UnitType.Destroyer]: "build-warship",
   [UnitType.Submarine]: "build-submarine",
   [UnitType.Tank]: "build-tank",
-  [UnitType.Infantry]: "build-infantry",
-  [UnitType.Artillery]: "build-artillery",
   [UnitType.ReconDrone]: "drone-launch",
   [UnitType.CombatDrone]: "drone-launch",
   [UnitType.Fighter]: "plane-launch",

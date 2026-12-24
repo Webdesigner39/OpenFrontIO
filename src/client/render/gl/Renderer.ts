@@ -39,7 +39,10 @@ import { BorderComputePass } from "./passes/BorderComputePass";
 import { BorderStampPass } from "./passes/BorderStampPass";
 import { CoordinateGridPass } from "./passes/CoordinateGridPass";
 import { CrosshairPass } from "./passes/CrosshairPass";
-import { DefenseCoveragePass } from "./passes/DefenseCoveragePass";
+import {
+  DefenseCoveragePass,
+  type TrenchStamp,
+} from "./passes/DefenseCoveragePass";
 import { FalloutBloomPass } from "./passes/FalloutBloomPass";
 import { FalloutLightPass } from "./passes/FalloutLightPass";
 import { FxPass } from "./passes/fx-pass";
@@ -986,14 +989,20 @@ export class GPURenderer {
     this.structureLevelPass.updateStructures(units);
     this.samRadiusPass.updateStructures(units);
     this.unitPass.setStructures(units);
-    const posts: { x: number; y: number; ownerID: number }[] = [];
+    const posts: TrenchStamp[] = [];
     const w = this.mapW;
     for (const u of units.values()) {
       if (u.unitType === "Defense Post" && !u.underConstruction && u.isActive) {
+        const x = u.pos % w;
+        const y = (u.pos - x) / w;
+        const end = u.targetTile ?? u.pos;
+        const endX = end % w;
         posts.push({
-          x: u.pos % w,
-          y: (u.pos - (u.pos % w)) / w,
+          x,
+          y,
           ownerID: u.ownerID,
+          halfX: endX - x,
+          halfY: (end - endX) / w - y,
         });
       }
     }

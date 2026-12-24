@@ -194,26 +194,24 @@
   },
   "build_menu": {
     "desc": {
-      "artillery": "Wird in deiner nächsten Fabrik gebaut. Große Reichweite. Deine Truppenangriffe in Reichweite verlieren 30 % weniger Truppen. Schlägt Panzer, verliert gegen Infanterie.",
       "atom_bomb": "Kleine Explosion",
-      "city": "Erhöht die Bevölkerungsgrenze",
-      "defense_post": "Erhöht die Verteidigung der umliegenden Grenzen",
-      "destroyer": "Wird in deinem nächsten Hafen gebaut. Schnelles Geleitschiff: das einzige Schiff, das U-Boote ortet, und stark gegen sie und Transportschiffe. Verliert gegen Kriegsschiffe.",
+      "city": "Jede Stufe erhöht deine Höchsttruppen um 25.000 und bringt Forschungspunkte.",
+      "defense_post": "Klicke dorthin, wo die Mitte liegen soll: Der Graben hat eine feste Länge und legt sich von selbst quer zur Front. Angriffe über ihn sind 3-mal langsamer und kosten den Gegner 5-mal so viele Truppen, feindliche Panzer bleiben fast stecken. Ab Stufe 2 schießen Geschütze auf Panzer. Verloren, wenn der Gegner die Mitte erobert.",
+      "destroyer": "Schutz auf See. Findet und jagt U-Boote, versenkt Truppenschiffe und schießt auf Flugzeuge. Verliert gegen Kriegsschiffe.",
       "factory": "Baut Eisenbahnen und schickt Züge auf die Strecke",
       "hydrogen_bomb": "Große Explosion",
-      "infantry": "Wird in deiner nächsten Stadt ausgebildet. Billig und langsam. Steht sie still, gräbt sie sich ein und bremst Angriffe in der Nähe. Schlägt Artillerie, verliert gegen Panzer.",
       "mirv": "Riesige Explosion, trifft nur ausgewählten Spieler",
       "missile_silo": "Ermöglicht den Einsatz von Atomraketen",
       "port": "Sendet Handelsschiffe, um Gold zu generieren",
       "sam_launcher": "Verteidigt gegen eingehende Atomraketen und schießt auf feindliche Flugzeuge",
-      "submarine": "Wird in deinem nächsten Hafen gebaut. Für Gegner unsichtbar, bis einer ihrer Zerstörer nah herankommt. Schwere Torpedos gegen Kriegs- und Transportschiffe.",
-      "tank": "Wird in deiner nächsten Fabrik gebaut. Fährt über Land und erobert es. Truppenangriffe in seiner Nähe kommen etwa 1,5-mal so schnell voran. Schlägt Infanterie.",
-      "warship": "Erobert Handelsschiffe, zerstört Schiffe und Boote",
+      "submarine": "Zum Auflauern. Unsichtbar, bis ein Zerstörer oder eine Aufklärungsdrohne nah herankommt. Schwere Torpedos gegen Kriegs- und Truppenschiffe.",
+      "tank": "Zum Durchbrechen. Kommt aus deiner nächsten Fabrik, erobert Land im Fahren und kämpft am Ziel von selbst weiter. Truppenangriffe in der Nähe sind 1,5-mal so schnell und verlieren 15 % weniger Truppen. Schützengräben halten ihn auf.",
+      "warship": "Stärkstes Schiff. Kapert feindliche Handelsschiffe und versenkt Schiffe. Mehr eigene Schiffe als der Gegner vor seinem Hafen: Der Hafen ist blockiert. Vorsicht vor U-Booten.",
       "university": "Bringt Forschungspunkte. Bis zu 5 Stufen zählen.",
       "airfield": "Baut, repariert und belädt Flugzeuge. Platz für 4 Flugzeuge je Stufe.",
-      "recon_drone": "Startet auf deinem nächsten Flugplatz. Unbewaffneter Späher: entdeckt feindliche U-Boote und Tarnkappenbomber. Truppenangriffe in der Nähe verlieren 10 % weniger Truppen.",
-      "fighter": "Startet auf deinem nächsten Flugplatz. Kreist dort, wo du ihn hinschickst, und schießt feindliche Flugzeuge ab. Trifft nichts am Boden.",
-      "combat_drone": "Startet auf deinem nächsten Flugplatz. Jagt Panzer, Artillerie und Schiffe. Truppenangriffe in der Nähe sind etwa 18 % schneller und verlieren 20 % weniger Truppen.",
+      "recon_drone": "Zum Aufklären. Unbewaffnet, findet feindliche U-Boote und Tarnkappenbomber. Truppenangriffe in der Nähe verlieren 10 % weniger Truppen.",
+      "fighter": "Schutz vor Flugzeugen. Kreist dort, wo du ihn hinschickst, und schießt feindliche Flugzeuge ab. Trifft nichts am Boden.",
+      "combat_drone": "Gegen Panzer und Schiffe. Kreist über der Front; Truppenangriffe in der Nähe sind etwa 18 % schneller und verlieren 20 % weniger Truppen.",
       "bomber": "Klicke auf ein feindliches Gebäude: Er fliegt hin, wirft seine Bombe (Gebäude verliert eine Stufe, Einheiten ringsum werden getroffen) und lädt zu Hause 45 Sekunden nach. Vorsicht vor Flugabwehr und Jägern."
     },
     "not_enough_money": "Nicht genug Geld",
@@ -248,7 +246,7 @@
     },
     "defend": {
       "ally": "[P1] ist mein Verbündeter!",
-      "build_posts": "Baue Verteidigungsposten!",
+      "build_posts": "Baue Schützengräben!",
       "defend": "Verteidige [P1]!",
       "defend_from": "Verteidige gegen [P1]!",
       "dont_attack": "Greife [P1] nicht an!",
@@ -1881,7 +1879,7 @@
     "ranked_ffa": "FFA",
     "solo": "Solo",
     "stats_cities_per_game": "Gebaute Städte",
-    "stats_defense_posts_per_game": "Abwehranlagen gebaut",
+    "stats_defense_posts_per_game": "Schützengräben gebaut",
     "stats_factories_per_game": "Fabriken gebaut",
     "stats_group_buildings": "Gebäude",
     "stats_group_combat": "Kämpfe",
@@ -2465,7 +2463,7 @@
       "attack_ratio": "Der Angriffs‑Ratio‑Balken legt fest, wie viele deiner Truppen bei jedem Angriff ausgesendet werden. Ziehe den Schieberegler, um ihn anzupassen.",
       "attack_wilderness": "Der pulsierende Ring markiert dein Territorium. Klicke auf das unbeanspruchte Land daneben, um anzugreifen und dich auszubreiten.",
       "buy_city": "Du kannst dir eine Stadt leisten! Drücke {key} (oder klicke auf das Stadt‑Symbol unter dem Kontrollpanel) und klicke dann auf dein Territorium, um sie zu platzieren. Städte erhöhen deine maximale Truppenanzahl.",
-      "buy_defense_post": "Baue jetzt einen Verteidigungsposten: Drücke {key} und klicke dann auf dein Territorium in Grenznähe. Angriffe auf das umliegende Land werden dadurch deutlich verlangsamt und kosten den Gegner viel mehr Truppen.",
+      "buy_defense_post": "Baue jetzt einen Schützengraben: Drücke {key} und klicke dann auf dein Territorium in Grenznähe. Er legt sich quer zur Front. Angriffe über ihn werden deutlich langsamer und kosten den Gegner viel mehr Truppen.",
       "buy_factory": "Baue jetzt eine Fabrik: Drücke {key} und klicke dann auf dein Territorium, um sie zu platzieren.",
       "buy_port": "Als Nächstes baust du einen Hafen: Drücke {key} und klicke dann auf deine Küste, um ihn zu platzieren.",
       "buy_silo": "Zum Schluss baust du ein Raketensilo: Drücke {key} und klicke dann auf dein Territorium, um es zu platzieren. Silos starten Atombomben, Wasserstoffbomben und MIRVs.",
@@ -2493,7 +2491,7 @@
     "step_touch": {
       "attack_wilderness": "Der pulsierende Ring markiert dein Territorium. Tippe auf das unbeanspruchte Land daneben und tippe dann auf das Schwert in der Mitte des Menüs, um anzugreifen.",
       "buy_city": "Du kannst dir eine Stadt leisten! Tippe auf dein Territorium, öffne das Schraubenschlüssel‑ (Bauen‑) Menü und wähle ‚Stadt‘. Städte erhöhen deine maximale Truppenanzahl.",
-      "buy_defense_post": "Baue jetzt einen Verteidigungsposten: Tippe auf dein Territorium nahe einer Grenze, öffne das Schraubenschlüssel‑Menü und wähle ‚Verteidigungsposten‘. Angriffe auf das umliegende Land werden dadurch deutlich verlangsamt und kosten den Gegner viel mehr Truppen.",
+      "buy_defense_post": "Baue jetzt einen Schützengraben: Tippe auf dein Territorium nahe einer Grenze, öffne das Schraubenschlüssel‑Menü und wähle ‚Schützengraben‘. Angriffe über ihn werden deutlich langsamer und kosten den Gegner viel mehr Truppen.",
       "buy_factory": "Baue jetzt eine Fabrik: Tippe auf dein Gebiet, öffne das Schraubenschlüssel‑Menü und wähle ‚Fabrik‘.",
       "buy_port": "Als Nächstes baust du einen Hafen: Tippe auf deine Küste, öffne das Schraubenschlüssel‑Menü und wähle ‚Hafen‘.",
       "buy_silo": "Zum Schluss baust du ein Raketensilo: Tippe auf dein Gebiet, öffne das Schraubenschlüssel‑Menü und wähle ‚Raketensilo‘. Silos starten Atombomben, Wasserstoffbomben und MIRVs.",
@@ -2506,15 +2504,13 @@
     "title": "Tutorial"
   },
   "unit_type": {
-    "artillery": "Artillerie",
     "atom_bomb": "Atombombe",
     "boat": "Boot",
     "city": "Stadt",
-    "defense_post": "Verteidigungsposten",
+    "defense_post": "Schützengraben",
     "destroyer": "Zerstörer",
     "factory": "Fabrik",
     "hydrogen_bomb": "Wasserstoffbombe",
-    "infantry": "Infanterie",
     "mirv": "MIRV-Rakete",
     "missile_silo": "Raketensilo",
     "port": "Hafen",
@@ -2582,8 +2578,8 @@
     "build_city": "Stadt bauen",
     "build_city_desc": "Baue eine Stadt unter deinem Cursor.",
     "build_controls": "Bau-Steuerung",
-    "build_defense_post": "Verteidigungsposten bauen",
-    "build_defense_post_desc": "Baue einen Verteidigungsposten unter deinem Cursor.",
+    "build_defense_post": "Schützengraben bauen",
+    "build_defense_post_desc": "Baue einen Schützengraben unter deinem Cursor.",
     "build_factory": "Fabrik bauen",
     "build_factory_desc": "Baue eine Fabrik unter deinem Cursor.",
     "build_hydrogen_bomb": "Wasserstoffbombe bauen",
@@ -2780,7 +2776,7 @@
     "youtube_tutorial": "Brauchst du Hilfe?"
   },
   "country_mode": {
-    "description": "Echte Länder: Jeder übernimmt ein Land mit echten Grenzen, Städten und Häfen. Jedes hat eigene Stärken und Schwächen.",
+    "description": "Echte Länder: Jeder übernimmt ein Land und startet rund um seine Hauptstadt. Den Rest seines Landes muss er selbst holen. Jedes Land hat eigene Stärken und Schwächen.",
     "off": "Freier Start",
     "on": "Echte Länder",
     "pick": "Wähle dein Land",
@@ -2800,7 +2796,7 @@
     "br": {
       "name": "Brasilien",
       "strength": "Riesiges Land, 20 % mehr Einkommen, im Dschungel helfen feindliche Panzer nicht",
-      "weakness": "Langsame Angriffe, wenige Städte und am Anfang keine Fabrik"
+      "weakness": "Langsame Angriffe, am Anfang keine Fabrik"
     },
     "de": {
       "name": "Deutschland",
@@ -2809,12 +2805,12 @@
     },
     "eg": {
       "name": "Ägypten",
-      "strength": "Wüste bremst Angreifer um 35 %, 20 % mehr Handelsgold, startet auf der Weltkarte mit dem Suezkanal",
+      "strength": "Wüste bremst Angreifer um 35 %, 20 % mehr Handelsgold, liegt auf der Weltkarte am Suezkanal",
       "weakness": "20 % weniger Einkommen, durchschnittliche Armee"
     },
     "fr": {
       "name": "Frankreich",
-      "strength": "Artillerie 25 % billiger mit 20 % mehr Schaden, günstige Verteidigungsposten, Truppen wachsen schnell",
+      "strength": "Schützengräben 40 % billiger, ihre Geschütze machen 30 % mehr Schaden, Truppen wachsen schnell",
       "weakness": "Langsame Angriffe, viele Nachbarn"
     },
     "gb": {
@@ -2829,7 +2825,7 @@
     },
     "jp": {
       "name": "Japan",
-      "strength": "Baut 30 % schneller, starke Kriegsschiffe und Zerstörer, 60 % mehr Handelsgold",
+      "strength": "Baut 30 % schneller, starke Kriegsschiffe und Zerstörer, 40 % mehr Handelsgold",
       "weakness": "20 % weniger Einkommen, abhängig von seinen Häfen"
     },
     "pt": {
@@ -2839,12 +2835,12 @@
     },
     "ru": {
       "name": "Russland",
-      "strength": "Riesige Armee, Infanterie 40 % billiger, Winter bremst Angreifer um 35 %",
-      "weakness": "25 % weniger Einkommen, langsamer Bau, schwache und teure Marine"
+      "strength": "Riesiges Land, Schützengräben 30 % billiger, Winter bremst Angreifer um 35 % und kostet sie mehr Truppen",
+      "weakness": "15 % weniger Einkommen, langsamer Bau, schwache und teure Marine"
     },
     "tr": {
       "name": "Türkei",
-      "strength": "Gebirge bremst Angreifer um 20 %, Infanterie und Verteidigungsposten 20 % billiger",
+      "strength": "Gebirge bremst Angreifer um 20 %, Schützengräben 30 % und Panzer 15 % billiger",
       "weakness": "10 % weniger Einkommen, Grenzen auf drei Seiten"
     },
     "us": {
@@ -2882,7 +2878,7 @@
     },
     "tech": {
       "airDefense": {
-        "desc": "Du kannst Jäger bauen. Verteidigungsposten schießen auf Flugzeuge; Flugabwehr ist 35 % billiger und doppelt so schnell gebaut.",
+        "desc": "Du kannst Jäger bauen. Schützengräben schießen auf Flugzeuge; Flugabwehr ist 35 % billiger und doppelt so schnell gebaut.",
         "name": "Flugabwehr"
       },
       "armor": {
@@ -2902,7 +2898,7 @@
         "name": "Flugzeugträger"
       },
       "combatDrones": {
-        "desc": "Du kannst Kampfdrohnen bauen: Jäger auf Panzer, Artillerie und Schiffe.",
+        "desc": "Du kannst Kampfdrohnen bauen: Jäger auf Panzer und Schiffe.",
         "name": "Kampfdrohnen"
       },
       "destroyerFleet": {
@@ -2918,11 +2914,11 @@
         "name": "Bildung"
       },
       "eliteInfantry": {
-        "desc": "Infanterie macht 50 % mehr Schaden und nimmt 35 % weniger.",
-        "name": "Elite-Infanterie"
+        "desc": "Deine Schützengräben wirken 30 % stärker.",
+        "name": "Befestigte Gräben"
       },
       "equipment": {
-        "desc": "Deine Angriffe verlieren 5 % weniger Truppen; Panzer, Infanterie und Artillerie machen 10 % mehr Schaden.",
+        "desc": "Deine Angriffe verlieren 5 % weniger Truppen; Panzer und Grabengeschütze machen 10 % mehr Schaden.",
         "name": "Bessere Ausrüstung"
       },
       "espionage": {
@@ -2930,7 +2926,7 @@
         "name": "Spionage"
       },
       "factories": {
-        "desc": "Fabriken sind 25 % billiger und 30 % schneller gebaut; Panzer und Artillerie kosten 15 % weniger.",
+        "desc": "Fabriken sind 25 % billiger und 30 % schneller gebaut; Panzer kosten 15 % weniger.",
         "name": "Fabrik-Ausbau"
       },
       "fasterShips": {
@@ -2946,7 +2942,7 @@
         "name": "Mehr Einkommen"
       },
       "landingCraft": {
-        "desc": "Panzer, Infanterie und Artillerie können von deinen Häfen übers Meer fahren. Zwei Transportschiffe mehr gleichzeitig.",
+        "desc": "Panzer können von deinen Häfen übers Meer fahren. Zwei Transportschiffe mehr gleichzeitig.",
         "name": "Landungsschiffe"
       },
       "medicine": {
@@ -2974,8 +2970,8 @@
         "name": "Aufklärungsdrohnen"
       },
       "rocketArtillery": {
-        "desc": "Artillerie schießt 35 % weiter und macht 30 % mehr Schaden.",
-        "name": "Raketenartillerie"
+        "desc": "Die Geschütze deiner Schützengräben schießen 35 % weiter und machen 50 % mehr Schaden.",
+        "name": "Panzerabwehrgeschütze"
       },
       "rocketry": {
         "desc": "Du kannst Raketensilos und Atombomben bauen.",
@@ -2986,7 +2982,7 @@
         "name": "Seeminen"
       },
       "stealthBombers": {
-        "desc": "Bomber sind unsichtbar, bis sie direkt vor einem Flugplatz, Jäger oder einer Flugabwehr sind. Bomben kosten 2 Gebäudestufen und treffen 50 % härter; feindliche Verteidigungsposten wirken gegen deine Angriffe nur halb.",
+        "desc": "Bomber sind unsichtbar, bis sie direkt vor einem Flugplatz, Jäger oder einer Flugabwehr sind. Bomben kosten 2 Gebäudestufen und treffen 50 % härter; feindliche Schützengräben wirken gegen deine Angriffe nur halb.",
         "name": "Tarnkappenbomber"
       },
       "submarines": {
@@ -3031,7 +3027,7 @@
       "name": "Panamakanal"
     },
     "ruhr": {
-      "effect": "Panzer und Artillerie kosten {cost} % weniger.",
+      "effect": "Panzer kosten {cost} % weniger.",
       "name": "Ruhrgebiet"
     },
     "siliconValley": {

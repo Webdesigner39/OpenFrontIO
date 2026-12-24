@@ -69,13 +69,13 @@ describe("PlayerImpl", () => {
     expect(preview.overlappingRailroads).toEqual([]);
   });
 
-  test("DefensePost cannot be upgraded", () => {
+  test("A trench can be upgraded", () => {
     player.buildUnit(UnitType.DefensePost, game.ref(0, 0), {});
     const buDefensePost = player
       .buildableUnits(game.ref(0, 0))
       .find((bu) => bu.type === UnitType.DefensePost);
     expect(buDefensePost).toBeDefined();
-    expect(buDefensePost!.canUpgrade).toBeFalsy();
+    expect(buDefensePost!.canUpgrade).toBeTruthy();
   });
 
   test("City can be upgraded from another city", () => {

@@ -143,10 +143,7 @@ export function highlightTypesForUnit(
     case UnitType.Submarine:
       return [UnitType.Port];
     case UnitType.Tank:
-    case UnitType.Artillery:
       return [UnitType.Factory];
-    case UnitType.Infantry:
-      return [UnitType.City];
     case UnitType.ReconDrone:
     case UnitType.Fighter:
     case UnitType.CombatDrone:

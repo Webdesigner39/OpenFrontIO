@@ -110,7 +110,10 @@ export interface UnitParamsMap {
 
   [UnitType.MissileSilo]: Record<string, never>;
 
-  [UnitType.DefensePost]: Record<string, never>;
+  // A trench: one of its two ends (engine-lib/game/Trenches.ts).
+  [UnitType.DefensePost]: {
+    targetTile?: TileRef;
+  };
 
   [UnitType.SAMLauncher]: Record<string, never>;
 
@@ -121,14 +124,8 @@ export interface UnitParamsMap {
   [UnitType.Airfield]: Record<string, never>;
 
   // Lenno War ground units: where a new one drives once built (the tile the
-  // player clicked); it starts at its nearest factory or city.
+  // player clicked); it starts at its nearest factory.
   [UnitType.Tank]: {
-    targetTile?: TileRef;
-  };
-  [UnitType.Infantry]: {
-    targetTile?: TileRef;
-  };
-  [UnitType.Artillery]: {
     targetTile?: TileRef;
   };
 

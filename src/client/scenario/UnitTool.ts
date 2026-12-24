@@ -7,6 +7,7 @@
  */
 
 import { UnitType } from "@openfront/engine-api/game/GameTypes";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import type { Edit } from "./DocumentEditor";
 import {
   isShore,
@@ -62,8 +63,10 @@ export function unitClick(
       type,
       tile,
       nation: doc.nations[owner - 1].id,
-      // A defense post has no levels.
-      level: type === UnitType.DefensePost ? 1 : level,
+      level:
+        type === UnitType.DefensePost
+          ? Math.min(level, TRENCH.maxLevel)
+          : level,
     },
   };
 }

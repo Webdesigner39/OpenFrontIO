@@ -242,7 +242,7 @@ export class MoveWarshipIntentEvent implements GameEvent {
   ) {}
 }
 
-// Lenno War: send ground units (tanks, infantry, artillery) to a land tile.
+// Lenno War: send ground units (tanks) to a land tile.
 export class MoveGroundUnitsIntentEvent implements GameEvent {
   constructor(
     public readonly unitIds: number[],

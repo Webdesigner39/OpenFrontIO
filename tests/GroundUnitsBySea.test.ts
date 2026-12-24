@@ -61,11 +61,7 @@ function ownEngland(): Unit {
   throw new Error("no reachable shore in England");
 }
 
-function place(
-  owner: Player,
-  type: UnitType.Tank | UnitType.Infantry,
-  at: TileRef,
-): Unit {
+function place(owner: Player, type: UnitType.Tank, at: TileRef): Unit {
   const unit = owner.buildUnit(type, at, {});
   game.addExecution(new GroundUnitExecution(unit));
   return unit;
@@ -129,7 +125,7 @@ describe("Ground units by sea", () => {
 
   test("at sea it is a target: enemy ships shoot the troop ship", () => {
     ownEngland();
-    const inf = place(red, UnitType.Infantry, ref(ENGLAND));
+    const inf = place(red, UnitType.Tank, ref(ENGLAND));
     game.addExecution(
       new MoveGroundUnitsExecution(red, [inf.id()], ref(FRANCE)),
     );

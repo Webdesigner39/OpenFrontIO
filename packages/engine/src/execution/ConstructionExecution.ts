@@ -31,6 +31,7 @@ import { NukeExecution } from "./NukeExecution";
 import { PortExecution } from "./PortExecution";
 import { SAMLauncherExecution } from "./SAMLauncherExecution";
 import { UniversityExecution } from "./UniversityExecution";
+import { digTrench } from "./utils/Trench";
 import { WarshipExecution } from "./WarshipExecution";
 
 /**
@@ -117,6 +118,9 @@ export class ConstructionExecution implements Execution {
         spawnTile,
         {},
       );
+      if (this.constructionType === UnitType.DefensePost) {
+        digTrench(this.mg, this.structure);
+      }
       const duration = this.mg
         .config()
         .constructionTicks(this.constructionType, this.player);
@@ -207,10 +211,7 @@ export class ConstructionExecution implements Execution {
         );
         break;
       case UnitType.Tank:
-      case UnitType.Infantry:
-      case UnitType.Artillery:
-        // Built at the nearest factory or city, then drives to the clicked
-        // tile.
+        // Built at the nearest factory, then drives to the clicked tile.
         this.mg.addExecution(
           new GroundUnitExecution({
             type: this.constructionType,

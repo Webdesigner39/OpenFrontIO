@@ -99,7 +99,7 @@ describe("Building and steering", () => {
       const { baseCost, maxCost } = navalUnitStats(type);
       const cost = g.unitInfo(type).cost;
       expect(cost(g, p)).toBe(BigInt(baseCost));
-      expect(cost(g, p, 1)).toBe(BigInt(2 * baseCost));
+      expect(cost(g, p, 1)).toBe(BigInt(1.5 * baseCost));
       expect(cost(g, p, 100)).toBe(BigInt(maxCost));
     }
   });

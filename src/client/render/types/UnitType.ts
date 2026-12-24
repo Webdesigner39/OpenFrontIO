@@ -23,8 +23,6 @@ export const UT_MIRV_WARHEAD = "MIRV Warhead" as const;
 export const UT_TRAIN = "Train" as const;
 // Lenno War ground unit.
 export const UT_TANK = "Tank" as const;
-export const UT_INFANTRY = "Infantry" as const;
-export const UT_ARTILLERY = "Artillery" as const;
 export const UT_DESTROYER = "Destroyer" as const;
 export const UT_SUBMARINE = "Submarine" as const;
 export const UT_RECON_DRONE = "Recon Drone" as const;
@@ -124,8 +122,6 @@ export const ALL_UNIT_TYPES = [
   UT_AIRFIELD,
   UT_TRAIN,
   UT_TANK,
-  UT_INFANTRY,
-  UT_ARTILLERY,
   UT_DESTROYER,
   UT_SUBMARINE,
   UT_RECON_DRONE,

@@ -5,11 +5,16 @@ import {
   PlayerType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
-import { GroundUnitType } from "@openfront/engine-lib/configuration/GroundUnits";
-import { assertNever } from "@openfront/engine-lib/Util";
-import { Game, Player } from "../../game/Game";
+import {
+  GROUND_REPAIR,
+  groundUnitStats,
+  TANK_PUSH,
+} from "@openfront/engine-lib/configuration/GroundUnits";
+import { assertNever, findClosestBy } from "@openfront/engine-lib/Util";
+import { Game, Player, Unit } from "../../game/Game";
 import { ConstructionExecution } from "../ConstructionExecution";
 import { MoveGroundUnitsExecution } from "../MoveGroundUnitsExecution";
+import { UpgradeStructureExecution } from "../UpgradeStructureExecution";
 
 /** Ground units a nation keeps at most, by difficulty. */
 function maxGroundUnits(difficulty: Difficulty): number {
@@ -31,10 +36,11 @@ function maxGroundUnits(difficulty: Difficulty): number {
 const BORDER_SAMPLES = 200;
 
 /**
- * Lenno War: how nations use ground units. A nation at war (its biggest
- * incoming attack, else its biggest outgoing one, against a human or nation)
- * builds the counter to what the enemy fields and sends its units to the
- * front. At peace it neither builds nor moves, so infantry stays dug in.
+ * Lenno War: how nations use tanks. A nation at war (its biggest incoming
+ * attack, else its biggest outgoing one, against a human or nation) builds
+ * tanks and sends them to the front, where they fight on by themselves; a
+ * battered one goes home for repairs. Against enemy tanks it gives its
+ * trenches guns. At peace it does nothing.
  *
  * Runs once per nation attack tick. Holds no state and draws no random
  * numbers, so nation snapshots stay as they are.
@@ -44,24 +50,52 @@ export function commandGroundUnits(mg: Game, nation: Player): void {
   const enemy = currentEnemy(nation);
   if (enemy === null) return;
   const units = nation.units(GroundUnits.types);
-  buildCounter(mg, nation, enemy, units.length);
+  if (!armTrench(mg, nation, enemy)) buildTank(mg, nation, enemy, units.length);
 
-  const idle = units.filter((u) => u.targetTile() === undefined);
-  if (idle.length === 0) return;
-  // Dug-in infantry stays while the enemy is the one attacking.
-  const defending = nation.incomingAttacks().length > 0;
-  for (const unit of idle) {
-    const front = nearestBorderTile(mg, enemy, unit.tile());
-    if (front === null) continue;
+  for (const unit of units) {
+    if (unit.targetTile() !== undefined) continue;
+    const { maxHealth, builtAt } = groundUnitStats(UnitType.Tank);
+    const near = (tile: TileRef, range: number) =>
+      mg.manhattanDist(tile, unit.tile()) <= range;
+    if (unit.health() < maxHealth * TANK_PUSH.minHealth) {
+      const home = findClosestBy(nation.units(builtAt), (s) =>
+        mg.manhattanDist(s.tile(), unit.tile()),
+      );
+      if (home !== null && !near(home.tile(), GROUND_REPAIR.range / 2)) {
+        send(mg, nation, unit, home.tile());
+      }
+      continue;
+    }
+    // Under repair: wait until it is mostly whole again.
     if (
-      defending &&
-      unit.type() === UnitType.Infantry &&
-      mg.manhattanDist(front, unit.tile()) <= 12
+      unit.health() < maxHealth * 0.8 &&
+      nation.units(builtAt).some((s) => near(s.tile(), GROUND_REPAIR.range))
     ) {
       continue;
     }
-    mg.addExecution(new MoveGroundUnitsExecution(nation, [unit.id()], front));
+    const front = nearestBorderTile(mg, enemy, unit.tile());
+    if (front !== null) send(mg, nation, unit, front);
   }
+}
+
+function send(mg: Game, nation: Player, unit: Unit, to: TileRef): void {
+  mg.addExecution(new MoveGroundUnitsExecution(nation, [unit.id()], to));
+}
+
+/** Guns for the trench closest to the enemy's tanks. True if ordered. */
+function armTrench(mg: Game, nation: Player, enemy: Player): boolean {
+  const tank = enemy.units(UnitType.Tank)[0];
+  if (tank === undefined || !canSpend(mg, nation, UnitType.DefensePost)) {
+    return false;
+  }
+  const trench = findClosestBy(
+    nation.units(UnitType.DefensePost),
+    (t) => mg.manhattanDist(t.tile(), tank.tile()),
+    (t) => t.level() === 1 && nation.canUpgradeUnit(t),
+  );
+  if (trench === null) return false;
+  mg.addExecution(new UpgradeStructureExecution(nation, trench.id()));
+  return true;
 }
 
 /** Whom a nation is at war with: its biggest attacker, else its biggest target. */
@@ -87,40 +121,27 @@ export function currentEnemy(nation: Player): Player | null {
   return best;
 }
 
-function buildCounter(
+/** Whether it can buy one and keep half as much again for buildings. */
+function canSpend(mg: Game, nation: Player, type: UnitType): boolean {
+  if (mg.config().isUnitUnavailable(type, nation)) return false;
+  return nation.gold() * 2n >= mg.unitInfo(type).cost(mg, nation) * 3n;
+}
+
+function buildTank(
   mg: Game,
   nation: Player,
   enemy: Player,
   owned: number,
 ): void {
-  const config = mg.config();
-  if (owned >= maxGroundUnits(config.gameConfig().difficulty)) return;
-  const count = (type: UnitType) => enemy.unitCount(type);
-  // What beats the enemy's most common ground unit; a tank if it has none.
-  const tanks = count(UnitType.Tank);
-  const infantry = count(UnitType.Infantry);
-  const artillery = count(UnitType.Artillery);
-  let first: GroundUnitType = UnitType.Tank;
-  if (tanks > 0 && tanks >= infantry && tanks >= artillery) {
-    first = UnitType.Artillery;
-  } else if (artillery > 0 && artillery >= infantry) {
-    first = UnitType.Infantry;
-  }
-  // Without a factory (or the gold) infantry is what it can raise.
-  for (const type of new Set<GroundUnitType>([first, UnitType.Infantry])) {
-    if (config.isUnitUnavailable(type, nation)) continue;
-    const cost = mg.unitInfo(type).cost(mg, nation);
-    // Keep half as much again, so units don't eat the building budget.
-    if (nation.gold() * 2n < cost * 3n) continue;
-    const site = nation
-      .units(type === UnitType.Infantry ? UnitType.City : UnitType.Factory)
-      .find((s) => !s.isUnderConstruction());
-    if (site === undefined) continue;
-    const front = nearestBorderTile(mg, enemy, site.tile());
-    if (front === null || nation.canBuild(type, front) === false) continue;
-    mg.addExecution(new ConstructionExecution(nation, type, front));
-    return;
-  }
+  if (owned >= maxGroundUnits(mg.config().gameConfig().difficulty)) return;
+  if (!canSpend(mg, nation, UnitType.Tank)) return;
+  const site = nation
+    .units(groundUnitStats(UnitType.Tank).builtAt)
+    .find((s) => !s.isUnderConstruction());
+  if (site === undefined) return;
+  const front = nearestBorderTile(mg, enemy, site.tile());
+  if (front === null || nation.canBuild(UnitType.Tank, front) === false) return;
+  mg.addExecution(new ConstructionExecution(nation, UnitType.Tank, front));
 }
 
 /** The enemy border tile closest to `from`, among an even sample of them. */

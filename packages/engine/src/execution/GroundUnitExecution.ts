@@ -6,7 +6,9 @@ import {
   groundUnitStats,
   GroundUnitType,
   SEA_TICKS_PER_TILE,
+  TANK_PUSH,
 } from "@openfront/engine-lib/configuration/GroundUnits";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 
 // How many of the owner's ports (nearest first) are tried as a place to take
 // ship, each costing a land path search.
@@ -36,6 +38,7 @@ import type {
 } from "../snapshot/SnapshotContext";
 import { ShellExecution } from "./ShellExecution";
 import { movesThisTick } from "./utils/TravelSpeed";
+import { inEnemyTrench } from "./utils/Trench";
 
 // Units a ground unit can shoot at.
 const TARGET_TYPES: UnitType[] = [
@@ -53,9 +56,9 @@ export interface GroundUnitOrder {
 }
 
 /**
- * Lenno War ground unit (tank, infantry, artillery): drives over land to its
- * target tile, takes the land it passes if its type does (see GroundUnits.ts
- * for the rules and all numbers) and shoots enemy units in range.
+ * Lenno War ground unit (tank): drives over land to its target tile, takes
+ * the land it passes, fights on where it was sent and shoots enemy units in
+ * range (GroundUnits.ts has the rules and all numbers).
  * MoveGroundUnitsExecution changes its target tile; this execution notices
  * and plans a new route.
  *
@@ -81,6 +84,11 @@ export class GroundUnitExecution implements Execution {
   private seaPath: WaterPathFinder | undefined;
   /** The target it last took ship for, so it ferries only once per order. */
   private ferriedTo: TileRef | undefined;
+  /** Where its owner last sent it, and whose land that was. */
+  private post: TileRef | undefined;
+  private foe: Player | undefined;
+  /** The target it chose itself while pushing on; not an order. */
+  private pushTarget: TileRef | undefined;
 
   constructor(private input: GroundUnitOrder | Unit) {}
 
@@ -116,7 +124,10 @@ export class GroundUnitExecution implements Execution {
       return;
     }
     if (this.leg !== "sea") {
-      if (ticks % 10 === 0) this.repair();
+      if (ticks % 10 === 0) {
+        this.repair();
+        this.pushOn();
+      }
       this.fight(ticks);
     }
     const speed = this.techs().speed[this.type] ?? 1;
@@ -150,6 +161,58 @@ export class GroundUnitExecution implements Execution {
     }
   }
 
+  /** Resting at the front, picks the nearest enemy land and drives at it. */
+  private pushOn(): void {
+    const mg = this.mg!;
+    const unit = this.unit!;
+    if (unit.targetTile() !== undefined || this.post === undefined) return;
+    if (
+      unit.health() <
+      groundUnitStats(this.type).maxHealth * TANK_PUSH.minHealth
+    ) {
+      return;
+    }
+    const owner = unit.owner();
+    const foes = new Set<Player>();
+    if (this.foe !== undefined) foes.add(this.foe);
+    for (const attack of owner.outgoingAttacks()) {
+      const target = attack.target();
+      if (target.isPlayer()) foes.add(target);
+    }
+    for (const foe of [...foes]) {
+      if (!foe.isAlive() || !owner.canAttackPlayer(foe, true)) foes.delete(foe);
+    }
+    if (foes.size === 0) return;
+    const { range, leash } = TANK_PUSH;
+    const cx = mg.x(unit.tile());
+    const cy = mg.y(unit.tile());
+    let best: TileRef | undefined;
+    let bestDist = range * range + 1;
+    for (let dy = -range; dy <= range; dy++) {
+      for (let dx = -range; dx <= range; dx++) {
+        const dist = dx * dx + dy * dy;
+        if (dist >= bestDist || !mg.isValidCoord(cx + dx, cy + dy)) continue;
+        const tile = mg.ref(cx + dx, cy + dy);
+        if (!mg.isLand(tile) || mg.isImpassable(tile)) continue;
+        const holder = mg.owner(tile);
+        if (!holder.isPlayer() || !foes.has(holder as Player)) continue;
+        if (mg.euclideanDistSquared(tile, this.post) > leash * leash) continue;
+        best = tile;
+        bestDist = dist;
+      }
+    }
+    // Only by land: a push never takes ship.
+    if (
+      best === undefined ||
+      sharedLandChain(mg).findPath(unit.tile(), best) === null
+    ) {
+      return;
+    }
+    this.pushTarget = best;
+    unit.setTargetTile(best);
+    unit.touch();
+  }
+
   private arrive(): void {
     this.unit!.setTargetTile(undefined);
     this.unit!.touch(); // clients show where units are headed
@@ -167,6 +230,7 @@ export class GroundUnitExecution implements Execution {
       return false;
     }
     if (target !== this.pathTarget) {
+      if (target !== this.pushTarget) this.takeOrder(target);
       this.plan(target);
       if (unit.targetTile() === undefined) return false;
     }
@@ -187,13 +251,25 @@ export class GroundUnitExecution implements Execution {
     const next = this.path.shift();
     if (next !== undefined) {
       unit.move(next);
-      this.moveCooldown = groundUnitStats(this.type).ticksPerTile - 1;
+      const slow = inEnemyTrench(mg, next, unit.owner()) ? TRENCH.tankSlow : 1;
+      this.moveCooldown = groundUnitStats(this.type).ticksPerTile * slow - 1;
     }
     if (this.path.length === 0) {
       if (this.leg === "toPort") this.embark();
       else this.arrive();
     }
     return next !== undefined;
+  }
+
+  private takeOrder(target: TileRef): void {
+    const mg = this.mg!;
+    this.pushTarget = undefined;
+    this.post = target;
+    const holder = mg.isValidRef(target) ? mg.owner(target) : undefined;
+    this.foe =
+      holder?.isPlayer() === true && holder !== this.unit!.owner()
+        ? (holder as Player)
+        : undefined;
   }
 
   /**
@@ -323,11 +399,12 @@ export class GroundUnitExecution implements Execution {
    */
   private capture(): void {
     const stats = groundUnitStats(this.type);
-    if (!stats.takesLand) return;
     const mg = this.mg!;
     const unit = this.unit!;
     const owner = unit.owner();
-    const armor = this.techs().damageTaken[this.type] ?? 1;
+    const armor =
+      (this.techs().damageTaken[this.type] ?? 1) *
+      (inEnemyTrench(mg, unit.tile(), owner) ? TRENCH.tankDamage : 1);
     const r = stats.captureRadius;
     const cx = mg.x(unit.tile());
     const cy = mg.y(unit.tile());
@@ -351,7 +428,9 @@ export class GroundUnitExecution implements Execution {
           defender.removeTroops(Math.floor(troopsPerTile));
           const damage = Math.max(
             1,
-            Math.round(troopsPerTile * stats.damagePerDefenderTroop * armor),
+            Math.round(
+              Math.max(1, troopsPerTile * stats.damagePerDefenderTroop) * armor,
+            ),
           );
           unit.modifyHealth(-damage, defender);
           // Defended land can finish the unit: modifyHealth then removes it,
@@ -425,6 +504,9 @@ export class GroundUnitExecution implements Execution {
       seaPath:
         this.seaPath === undefined ? null : waterPathFinderState(this.seaPath),
       ferriedTo: this.ferriedTo,
+      post: this.post,
+      foe: this.foe === undefined ? null : w.player(this.foe),
+      pushTarget: this.pushTarget,
     });
   }
 
@@ -450,6 +532,9 @@ export class GroundUnitExecution implements Execution {
         ? undefined
         : restoreWaterPathFinder(r.game, s.seaPath);
     this.ferriedTo = s.ferriedTo;
+    this.post = s.post;
+    if (s.foe !== null) this.foe = r.player(s.foe);
+    this.pushTarget = s.pushTarget;
   }
 }
 
@@ -474,12 +559,16 @@ const GroundUnitExecutionStateSchema = z.object({
   landing: zTile().optional(),
   seaPath: WaterPathFinderSchema.nullable(),
   ferriedTo: zTile().optional(),
+  post: zTile().optional(),
+  foe: zPlayerRef().nullable(),
+  pushTarget: zTile().optional(),
 });
 type GroundUnitExecutionState = z.infer<typeof GroundUnitExecutionStateSchema>;
 
 export const GroundUnitExecutionSnapshot = execSnapshotType({
   name: "GroundUnit",
-  version: 1,
+  version: 2,
+  migrations: { 1: (d) => ({ ...(d as object), foe: null }) },
   schema: GroundUnitExecutionStateSchema,
   cls: () => GroundUnitExecution,
 });

@@ -9,25 +9,17 @@ import { Game, Player, Unit } from "../../game/Game";
 /** Which kinds of support can matter for an attack; worked out once a tick. */
 export interface SupportFlags {
   tank: boolean;
-  artillery: boolean;
-  infantry: boolean;
   recon: boolean;
   combatDrone: boolean;
 }
 
 /**
- * Whether attacker or defender own any supporting unit at all, or null when
- * neither does. Most attacks have none, and this spares them a unit search on
+ * Which supporting units the attacker owns, or null when it has none. Most attacks have none, and this spares them a unit search on
  * every tile they take.
  */
-export function supportFlags(
-  attacker: Player,
-  defender: Player,
-): SupportFlags | null {
+export function supportFlags(attacker: Player): SupportFlags | null {
   const flags = {
     tank: attacker.unitCount(UnitType.Tank) > 0,
-    artillery: attacker.unitCount(UnitType.Artillery) > 0,
-    infantry: defender.unitCount(UnitType.Infantry) > 0,
     recon: attacker.unitCount(UnitType.ReconDrone) > 0,
     combatDrone: attacker.unitCount(UnitType.CombatDrone) > 0,
   };
@@ -36,18 +28,16 @@ export function supportFlags(
 
 // A unit on a troop ship supports nobody.
 const ashore = (u: Unit) => u.isLoaded() !== true;
-const dugIn = (u: Unit) => ashore(u) && u.targetTile() === undefined;
 
 /**
  * Lenno War combined arms: what the ground units and planes around `tile`
- * do to an attack on it (numbers in FRONT_SUPPORT and AIR_SUPPORT). Kinds add up, several
- * units of one kind do not.
+ * do to an attack on it (numbers in FRONT_SUPPORT and AIR_SUPPORT). Kinds add
+ * up, several units of one kind do not.
  */
 export function frontSupport(
   mg: Game,
   tile: TileRef,
   attacker: Player,
-  defender: Player,
   flags: SupportFlags,
 ): { cost: number; loss: number } {
   let cost = 1;
@@ -56,36 +46,20 @@ export function frontSupport(
     cost *= rule.cost;
     loss *= rule.loss;
   };
-  const near = (
-    type: UnitType,
-    range: number,
-    owner: Player,
-    ready: (u: Unit) => boolean,
-  ) => mg.anyUnitNearby(tile, range, [type], ready, owner.id());
-  const { tank, artillery, infantry } = FRONT_SUPPORT;
-  if (flags.tank && near(UnitType.Tank, tank.range, attacker, ashore)) {
+  const near = (type: UnitType, range: number, ready: (u: Unit) => boolean) =>
+    mg.anyUnitNearby(tile, range, [type], ready, attacker.id());
+  const { tank } = FRONT_SUPPORT;
+  if (flags.tank && near(UnitType.Tank, tank.range, ashore)) {
     apply(tank);
-  }
-  if (
-    flags.artillery &&
-    near(UnitType.Artillery, artillery.range, attacker, ashore)
-  ) {
-    apply(artillery);
-  }
-  if (
-    flags.infantry &&
-    near(UnitType.Infantry, infantry.range, defender, dugIn)
-  ) {
-    apply(infantry);
   }
   const { recon, combatDrone } = AIR_SUPPORT;
   const flying = (u: Unit) => u.isActive();
-  if (flags.recon && near(UnitType.ReconDrone, recon.range, attacker, flying)) {
+  if (flags.recon && near(UnitType.ReconDrone, recon.range, flying)) {
     apply(recon);
   }
   if (
     flags.combatDrone &&
-    near(UnitType.CombatDrone, combatDrone.range, attacker, flying)
+    near(UnitType.CombatDrone, combatDrone.range, flying)
   ) {
     apply(combatDrone);
   }
@@ -152,7 +126,6 @@ export function attackSupport(
           mg,
           tile,
           attacker,
-          defender,
           home?.noTanks ? { ...flags, tank: false } : flags,
         );
   return {

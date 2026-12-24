@@ -189,17 +189,13 @@ describe("what the points do", () => {
     expect(game.config().troopIncreaseRate(red)).toBeCloseTo(before * 1.1);
   });
 
-  test("Ruhr: tanks and artillery are cheaper, cities are not", async () => {
+  test("Ruhr: tanks are cheaper, cities are not", async () => {
     await start({});
     const price = (t: UnitType) => Number(game.unitInfo(t).cost(game, red));
-    const types = [UnitType.Tank, UnitType.Artillery, UnitType.City];
+    const types = [UnitType.Tank, UnitType.City];
     const before = types.map(price);
     red.setStrategicPoints(bit("ruhr"));
-    expect(types.map(price)).toEqual([
-      before[0] * 0.8,
-      before[1] * 0.8,
-      before[2],
-    ]);
+    expect(types.map(price)).toEqual([before[0] * 0.8, before[1]]);
   });
 
   test("Silicon Valley: research is faster", async () => {

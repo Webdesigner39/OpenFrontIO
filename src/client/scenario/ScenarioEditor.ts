@@ -2038,7 +2038,7 @@ export class ScenarioEditor extends LitElement {
     const types = this.unitTypes(doc);
     const picked = this.placedType(doc);
     const warship = picked === UnitType.Warship;
-    const levels = !warship && picked !== UnitType.DefensePost;
+    const levels = !warship;
     const nation = this.selectedNation();
     return html`
       <label class="flex flex-col gap-1">

@@ -63,7 +63,7 @@ export const TIERS: readonly { points: number; seconds: number }[] = [
 
 /** Things a tech switches on that are more than a number. */
 export type TechAbility =
-  /** Defense posts shoot at planes too (AirUnits.ts AA_GUNS). */
+  /** Trenches shoot at planes too (AirUnits.ts AA_GUNS). */
   | "flak"
   /** Bombers are hidden and hit harder (AirUnits.ts). */
   | "stealth"
@@ -99,8 +99,10 @@ export interface TechEffects {
   attackSpeed?: number;
   /** Own troops lost when attacking. */
   attackLosses?: number;
-  /** Strength left to enemy defense posts against own attacks (0 = none). */
+  /** Strength left to enemy trenches against own attacks (0 = none). */
   enemyPosts?: number;
+  /** Effect of own trenches on enemy attacks. */
+  ownPosts?: number;
   /** More transport ships at once. */
   boats?: number;
   /** Price per unit type. */
@@ -139,19 +141,21 @@ const BOMBS = [UnitType.AtomBomb, UnitType.HydrogenBomb, UnitType.MIRV];
 /** The techs of each branch, tier 1 to 6. */
 export const RESEARCH_TREE = {
   land: {
-    equipment: { attackLosses: 0.95, damage: all(GROUND, 1.1) },
+    equipment: {
+      attackLosses: 0.95,
+      damage: all([...GROUND, UnitType.DefensePost], 1.1),
+    },
     armor: { damageTaken: { [UnitType.Tank]: 0.8 } },
     heavyTanks: {
       damage: { [UnitType.Tank]: 1.3 },
       damageTaken: { [UnitType.Tank]: 0.8 },
     },
     rocketArtillery: {
-      range: { [UnitType.Artillery]: 1.35 },
-      damage: { [UnitType.Artillery]: 1.3 },
+      range: { [UnitType.DefensePost]: 1.35 },
+      damage: { [UnitType.DefensePost]: 1.5 },
     },
     eliteInfantry: {
-      damage: { [UnitType.Infantry]: 1.5 },
-      damageTaken: { [UnitType.Infantry]: 0.65 },
+      ownPosts: 1.3,
     },
     blitzkrieg: {
       attackSpeed: 1.3,
@@ -204,7 +208,6 @@ export const RESEARCH_TREE = {
       cost: {
         [UnitType.Factory]: 0.75,
         [UnitType.Tank]: 0.85,
-        [UnitType.Artillery]: 0.85,
       },
       buildTime: { [UnitType.Factory]: 0.7 },
     },
@@ -330,6 +333,7 @@ export function techBonuses(techs: number): TechBonuses {
     attackSpeed: product("attackSpeed"),
     attackLosses: product("attackLosses"),
     enemyPosts: product("enemyPosts"),
+    ownPosts: product("ownPosts"),
     trainSpeed: sum("trainSpeed"),
     boats: sum("boats"),
     cost: perUnit("cost"),
@@ -356,7 +360,8 @@ type NumberKey =
   | "research"
   | "attackSpeed"
   | "attackLosses"
-  | "enemyPosts";
+  | "enemyPosts"
+  | "ownPosts";
 type UnitKey =
   | "cost"
   | "buildTime"

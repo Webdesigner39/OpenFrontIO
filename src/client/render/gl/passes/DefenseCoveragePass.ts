@@ -2,6 +2,10 @@
  * DefenseCoveragePass — per-tile "is this tile defended by a same-owner Defense
  * Post?" flag, computed by stamping one instanced circle per post.
  *
+ * Lenno War: a post is a trench, a line of fixed length (engine-lib
+ * game/Trenches.ts). Its stamp is everything within range of the line, marked
+ * COVERED, and the ditch itself, marked 1.0 for TerritoryPass to paint.
+ *
  * Replaces the old per-fragment scan (border-compute looped over a uniform array
  * of up to 64 posts for every border tile). Here we invert the loop: each post
  * draws a filled circle of its range into a map-resolution R8 texture, writing
@@ -36,8 +40,8 @@ import coverageVertSrc from "../shaders/defense-coverage/defense-coverage.vert.g
 import { createProgram, createTexture2D, shaderSrc } from "../utils/GlUtils";
 import { TILE_DEFINES } from "../utils/TileCodec";
 
-/** Per-instance data (3 floats): tileX, tileY, ownerID. */
-const FLOATS_PER_INSTANCE = 3;
+/** Per-instance data (5 floats): tileX, tileY, ownerID, halfX, halfY. */
+const FLOATS_PER_INSTANCE = 5;
 
 /**
  * Tile block size for incremental scissored re-stamping. ~2× the post diameter
@@ -45,6 +49,15 @@ const FLOATS_PER_INSTANCE = 3;
  * changed region, large enough to keep the per-block draw-call count low.
  */
 const BLOCK = 128;
+
+/** A trench: its middle, and from there to one end (the other mirrors it). */
+export interface TrenchStamp {
+  x: number;
+  y: number;
+  ownerID: number;
+  halfX: number;
+  halfY: number;
+}
 
 export class DefenseCoveragePass {
   private gl: WebGL2RenderingContext;
@@ -155,11 +168,14 @@ export class DefenseCoveragePass {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 3, gl.FLOAT, false, FLOATS_PER_INSTANCE * 4, 0);
     gl.vertexAttribDivisor(1, 1);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, FLOATS_PER_INSTANCE * 4, 12);
+    gl.vertexAttribDivisor(2, 1);
     gl.bindVertexArray(null);
   }
 
   /** Replace the set of defense posts. No cap. */
-  updateDefensePosts(posts: { x: number; y: number; ownerID: number }[]): void {
+  updateDefensePosts(posts: TrenchStamp[]): void {
     this.count = posts.length;
     this.instanceBuf.ensureCapacity(posts.length);
     const f = this.instanceBuf.float32;
@@ -169,6 +185,8 @@ export class DefenseCoveragePass {
       f[off] = p.x;
       f[off + 1] = p.y;
       f[off + 2] = p.ownerID;
+      f[off + 3] = p.halfX;
+      f[off + 4] = p.halfY;
     }
     if (posts.length > 0) {
       const gl = this.gl;
@@ -243,7 +261,9 @@ export class DefenseCoveragePass {
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.viewport(0, 0, this.mapW, this.mapH);
-    gl.disable(gl.BLEND);
+    // The ditch (1.0) must win where another trench only covers the tile.
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
     gl.clearColor(0, 0, 0, 0);
 
     // Shared stamp state (uniforms/textures/VAO don't change between blocks).
@@ -278,6 +298,9 @@ export class DefenseCoveragePass {
       }
       gl.disable(gl.SCISSOR_TEST);
     }
+
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.disable(gl.BLEND);
 
     // Reset dirty state.
     for (const b of this.dirtyList) this.dirtyBlock[b] = 0;

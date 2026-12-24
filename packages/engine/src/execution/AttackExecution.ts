@@ -7,7 +7,6 @@ import {
   Relation,
   TerrainType,
   TerraNullius,
-  UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { renderTroops } from "@openfront/engine-lib/Format";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
@@ -37,6 +36,7 @@ import {
   supportFlags,
   type SupportFlags,
 } from "./utils/FrontSupport";
+import { inTrench } from "./utils/Trench";
 
 const malusForRetreat = 25;
 export class AttackExecution implements Execution {
@@ -322,8 +322,7 @@ export class AttackExecution implements Execution {
     // overspend carries over as debt, capped so that floor becomes one tile
     // per 1/pace ticks. At normal pace the cap is 0 and nothing carries.
     let tickBudget = 1 + this.paceDebt;
-    const support =
-      targetPlayer === null ? null : supportFlags(this._owner, targetPlayer);
+    const support = targetPlayer === null ? null : supportFlags(this._owner);
 
     while (tickBudget > 0) {
       if (troopCount < 1) {
@@ -383,18 +382,10 @@ export class AttackExecution implements Execution {
     support: SupportFlags | null,
   ): AttackLogicInput {
     const defender = this.target.isPlayer() ? this.target : null;
-    // Same test as scanning nearbyUnits() for a post owned by the defender
-    // (active, not under construction, within range), without building a
-    // result array per conquered tile — this runs for every tile of every
-    // attack on the map.
+    // The post is a trench in Lenno War: a line, not a circle. This runs for
+    // every tile of every attack on the map, so it builds no result array.
     const defenderHasDefensePost =
-      defender !== null &&
-      this.mg.hasUnitNearby(
-        tile,
-        this.mg.config().defensePostRange(),
-        UnitType.DefensePost,
-        defender.id(),
-      );
+      defender !== null && inTrench(this.mg, tile, defender);
     return {
       terrain: this.map.terrainType(tile),
       attackTroops,
@@ -414,7 +405,11 @@ export class AttackExecution implements Execution {
                 defender.isDisconnected() && this._owner.isOnSameTeam(defender),
             },
       defenderHasDefensePost,
-      postStrength: this.mg.config().techs(this._owner).enemyPosts,
+      postStrength:
+        defender === null
+          ? 1
+          : this.mg.config().techs(this._owner).enemyPosts *
+            this.mg.config().techs(defender).ownPosts,
       falloutRatio: this.mg.hasFallout(tile)
         ? this.mg.numTilesWithFallout() / this.mg.numLandTiles()
         : null,

@@ -7,6 +7,7 @@ import {
   Structures,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import { Game, Player, Unit } from "../game/Game";
 
 /**
@@ -111,6 +112,12 @@ export function applyEditorCommand(
       }
       if (command.level > 1 && !game.unitInfo(command.unit).upgradable) {
         throw new Error(`${command.unit} has no levels`);
+      }
+      if (
+        command.unit === UnitType.DefensePost &&
+        command.level > TRENCH.maxLevel
+      ) {
+        throw new Error(`${command.unit} has only ${TRENCH.maxLevel} levels`);
       }
       if (structureAt(game, command.tile) !== undefined) {
         throw new Error(`tile ${command.tile} already has a structure`);

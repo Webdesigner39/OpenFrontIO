@@ -107,7 +107,7 @@ export const STRATEGIC_POINTS: readonly StrategicPoint[] = [
     lon: 7.4,
     radius: 1.3,
     maps: BOTH,
-    bonus: { cost: { [UnitType.Tank]: 0.8, [UnitType.Artillery]: 0.8 } },
+    bonus: { cost: { [UnitType.Tank]: 0.8 } },
   },
   {
     id: "alps",

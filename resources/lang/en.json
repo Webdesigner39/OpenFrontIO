@@ -220,26 +220,24 @@
     "airfield_full": "Airfields full: {count} planes per level",
     "desc": {
       "airfield": "Builds, repairs and rearms planes. Room for 4 planes per level.",
-      "artillery": "Built at your nearest factory. Long range. Your troop attacks in range lose 30% fewer troops. Beats tanks, loses to infantry.",
       "atom_bomb": "Small explosion",
       "bomber": "Click an enemy building: it flies there, drops its bomb (building loses a level, units around are hit) and returns to rearm for 45 seconds. Beware of SAM launchers and fighters.",
-      "city": "Increases max population",
-      "combat_drone": "Starts at your nearest airfield. Hunts tanks, artillery and ships. Your troop attacks near it are about 18% faster and lose 20% fewer troops.",
-      "defense_post": "Increases defenses of nearby borders",
-      "destroyer": "Built at your nearest port. Fast escort: the only ship that spots submarines, and strong against them and transport ships. Loses to warships.",
+      "city": "Each level raises your maximum troops by 25,000 and earns research points.",
+      "combat_drone": "Against tanks and ships. Circles over the front; your troop attacks near it are about 18% faster and lose 20% fewer troops.",
+      "defense_post": "Click where its middle should be: the trench has a fixed length and lines up across the front by itself. Attacks over it are 3 times slower and cost the enemy 5 times the troops; enemy tanks nearly get stuck. From level 2 guns shoot at tanks. Lost when the enemy takes its middle.",
+      "destroyer": "Protection at sea. Finds and hunts submarines, sinks troop ships and shoots at planes. Loses to warships.",
       "factory": "Creates railroads and spawns trains",
-      "fighter": "Starts at your nearest airfield. Circles where you send it and shoots down enemy planes. Cannot hit anything on the ground.",
+      "fighter": "Protection from planes. Circles where you send it and shoots down enemy planes. Cannot hit anything on the ground.",
       "hydrogen_bomb": "Large explosion",
-      "infantry": "Built in your nearest city. Cheap and slow. Standing still it digs in and slows enemy attacks nearby. Beats artillery, loses to tanks.",
       "mirv": "Huge explosion, only targets selected player",
       "missile_silo": "Used to launch nukes",
       "port": "Sends trade ships to generate gold",
-      "recon_drone": "Starts at your nearest airfield. Unarmed scout: spots enemy submarines and stealth bombers. Your troop attacks near it lose 10% fewer troops.",
+      "recon_drone": "For scouting. Unarmed, finds enemy submarines and stealth bombers. Your troop attacks near it lose 10% fewer troops.",
       "sam_launcher": "Defends against incoming nukes and shoots at enemy planes",
-      "submarine": "Built at your nearest port. Hidden from enemies until one of their destroyers comes close. Heavy torpedoes against warships and transport ships.",
-      "tank": "Built at your nearest factory. Drives over land and takes it. Troop attacks near it advance about 1.5 times as fast. Beats infantry.",
+      "submarine": "For ambushes. Hidden until a destroyer or recon drone comes close. Heavy torpedoes against warships and troop ships.",
+      "tank": "For breaking through. Comes from your nearest factory, takes land as it drives and fights on where you send it. Troop attacks near it are 1.5 times as fast and lose 15% fewer troops. Trenches stop it.",
       "university": "Earns research points. Up to 5 levels count.",
-      "warship": "Captures trade ships, destroys ships and boats"
+      "warship": "The strongest ship. Captures enemy trade ships and sinks ships. More ships of yours than theirs off an enemy port blockade it. Beware of submarines."
     },
     "not_enough_money": "Not enough money",
     "requires": "Requires {unit}",
@@ -278,7 +276,7 @@
     },
     "defend": {
       "ally": "[P1] is my ally!",
-      "build_posts": "Build Defense Posts!",
+      "build_posts": "Build trenches!",
       "defend": "Defend [P1]!",
       "defend_from": "Defend from [P1]!",
       "dont_attack": "Don’t attack [P1]!",
@@ -1063,7 +1061,7 @@
     "br": {
       "name": "Brazil",
       "strength": "Vast land, 20% more income, enemy tanks don't help in the jungle",
-      "weakness": "Slow attacks, few cities and no factories to start with"
+      "weakness": "Slow attacks, no factory to start with"
     },
     "de": {
       "name": "Germany",
@@ -1072,12 +1070,12 @@
     },
     "eg": {
       "name": "Egypt",
-      "strength": "Desert slows attackers by 35%, 20% more trade income, starts with the Suez Canal on the world map",
+      "strength": "Desert slows attackers by 35%, 20% more trade income, lies at the Suez Canal on the world map",
       "weakness": "20% less income, ordinary army"
     },
     "fr": {
       "name": "France",
-      "strength": "Artillery 25% cheaper with 20% more damage, cheap defense posts, troops grow fast",
+      "strength": "Trenches 40% cheaper, their guns deal 30% more damage, troops grow fast",
       "weakness": "Slow attacks, borders with many neighbours"
     },
     "gb": {
@@ -1092,7 +1090,7 @@
     },
     "jp": {
       "name": "Japan",
-      "strength": "Builds 30% faster, strong warships and destroyers, 60% more trade income",
+      "strength": "Builds 30% faster, strong warships and destroyers, 40% more trade income",
       "weakness": "20% less income, depends on its ports"
     },
     "pt": {
@@ -1102,12 +1100,12 @@
     },
     "ru": {
       "name": "Russia",
-      "strength": "Huge army, infantry 40% cheaper, winter slows attackers by 35%",
-      "weakness": "25% less income, slow construction, weak and expensive navy"
+      "strength": "Vast land, trenches 30% cheaper, winter slows attackers by 35% and costs them more troops",
+      "weakness": "15% less income, slow construction, weak and expensive navy"
     },
     "tr": {
       "name": "Türkiye",
-      "strength": "Mountains slow attackers by 20%, infantry and defense posts 20% cheaper",
+      "strength": "Mountains slow attackers by 20%, trenches 30% and tanks 15% cheaper",
       "weakness": "10% less income, borders on three sides"
     },
     "us": {
@@ -1117,7 +1115,7 @@
     }
   },
   "country_mode": {
-    "description": "Real countries: everyone takes over a country with its real borders, cities and ports. Each has its own strengths and weaknesses.",
+    "description": "Real countries: everyone takes over a country and starts around its capital. The rest of its land is yours to take. Each country has its own strengths and weaknesses.",
     "off": "Free start",
     "on": "Real countries",
     "pick": "Pick your country",
@@ -2828,7 +2826,7 @@
     "ranked_ffa": "FFA",
     "solo": "Solo",
     "stats_cities_per_game": "Cities Built",
-    "stats_defense_posts_per_game": "Defense Posts Built",
+    "stats_defense_posts_per_game": "Trenches Built",
     "stats_factories_per_game": "Factories Built",
     "stats_group_buildings": "Buildings",
     "stats_group_combat": "Combat",
@@ -3176,7 +3174,7 @@
     },
     "tech": {
       "airDefense": {
-        "desc": "You can build fighters. Defense posts shoot at planes; SAM launchers are 35% cheaper and built twice as fast.",
+        "desc": "You can build fighters. Trenches shoot at planes; SAM launchers are 35% cheaper and built twice as fast.",
         "name": "Air defense"
       },
       "armor": {
@@ -3196,7 +3194,7 @@
         "name": "Aircraft carriers"
       },
       "combatDrones": {
-        "desc": "You can build combat drones: hunters for tanks, artillery and ships.",
+        "desc": "You can build combat drones: hunters for tanks and ships.",
         "name": "Combat drones"
       },
       "destroyerFleet": {
@@ -3212,11 +3210,11 @@
         "name": "Education"
       },
       "eliteInfantry": {
-        "desc": "Infantry deals 50% more damage and takes 35% less.",
-        "name": "Elite infantry"
+        "desc": "Your trenches work 30% better.",
+        "name": "Fortified trenches"
       },
       "equipment": {
-        "desc": "Your attacks lose 5% fewer troops; tanks, infantry and artillery deal 10% more damage.",
+        "desc": "Your attacks lose 5% fewer troops; tanks and trench guns deal 10% more damage.",
         "name": "Better equipment"
       },
       "espionage": {
@@ -3224,7 +3222,7 @@
         "name": "Espionage"
       },
       "factories": {
-        "desc": "Factories are 25% cheaper and built 30% faster; tanks and artillery cost 15% less.",
+        "desc": "Factories are 25% cheaper and built 30% faster; tanks cost 15% less.",
         "name": "Factory expansion"
       },
       "fasterShips": {
@@ -3240,7 +3238,7 @@
         "name": "More income"
       },
       "landingCraft": {
-        "desc": "Tanks, infantry and artillery can cross the sea from your ports. Two more transport ships at once.",
+        "desc": "Tanks can cross the sea from your ports. Two more transport ships at once.",
         "name": "Landing craft"
       },
       "medicine": {
@@ -3268,8 +3266,8 @@
         "name": "Recon drones"
       },
       "rocketArtillery": {
-        "desc": "Artillery shoots 35% farther and deals 30% more damage.",
-        "name": "Rocket artillery"
+        "desc": "The guns of your trenches shoot 35% farther and deal 50% more damage.",
+        "name": "Anti-tank guns"
       },
       "rocketry": {
         "desc": "You can build missile silos and atom bombs.",
@@ -3280,7 +3278,7 @@
         "name": "Sea mines"
       },
       "stealthBombers": {
-        "desc": "Bombers are hidden until right in front of an airfield, fighter or SAM launcher. Bombs take 2 building levels and hit 50% harder; enemy defense posts work half as well against your attacks.",
+        "desc": "Bombers are hidden until right in front of an airfield, fighter or SAM launcher. Bombs take 2 building levels and hit 50% harder; enemy trenches work half as well against your attacks.",
         "name": "Stealth bombers"
       },
       "submarines": {
@@ -3794,7 +3792,7 @@
       "name": "Panama Canal"
     },
     "ruhr": {
-      "effect": "Tanks and artillery cost {cost}% less.",
+      "effect": "Tanks cost {cost}% less.",
       "name": "Ruhr"
     },
     "siliconValley": {
@@ -3896,7 +3894,7 @@
       "attack_ratio": "The attack ratio bar sets how many of your troops are sent out with each attack. Drag the slider to adjust it.",
       "attack_wilderness": "The pulsing ring marks your territory. Click on the unclaimed land next to it to attack and expand.",
       "buy_city": "You can afford a City! Press {key} (or click the City icon under the control panel), then click your territory to place it. Cities raise your max troops.",
-      "buy_defense_post": "Now build a Defense Post: press {key}, then click your territory near a border. Attacks on the land around it are much slower and cost the enemy far more troops.",
+      "buy_defense_post": "Now build a Trench: press {key}, then click your territory near a border. It lines up across the front. Attacks over it are much slower and cost the enemy far more troops.",
       "buy_factory": "Now build a Factory: press {key}, then click your territory to place it.",
       "buy_port": "Next, build a Port: press {key}, then click your coastline to place it.",
       "buy_silo": "Finally, build a Missile Silo: press {key}, then click your territory to place it. Silos launch atom bombs, hydrogen bombs and MIRVs.",
@@ -3924,7 +3922,7 @@
     "step_touch": {
       "attack_wilderness": "The pulsing ring marks your territory. Tap the unclaimed land next to it, then tap the sword in the middle of the menu to attack.",
       "buy_city": "You can afford a City! Tap your territory, open the wrench (Build) menu and pick City. Cities raise your max troops.",
-      "buy_defense_post": "Now build a Defense Post: tap your territory near a border, open the wrench menu and pick Defense Post. Attacks on the land around it are much slower and cost the enemy far more troops.",
+      "buy_defense_post": "Now build a Trench: tap your territory near a border, open the wrench menu and pick Trench. Attacks over it are much slower and cost the enemy far more troops.",
       "buy_factory": "Now build a Factory: tap your territory, open the wrench menu and pick Factory.",
       "buy_port": "Next, build a Port: tap your coastline, open the wrench menu and pick Port.",
       "buy_silo": "Finally, build a Missile Silo: tap your territory, open the wrench menu and pick Missile Silo. Silos launch atom bombs, hydrogen bombs and MIRVs.",
@@ -3938,18 +3936,16 @@
   },
   "unit_type": {
     "airfield": "Airfield",
-    "artillery": "Artillery",
     "atom_bomb": "Atom Bomb",
     "boat": "Boat",
     "bomber": "Bomber",
     "city": "City",
     "combat_drone": "Combat Drone",
-    "defense_post": "Defense Post",
+    "defense_post": "Trench",
     "destroyer": "Destroyer",
     "factory": "Factory",
     "fighter": "Fighter",
     "hydrogen_bomb": "Hydrogen Bomb",
-    "infantry": "Infantry",
     "mirv": "MIRV",
     "missile_silo": "Missile Silo",
     "port": "Port",
@@ -4011,7 +4007,7 @@
     "build_atom_bomb": "Build Atom Bomb",
     "build_city": "Build City",
     "build_controls": "Build Controls",
-    "build_defense_post": "Build Defense Post",
+    "build_defense_post": "Build Trench",
     "build_factory": "Build Factory",
     "build_hotkey_desc": "Build under your cursor. Repeat the key on a unit to increase the build amount by 5 (up to 50).",
     "build_hydrogen_bomb": "Build Hydrogen Bomb",

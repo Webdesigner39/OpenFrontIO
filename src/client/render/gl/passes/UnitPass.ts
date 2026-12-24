@@ -27,10 +27,8 @@
  *   Col 10: Train Carriage (5×5)
  *   Col 11: Train Carriage Loaded (5×5)
  *   Col 12: Tank (11×11, Lenno War; drawn by scripts/branding/make-unit-sprites.py)
- *   Col 13: Infantry (7×7, Lenno War)
- *   Col 14: Artillery (11×11, Lenno War)
- *   Col 15: Destroyer (7×11, Lenno War)
- *   Col 16: Submarine (5×11, Lenno War; enemy ones only while spotted)
+ *   Col 13: Destroyer (7×11, Lenno War)
+ *   Col 14: Submarine (5×11, Lenno War; enemy ones only while spotted)
  *
  * Data flow:
  *   FrameSnapshot.units → filter by typeToAtlasIdx → instance VBO → GPU
@@ -49,9 +47,7 @@ import type { RendererConfig, UnitState } from "../../types";
 import {
   AIR_TYPES,
   SMOOTHED_NUKE_TYPES,
-  UT_ARTILLERY,
   UT_DESTROYER,
-  UT_INFANTRY,
   UT_SUBMARINE,
   UT_RECON_DRONE,
   UT_FIGHTER,
@@ -107,8 +103,6 @@ const UNIT_ORDER = [
   "TrainCarriage",
   "TrainCarriageLoaded",
   UT_TANK,
-  UT_INFANTRY,
-  UT_ARTILLERY,
   UT_DESTROYER,
   UT_SUBMARINE,
   UT_RECON_DRONE,
@@ -126,11 +120,7 @@ const HYDROGEN_BOMB_COL = UNIT_ORDER.indexOf(UT_HYDROGEN_BOMB);
 const TRANSPORT_COL = UNIT_ORDER.indexOf(UT_TRANSPORT);
 
 /** Lenno War ground units (drawn as a troop ship while "loaded" at sea). */
-const GROUND_UNIT_TYPES: ReadonlySet<string> = new Set([
-  UT_TANK,
-  UT_INFANTRY,
-  UT_ARTILLERY,
-]);
+const GROUND_UNIT_TYPES: ReadonlySet<string> = new Set([UT_TANK]);
 
 /** Atlas column of the warship — gates the warship cosmetic effect. */
 const WARSHIP_COL = UNIT_ORDER.indexOf(UT_WARSHIP);

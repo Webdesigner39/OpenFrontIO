@@ -6,7 +6,7 @@ import {
 } from "@openfront/engine-api/game/GameTypes";
 import {
   COUNTRIES,
-  COUNTRY_START_TROOPS,
+  COUNTRY_START,
   CountryId,
   StartStructure,
 } from "@openfront/engine-lib/configuration/Countries";
@@ -120,7 +120,9 @@ function occupy(mg: Game, player: Player, country: CountryId): void {
 
 /**
  * Ends the picking: gives humans who never picked a random country, then
- * builds what each country starts with and musters its army.
+ * leaves each country the land around its capital, builds what it starts
+ * with and musters its army (COUNTRY_START). The rest of its land is empty
+ * until somebody takes it; nobody else could spawn there.
  */
 export function startCountries(mg: Game, random: PseudoRandom): void {
   for (const player of mg.allPlayers()) {
@@ -131,20 +133,48 @@ export function startCountries(mg: Game, random: PseudoRandom): void {
   for (const player of mg.allPlayers()) {
     const country = player.country();
     if (country === null || player.numTilesOwned() === 0) continue;
-    for (const structure of COUNTRIES[country as CountryId].start) {
-      build(mg, player, structure);
+    keepCapitalRegion(mg, player);
+    const [capital, ...others] = COUNTRIES[country as CountryId].start;
+    build(mg, player, {
+      ...capital,
+      level: Math.min(capital.level, COUNTRY_START.capitalLevel),
+    });
+    const borders = mg.config().countryBorders()!;
+    const home = borders.position(capital.lat, capital.lon);
+    const far = (s: StartStructure) => {
+      const { x, y } = borders.position(s.lat, s.lon);
+      return (x - home.x) * (x - home.x) + (y - home.y) * (y - home.y);
+    };
+    others.sort((a, b) => far(a) - far(b));
+    for (const type of [UnitType.Factory, UnitType.Port]) {
+      others.some(
+        (s) => s.type === type && build(mg, player, { ...s, level: 1 }),
+      );
     }
     if (mg.config().researchMode()) {
       player.research().techs |= techMask(
         COUNTRIES[country as CountryId].techs,
       );
     }
-    player.setTroops(mg.config().maxTroops(player) * COUNTRY_START_TROOPS);
+    player.setTroops(
+      mg.config().startManpower(player.info()) * COUNTRY_START.troops,
+    );
   }
 }
 
-function build(mg: Game, player: Player, s: StartStructure): void {
-  if (mg.config().isUnitDisabled(s.type)) return;
+/** Gives up all but the land closest to the capital. */
+function keepCapitalRegion(mg: Game, player: Player): void {
+  const keep = Math.round(mg.numLandTiles() / COUNTRY_START.landShare);
+  const capital = player.spawnTile();
+  if (capital === undefined || player.numTilesOwned() <= keep) return;
+  const dist = (t: TileRef) => mg.euclideanDistSquared(t, capital);
+  const tiles = [...player.tiles()].sort((a, b) => dist(a) - dist(b) || a - b);
+  for (const tile of tiles.slice(keep)) player.relinquish(tile);
+}
+
+/** False if it finds no room. */
+function build(mg: Game, player: Player, s: StartStructure): boolean {
+  if (mg.config().isUnitDisabled(s.type)) return false;
   const fits = (t: TileRef) => s.type !== UnitType.Port || mg.isOceanShore(t);
   const spaced = (t: TileRef) =>
     fits(t) &&
@@ -164,12 +194,13 @@ function build(mg: Game, player: Player, s: StartStructure): void {
   const tile =
     placeNear(mg, player, s.lat, s.lon, spaced) ??
     placeNear(mg, player, s.lat, s.lon, empty);
-  if (tile === null) return;
+  if (tile === null) return false;
   const gold = player.gold();
   const unit = player.buildUnit(s.type, tile, {});
   for (let level = 1; level < s.level; level++) player.upgradeUnit(unit);
   player.setGold(gold);
   mg.addExecution(structureExecution(unit));
+  return true;
 }
 
 /** The tile of `player`'s closest to a real place that `accept`s it. */

@@ -265,6 +265,11 @@ export interface GhostPreviewData {
   upgradeTargetTile: number | null;
   /** Range radius in tiles for the placement circle (0 = no circle). */
   rangeRadius: number;
+  /**
+   * From the middle to one end, for a trench: the circle is drawn out into a
+   * line there and back. Left out for a plain circle.
+   */
+  rangeHalf?: { x: number; y: number };
   /** What nuking here would do to your alliances (colors the range circle). */
   rangeWarning: RangeWarning;
 }

@@ -18,9 +18,7 @@ import type {
   UnitState,
 } from "../../../types";
 import {
-  UT_ARTILLERY,
   UT_DESTROYER,
-  UT_INFANTRY,
   UT_SHELL,
   UT_SUBMARINE,
   UT_RECON_DRONE,
@@ -79,9 +77,7 @@ type AttackRingPass = Pick<
 // Lenno War: fireball per destroyed unit type (radius in tiles).
 const DEATH_BLASTS: Readonly<Record<string, { radius: number; ms: number }>> = {
   [UT_SHELL]: { radius: 3.5, ms: 420 },
-  [UT_INFANTRY]: { radius: 4, ms: 500 },
   [UT_TANK]: { radius: 9, ms: 850 },
-  [UT_ARTILLERY]: { radius: 8, ms: 800 },
   [UT_TRANSPORT]: { radius: 6, ms: 600 },
   [UT_WARSHIP]: { radius: 12, ms: 1000 },
   [UT_DESTROYER]: { radius: 10, ms: 900 },
@@ -92,11 +88,7 @@ const DEATH_BLASTS: Readonly<Record<string, { radius: number; ms: number }>> = {
   [UT_BOMBER]: { radius: 11, ms: 1000 },
 };
 
-const GROUND_TYPES: ReadonlySet<string> = new Set([
-  UT_TANK,
-  UT_INFANTRY,
-  UT_ARTILLERY,
-]);
+const GROUND_TYPES: ReadonlySet<string> = new Set([UT_TANK]);
 
 const SHIP_TYPES: ReadonlySet<string> = new Set([
   UT_WARSHIP,

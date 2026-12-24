@@ -72,8 +72,6 @@ export const OF_ICONS = {
   "sam-launcher": { file: "SamLauncherIconWhite.svg" },
   warship: { file: "BattleshipIconWhite.svg" },
   tank: { file: "TankIconWhite.svg" },
-  infantry: { file: "InfantryIconWhite.svg" },
-  artillery: { file: "ArtilleryIconWhite.svg" },
   destroyer: { file: "LennoDestroyerIconWhite.svg" },
   submarine: { file: "SubmarineIconWhite.svg" },
   "recon-drone": { file: "ReconDroneIconWhite.svg" },

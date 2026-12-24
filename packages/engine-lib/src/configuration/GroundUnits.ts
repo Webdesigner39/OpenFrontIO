@@ -1,36 +1,32 @@
 import { GroundUnits, UnitType } from "@openfront/engine-api/game/GameTypes";
 
 /**
- * Lenno War ground units (tank, infantry, artillery): every tunable in one
- * place, so balancing needs no code changes elsewhere. Times are in ticks
- * (10 ticks = 1 second), distances in map tiles.
+ * Lenno War ground units (tanks): every tunable in one place, so balancing
+ * needs no code changes elsewhere. Times are in ticks (10 ticks = 1 second),
+ * distances in map tiles.
  *
- * How a ground unit plays (see GroundUnitExecution):
+ * How a tank plays (see GroundUnitExecution):
  * - It is built at the owner's nearest finished `builtAt` structure and
  *   drives to the tile the player clicked; later the player can select it and
  *   send it on.
- * - If it `takesLand`, while it drives it takes every tile within
- *   captureRadius that belongs to an enemy (a player the owner may attack) or
- *   to nobody. Its own side's and allies' land is left alone.
+ * - While it drives it takes every tile within captureRadius that belongs to
+ *   an enemy (a player the owner may attack) or to nobody. Its own side's and
+ *   allies' land is left alone.
  * - Taking an enemy tile costs health in proportion to how densely the enemy
  *   holds its land (troops per tile), and the enemy loses that tile's share
  *   of its troops, the same as when a normal attack takes the tile. Empty
- *   land costs nothing. So well defended land wears units down.
+ *   land costs nothing. So well defended land wears tanks down.
+ * - Where it was sent, it fights on by itself (TANK_PUSH).
  * - It shoots enemy units in range. A shot does `shotDamage` (give or take
  *   20%) times the `damageVs` factor for the target's type (1 if not
  *   listed). It aims at the target it hurts most, the nearest one on a tie.
- *
- * The three are a rock-paper-scissors: tanks beat infantry, infantry beats
- * artillery (it closes in and the guns are fragile), artillery beats tanks
- * (out-ranges them and hits hard).
+ * - Trenches stop it (Trenches.ts).
  */
 export interface GroundUnitStats {
   /** Health when built. */
   maxHealth: number;
   /** Ticks needed to drive one tile (lower is faster). */
   ticksPerTile: number;
-  /** Whether it takes land as it advances. */
-  takesLand: boolean;
   /** Tiles around the unit it takes as it drives (0 = only its own tile). */
   captureRadius: number;
   /**
@@ -47,8 +43,8 @@ export interface GroundUnitStats {
   /** Damage factor against each unit type (1 when not listed). */
   damageVs: Readonly<Partial<Record<UnitType, number>>>;
   /** The structure it is built at. */
-  builtAt: UnitType.Factory | UnitType.City;
-  /** Gold for the first unit; each further one costs this much more. */
+  builtAt: UnitType.Factory;
+  /** Gold for the first unit; each one owned adds half of it. */
   baseCost: number;
   /** Upper limit of the rising cost. */
   maxCost: number;
@@ -64,52 +60,18 @@ export type GroundUnitType = (typeof GroundUnits.types)[number];
 export const SEA_TICKS_PER_TILE = 2;
 
 export const GROUND_UNITS: Readonly<Record<GroundUnitType, GroundUnitStats>> = {
-  // Fast and tough; takes a wide strip of land. Beats infantry.
   [UnitType.Tank]: {
     maxHealth: 1000,
     ticksPerTile: 3,
-    takesLand: true,
-    captureRadius: 2,
+    captureRadius: 3,
     damagePerDefenderTroop: 0.02,
     range: 8,
     reloadTicks: 15,
     shotDamage: 250,
-    damageVs: { [UnitType.Infantry]: 2, [UnitType.Artillery]: 0.5 },
+    damageVs: {},
     builtAt: UnitType.Factory,
-    baseCost: 150_000,
-    maxCost: 600_000,
-  },
-  // Cheap, slow, built in cities; takes defended land at a third of a
-  // tank's cost per troop. Beats artillery up close, loses to tanks.
-  [UnitType.Infantry]: {
-    maxHealth: 400,
-    ticksPerTile: 6,
-    takesLand: true,
-    captureRadius: 1,
-    damagePerDefenderTroop: 0.007,
-    range: 5,
-    reloadTicks: 12,
-    shotDamage: 100,
-    damageVs: { [UnitType.Artillery]: 3, [UnitType.Tank]: 0.5 },
-    builtAt: UnitType.City,
-    baseCost: 40_000,
-    maxCost: 200_000,
-  },
-  // Long range and heavy shots but slow and fragile; takes no land. Beats
-  // tanks, loses to infantry that reaches it.
-  [UnitType.Artillery]: {
-    maxHealth: 400,
-    ticksPerTile: 8,
-    takesLand: false,
-    captureRadius: 0,
-    damagePerDefenderTroop: 0,
-    range: 18,
-    reloadTicks: 30,
-    shotDamage: 300,
-    damageVs: { [UnitType.Tank]: 2, [UnitType.Infantry]: 0.25 },
-    builtAt: UnitType.Factory,
-    baseCost: 200_000,
-    maxCost: 800_000,
+    baseCost: 100_000,
+    maxCost: 400_000,
   },
 };
 
@@ -118,17 +80,26 @@ export function groundUnitStats(type: GroundUnitType): GroundUnitStats {
 }
 
 /**
- * Combined arms: how ground units sway the ordinary troop attacks around them.
- * Only attacks between players; ranges in tiles from the tile being taken.
- * `cost` multiplies the time a tile takes, `loss` the attacker's troop loss.
+ * A tank that has arrived fights on by itself: against the player whose land
+ * it was sent to, and whomever its owner is attacking with troops. It never
+ * starts a war of its own.
+ */
+export const TANK_PUSH = {
+  /** Enemy land this close draws it on. */
+  range: 12,
+  /** It stays this close to where it was sent. */
+  leash: 25,
+  /** Below this share of its health it holds still instead. */
+  minHealth: 0.4,
+} as const;
+
+/**
+ * How tanks sway the ordinary troop attacks around them. Only attacks between
+ * players; range in tiles from the tile being taken. `cost` multiplies the
+ * time a tile takes, `loss` the attacker's troop loss.
  */
 export const FRONT_SUPPORT = {
-  /** Attacker's tank close by: the front breaks through faster. */
-  tank: { range: 14, cost: 0.65, loss: 1 },
-  /** Attacker's artillery in range: the bombardment saves troops. */
-  artillery: { range: 22, cost: 1, loss: 0.7 },
-  /** Defender's infantry standing still is dug in and holds the line. */
-  infantry: { range: 9, cost: 1.5, loss: 1.35 },
+  tank: { range: 14, cost: 0.65, loss: 0.85 },
 } as const;
 
 /**

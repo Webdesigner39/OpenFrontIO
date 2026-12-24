@@ -28,8 +28,6 @@ import { UIState } from "../../UIState";
 import { GameView } from "../../view";
 const warshipIcon = assetUrl("images/BattleshipIconWhite.svg");
 const tankIcon = assetUrl("images/TankIconWhite.svg");
-const infantryIcon = assetUrl("images/InfantryIconWhite.svg");
-const artilleryIcon = assetUrl("images/ArtilleryIconWhite.svg");
 const destroyerIcon = assetUrl("images/LennoDestroyerIconWhite.svg");
 const submarineIcon = assetUrl("images/SubmarineIconWhite.svg");
 const cityIcon = assetUrl("images/CityIconWhite.svg");
@@ -106,20 +104,6 @@ const buildTable: BuildItemDisplay[][] = [
       icon: tankIcon,
       description: "build_menu.desc.tank",
       key: "unit_type.tank",
-      countable: true,
-    },
-    {
-      unitType: UnitType.Infantry,
-      icon: infantryIcon,
-      description: "build_menu.desc.infantry",
-      key: "unit_type.infantry",
-      countable: true,
-    },
-    {
-      unitType: UnitType.Artillery,
-      icon: artilleryIcon,
-      description: "build_menu.desc.artillery",
-      key: "unit_type.artillery",
       countable: true,
     },
     {

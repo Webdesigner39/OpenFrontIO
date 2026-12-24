@@ -546,7 +546,7 @@ export const MoveWarshipIntentSchema = z.object({
   tile: zb.uint(),
 });
 
-// Lenno War: send selected ground units (tanks, infantry, artillery) to a
+// Lenno War: send selected ground units (tanks) to a
 // land tile.
 export const MoveGroundUnitsIntentSchema = z.object({
   type: z.literal("move_ground_units"),

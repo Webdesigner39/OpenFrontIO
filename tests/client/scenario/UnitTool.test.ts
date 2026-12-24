@@ -86,10 +86,10 @@ test("a click on a nation's land places a structure for it", () => {
   });
 });
 
-test("a defense post is placed at level 1, whatever level is picked", () => {
+test("a trench is placed at its highest level at most", () => {
   const { doc } = setup();
   const edit = unitClick(doc, tile(20, 50), UnitType.DefensePost, 4, null, 2);
-  expect(edit).toMatchObject({ structure: { level: 1 } });
+  expect(edit).toMatchObject({ structure: { level: 3 } });
 });
 
 test("a structure on land nobody owns, or on water, is not placed", () => {

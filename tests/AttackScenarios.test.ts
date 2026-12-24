@@ -1,3 +1,9 @@
+import {
+  PlayerInfo,
+  PlayerType,
+  UnitType,
+} from "@openfront/engine-api/game/GameTypes";
+import { AttackExecution } from "@openfront/engine/execution/AttackExecution";
 /**
  * End-to-end attack benchmarks on real maps.
  *
@@ -16,12 +22,7 @@
  * No PlayerExecution is registered, so troops do not regenerate during the
  * attack; the numbers isolate the attack formula itself.
  */
-import {
-  PlayerInfo,
-  PlayerType,
-  UnitType,
-} from "@openfront/engine-api/game/GameTypes";
-import { AttackExecution } from "@openfront/engine/execution/AttackExecution";
+import { digTrench } from "@openfront/engine/execution/utils/Trench";
 import { Game, Player } from "@openfront/engine/game/Game";
 import { setup } from "./util/Setup";
 import { UseRealAttackLogic } from "./util/TestConfig";
@@ -121,7 +122,10 @@ async function runScenario(s: Scenario): Promise<Metrics> {
     defender.setTroops(defenderSide.troops);
     if (defenderSide.traitor) defender.markTraitor();
     for (const [x, y] of defenderSide.defensePosts ?? []) {
-      defender.buildUnit(UnitType.DefensePost, game.ref(x, y), {});
+      digTrench(
+        game,
+        defender.buildUnit(UnitType.DefensePost, game.ref(x, y), {}),
+      );
     }
   }
   if (!attackerFirst) conquerRect(game, attacker, s.attacker.rect);

@@ -33,7 +33,7 @@ export interface NavalUnitStats {
   detectsSubmarines: boolean;
   /** Whether it can be shot at all; submarines only when spotted. */
   hidden: boolean;
-  /** Gold for the first unit; each further one costs this much more. */
+  /** Gold for the first unit; each further one owned adds half of it. */
   baseCost: number;
   /** Upper limit of the rising cost. */
   maxCost: number;
@@ -60,8 +60,8 @@ export const NAVAL_UNITS: Readonly<Record<NavalUnitType, NavalUnitStats>> = {
     },
     detectsSubmarines: true,
     hidden: false,
-    baseCost: 150_000,
-    maxCost: 600_000,
+    baseCost: 100_000,
+    maxCost: 400_000,
   },
   // Hidden hunter: heavy torpedoes against warships and transport ships,
   // but fragile once a destroyer has found it.
@@ -78,8 +78,8 @@ export const NAVAL_UNITS: Readonly<Record<NavalUnitType, NavalUnitStats>> = {
     },
     detectsSubmarines: false,
     hidden: true,
-    baseCost: 250_000,
-    maxCost: 1_000_000,
+    baseCost: 150_000,
+    maxCost: 600_000,
   },
 };
 

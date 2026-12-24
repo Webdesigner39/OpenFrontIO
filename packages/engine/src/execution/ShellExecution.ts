@@ -19,6 +19,7 @@ import {
   navalUnitDamageVs,
   navalUnitStats,
 } from "@openfront/engine-lib/configuration/NavalUnits";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   zInt,
@@ -131,6 +132,8 @@ export class ShellExecution implements Execution {
         groundUnitStats(shooter).shotDamage *
           groundUnitDamageVs(shooter, this.target.type()),
       );
+    } else if (shooter === UnitType.DefensePost) {
+      baseDamage = TRENCH.gun.shotDamage;
     } else if (NavalUnits.has(shooter)) {
       baseDamage = Math.round(
         navalUnitStats(shooter).shotDamage *

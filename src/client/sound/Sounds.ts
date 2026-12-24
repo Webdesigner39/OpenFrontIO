@@ -39,8 +39,6 @@ export type SoundEffect =
   | "bomb-hit"
   | "unit-lost"
   | "build-tank"
-  | "build-infantry"
-  | "build-artillery"
   | "build-submarine"
   | "build-airfield"
   | "build-university"
@@ -90,8 +88,6 @@ export const soundEffectUrls: ReadonlyMap<SoundEffect, string> = new Map([
   ["bomb-hit", assetUrl("sounds/effects/bomb-hit.mp3")],
   ["unit-lost", assetUrl("sounds/effects/unit-lost.mp3")],
   ["build-tank", assetUrl("sounds/effects/build-tank.mp3")],
-  ["build-infantry", assetUrl("sounds/effects/build-infantry.mp3")],
-  ["build-artillery", assetUrl("sounds/effects/build-artillery.mp3")],
   ["build-submarine", assetUrl("sounds/effects/build-submarine.mp3")],
   ["build-airfield", assetUrl("sounds/effects/build-airfield.mp3")],
   ["build-university", assetUrl("sounds/effects/build-university.mp3")],
@@ -169,8 +165,6 @@ const CUE_CATEGORY: Record<SoundEffect, Exclude<CueCategory, "ambience">> = {
   "bomb-hit": "effects",
   "unit-lost": "effects",
   "build-tank": "effects",
-  "build-infantry": "effects",
-  "build-artillery": "effects",
   "build-submarine": "effects",
   "build-airfield": "effects",
   "build-university": "effects",

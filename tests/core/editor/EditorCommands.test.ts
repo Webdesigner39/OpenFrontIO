@@ -676,9 +676,9 @@ describe("editor commands", () => {
           unit: UnitType.DefensePost,
           tile: e.land[20],
           nation: "FRANCE01",
-          level: 2,
+          level: 4,
         },
-        /has no levels/,
+        /has only 3 levels/,
       );
     });
 

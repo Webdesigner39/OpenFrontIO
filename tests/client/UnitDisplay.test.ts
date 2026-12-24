@@ -133,9 +133,8 @@ describe("mobile UnitDisplay layout", () => {
       expect(grid?.classList.contains("lg:auto-cols-max")).toBe(true);
       expect(grid?.classList.contains("side-bar:grid-flow-row")).toBe(true);
       expect(grid?.classList.contains("side-bar:grid-cols-1")).toBe(true);
-      // Lenno War: 16 with the airfield, destroyer, submarine, tank, infantry
-      // and artillery tiles.
-      expect(grid?.children).toHaveLength(16);
+      // Lenno War: 14 with the airfield, destroyer, submarine and tank tiles.
+      expect(grid?.children).toHaveLength(14);
     } finally {
       display.remove();
     }
@@ -1740,9 +1739,8 @@ describe("why a unit cannot be built", () => {
       display.requestUpdate();
       await display.updateComplete;
       expect(player.gold).toHaveBeenCalledTimes(1);
-      // Silo, port and (Lenno War, for ground units and planes) factory, city
-      // and airfield.
-      expect(player.units).toHaveBeenCalledTimes(5);
+      // Silo, port and (Lenno War, for tanks and planes) factory and airfield.
+      expect(player.units).toHaveBeenCalledTimes(4);
     } finally {
       display.remove();
     }

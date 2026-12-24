@@ -91,7 +91,7 @@
     "highlightBrighten": 0.25,
     "highlightFillBrighten": 0.15,
     "highlightThicken": 1,
-    "defensePostRange": 30,
+    "defensePostRange": 9,
     "embargoTintRatio": 0.35,
     "friendlyTintRatio": 0.35,
     "embargoTintR": 1,

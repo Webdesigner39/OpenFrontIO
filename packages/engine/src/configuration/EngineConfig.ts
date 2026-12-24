@@ -10,13 +10,14 @@ import {
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { PlayerLike } from "@openfront/engine-api/game/ReadViews";
-import { TeamCountConfig } from "@openfront/engine-api/Schemas";
+import { GameSpeed, TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { NukeType } from "@openfront/engine-api/StatsSchemas";
 import { airUnitStats } from "@openfront/engine-lib/configuration/AirUnits";
 import { Config } from "@openfront/engine-lib/configuration/Config";
 import { CountryStructure } from "@openfront/engine-lib/configuration/Countries";
 import { groundUnitStats } from "@openfront/engine-lib/configuration/GroundUnits";
 import { navalUnitStats } from "@openfront/engine-lib/configuration/NavalUnits";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import { exp, log, pow2 } from "@openfront/engine-lib/DetMath";
 import {
   assertNever,
@@ -25,6 +26,13 @@ import {
   within,
 } from "@openfront/engine-lib/Util";
 import type { EngineUnitInfo, Game, Player, Unit } from "../game/Game";
+
+/** Price of tanks, ships and planes per lobby game speed. */
+export const ARMY_PRICE_PACE: Readonly<Record<GameSpeed, number>> = {
+  normal: 1,
+  slow: 0.7,
+  veryslow: 0.55,
+};
 
 export interface AttackLogicInput {
   terrain: TerrainType;
@@ -41,7 +49,7 @@ export interface AttackLogicInput {
   } | null;
   /** A defense post owned by the defender is in range of the tile. */
   defenderHasDefensePost: boolean;
-  /** Share of that post's effect left after the attacker's techs (default 1). */
+  /** Factor on that post's effect from both sides' techs (default 1). */
   postStrength?: number;
   /** Fraction of land tiles with fallout, or null if the tile has no fallout. */
   falloutRatio: number | null;
@@ -399,7 +407,8 @@ export class EngineConfig extends Config {
         return this.costWrapper(() => 1_000_000, UnitType.MissileSilo);
       case UnitType.DefensePost:
         return this.costWrapper(
-          (numUnits: number) => Math.min(250_000, (numUnits + 1) * 50_000),
+          (numUnits: number) =>
+            Math.min(TRENCH.maxCost, (numUnits + 1) * TRENCH.baseCost),
           UnitType.DefensePost,
         );
       case UnitType.SAMLauncher:
@@ -428,12 +437,10 @@ export class EngineConfig extends Config {
           UnitType.Factory,
           UnitType.Port,
         );
-      case UnitType.Tank:
-      case UnitType.Infantry:
-      case UnitType.Artillery: {
+      case UnitType.Tank: {
         const { baseCost, maxCost } = groundUnitStats(type);
         return this.costWrapper(
-          (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
+          (numUnits: number) => this.armyPrice(baseCost, maxCost, numUnits),
           type,
         );
       }
@@ -441,7 +448,7 @@ export class EngineConfig extends Config {
       case UnitType.Submarine: {
         const { baseCost, maxCost } = navalUnitStats(type);
         return this.costWrapper(
-          (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
+          (numUnits: number) => this.armyPrice(baseCost, maxCost, numUnits),
           type,
         );
       }
@@ -451,7 +458,7 @@ export class EngineConfig extends Config {
       case UnitType.Bomber: {
         const { baseCost, maxCost } = airUnitStats(type);
         return this.costWrapper(
-          (numUnits: number) => Math.min(maxCost, (numUnits + 1) * baseCost),
+          (numUnits: number) => this.armyPrice(baseCost, maxCost, numUnits),
           type,
         );
       }
@@ -517,6 +524,15 @@ export class EngineConfig extends Config {
       this.countryOf(player)?.buildTime?.[type as CountryStructure] ?? 1;
     const tech = this.techs(player).buildTime[type] ?? 1;
     return Math.round(ticks * factor * tech);
+  }
+
+  /**
+   * Price of a Lenno War tank, ship or plane: each one owned adds half the
+   * base price. Slower games earn less gold, so they are cheaper there.
+   */
+  private armyPrice(base: number, max: number, owned: number): number {
+    const pace = ARMY_PRICE_PACE[this._gameConfig.gameSpeed ?? "normal"];
+    return Math.round(Math.min(max, base * (1 + owned / 2)) * pace);
   }
 
   // `types` starts with the type being priced; the rest raise its price too.

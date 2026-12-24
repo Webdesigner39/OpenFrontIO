@@ -15,7 +15,7 @@ import {
 import { GameConfig, GameStartInfo } from "@openfront/engine-api/Schemas";
 import {
   COUNTRIES,
-  COUNTRY_START_TROOPS,
+  COUNTRY_START,
   CountryId,
 } from "@openfront/engine-lib/configuration/Countries";
 import {
@@ -184,21 +184,27 @@ describe("starting as a country", () => {
     for (const id of countriesOn(GameMapType.World)) {
       const player = leader(game, id);
       expect(player.isAlive()).toBe(true);
-      for (const type of [UnitType.City, UnitType.Port]) {
-        const wanted = COUNTRIES[id].start.some((s) => s.type === type);
-        expect([id, type, player.units(type).length > 0]).toEqual([
-          id,
-          type,
-          wanted,
-        ]);
-      }
+      // Everyone starts equally small (they grab some at once), with a capital and at most a factory
+      // and a port besides.
+      expect(player.numTilesOwned()).toBeLessThan(
+        (game.numLandTiles() / COUNTRY_START.landShare) * 3,
+      );
+      const levels = (t: UnitType) =>
+        player.units(t).reduce((sum, u) => sum + u.level(), 0);
+      expect(levels(UnitType.City)).toBeGreaterThan(0);
+      expect(levels(UnitType.City)).toBeLessThanOrEqual(
+        COUNTRY_START.capitalLevel,
+      );
+      expect(levels(UnitType.Factory)).toBeLessThanOrEqual(1);
+      expect(levels(UnitType.Port)).toBeLessThanOrEqual(1);
       // The AIs send some of theirs out at once.
       const army = player
         .outgoingAttacks()
         .reduce((sum, a) => sum + a.troops(), player.troops());
-      const share = army / game.config().maxTroops(player);
-      expect(share).toBeGreaterThan(COUNTRY_START_TROOPS * 0.9);
-      expect(share).toBeLessThan(COUNTRY_START_TROOPS * 1.3);
+      const start =
+        game.config().startManpower(player.info()) * COUNTRY_START.troops;
+      expect(army).toBeGreaterThan(start * 0.8);
+      expect(army).toBeLessThan(start * 1.3);
     }
     // The AIs of the two human countries are out of the game.
     const nations = game
@@ -316,23 +322,38 @@ describe("strengths and weaknesses", () => {
     const cost = (type: UnitType, id: CountryId) =>
       Number(config.unitInfo(type).cost(game, by(id)));
     expect(cost(UnitType.Tank, "de")).toBe(cost(UnitType.Tank, "us") * 0.75);
-    expect(cost(UnitType.Infantry, "ru")).toBe(
-      cost(UnitType.Infantry, "us") * 0.6,
+    expect(cost(UnitType.DefensePost, "ru")).toBe(
+      cost(UnitType.DefensePost, "us") * 0.7,
     );
     expect(config.constructionTicks(UnitType.Port, by("pt"))).toBe(
       config.constructionTicks(UnitType.Port, by("us")) / 2,
     );
     expect(config.goldAdditionRate(by("us"))).toBe(130n);
-    expect(config.goldAdditionRate(by("ru"))).toBe(75n);
+    expect(config.goldAdditionRate(by("ru"))).toBe(85n);
     expect(config.tradeShipGold(300, by("pt"))).toBeGreaterThan(
       config.tradeShipGold(300, by("de")),
     );
-    // Russia fields the biggest army, yet nobody is hopelessly small.
+    // Nobody starts with a much bigger army than anyone else can have.
     const armies = countriesOn(GameMapType.World).map((id) =>
       config.maxTroops(by(id)),
     );
-    expect(Math.max(...armies)).toBe(config.maxTroops(by("ru")));
-    expect(Math.max(...armies) / Math.min(...armies)).toBeLessThan(4);
+    expect(Math.max(...armies) / Math.min(...armies)).toBeLessThan(2);
+  });
+
+  test("a city adds the same army in every country, as without them", async () => {
+    const { game, by } = await world();
+    const config = game.config();
+    for (const id of countriesOn(GameMapType.World)) {
+      const p = by(id);
+      const levels = p
+        .units(UnitType.City)
+        .reduce((sum, u) => sum + u.level(), 0);
+      expect(
+        config.maxTroops(p) - config.maxTroopsWithoutCities(p),
+      ).toBeCloseTo(
+        levels * config.cityTroopIncrease() * config.techs(p).troops,
+      );
+    }
   });
 
   test("home land only helps its own country", async () => {

@@ -526,8 +526,9 @@ describe("NationStructureBehavior defense posts (real simulation)", () => {
     expect(proactive(game, nation)).toBe(true);
     const [tile] = builtPostTiles(spy);
     const dist = distToLandOf(game, tile, invader);
-    expect(dist).toBeGreaterThanOrEqual(15);
-    expect(dist).toBeLessThanOrEqual(31);
+    // Close enough for the trench to cover the border itself.
+    expect(dist).toBeGreaterThanOrEqual(4);
+    expect(dist).toBeLessThanOrEqual(10);
 
     // One post per threatening neighbor.
     for (let i = 0; i < 2; i++) game.executeNextTick();
@@ -682,7 +683,7 @@ describe("NationStructureBehavior.defensePostNeeded", () => {
 // ── findDefensePostTile ──────────────────────────────────────────────────────
 
 describe("NationStructureBehavior.findDefensePostTile", () => {
-  // 1D layout: tile ref = x. Post range 30 → spread range 45.
+  // 1D layout: tile ref = x. Trenches keep 33 tiles apart.
   function makeEnv(existingPostTiles: number[]) {
     const player: any = {
       units: () => existingPostTiles.map(makeUnit),
@@ -710,7 +711,7 @@ describe("NationStructureBehavior.findDefensePostTile", () => {
     const { player, game } = makeEnv([1000]);
     const behavior = makeBehavior(game, player);
     expect(
-      (behavior as any).findDefensePostTile([990, 1010, 1040], 20, 35),
+      (behavior as any).findDefensePostTile([990, 1010, 1030], 20, 35),
     ).toBeNull();
   });
 

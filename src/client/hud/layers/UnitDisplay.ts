@@ -41,7 +41,6 @@ interface BuildNeeds {
   hasSilo: boolean;
   hasPort: boolean;
   hasFactory: boolean;
-  hasCity: boolean;
   /** The planes join the row with the first airfield, even an unfinished one. */
   showPlanes: boolean;
   hasAirfield: boolean;
@@ -118,8 +117,6 @@ export class UnitDisplay extends LitElement implements Controller {
   private _cities = 0;
   private _warships = 0;
   private _tanks = 0;
-  private _infantry = 0;
-  private _artillery = 0;
   private _destroyers = 0;
   private _submarines = 0;
   private _airfields = 0;
@@ -631,7 +628,6 @@ export class UnitDisplay extends LitElement implements Controller {
       hasSilo: (player?.units(UnitType.MissileSilo).length ?? 0) > 0,
       hasPort: (player?.units(UnitType.Port).length ?? 0) > 0,
       hasFactory: (player?.units(UnitType.Factory).length ?? 0) > 0,
-      hasCity: (player?.units(UnitType.City).length ?? 0) > 0,
       showPlanes: allAirfields.length > 0,
       hasAirfield: airfields.length > 0,
       hangarsFull:
@@ -655,11 +651,7 @@ export class UnitDisplay extends LitElement implements Controller {
         if (!needs.hasPort) return "locked";
         break;
       case UnitType.Tank:
-      case UnitType.Artillery:
         if (!needs.hasFactory) return "locked";
-        break;
-      case UnitType.Infantry:
-        if (!needs.hasCity) return "locked";
         break;
       case UnitType.ReconDrone:
       case UnitType.Fighter:
@@ -705,13 +697,11 @@ export class UnitDisplay extends LitElement implements Controller {
           item === UnitType.Destroyer ||
           item === UnitType.Submarine
           ? "unit_type.port"
-          : item === UnitType.Tank || item === UnitType.Artillery
+          : item === UnitType.Tank
             ? "unit_type.factory"
-            : item === UnitType.Infantry
-              ? "unit_type.city"
-              : AirUnits.has(item)
-                ? "unit_type.airfield"
-                : "unit_type.missile_silo",
+            : AirUnits.has(item)
+              ? "unit_type.airfield"
+              : "unit_type.missile_silo",
       ),
     });
   }
@@ -746,8 +736,6 @@ export class UnitDisplay extends LitElement implements Controller {
     this._bombers = player.units(UnitType.Bomber).length;
     this._warships = player.totalUnitLevels(UnitType.Warship);
     this._tanks = player.units(UnitType.Tank).length;
-    this._infantry = player.units(UnitType.Infantry).length;
-    this._artillery = player.units(UnitType.Artillery).length;
     this._destroyers = player.units(UnitType.Destroyer).length;
     this._submarines = player.units(UnitType.Submarine).length;
     this.requestUpdate();
@@ -888,22 +876,6 @@ export class UnitDisplay extends LitElement implements Controller {
               this._tanks,
               UnitType.Tank,
               "tank",
-              "",
-              needs,
-            )}
-            ${this.renderUnitItem(
-              "infantry",
-              this._infantry,
-              UnitType.Infantry,
-              "infantry",
-              "",
-              needs,
-            )}
-            ${this.renderUnitItem(
-              "artillery",
-              this._artillery,
-              UnitType.Artillery,
-              "artillery",
               "",
               needs,
             )}

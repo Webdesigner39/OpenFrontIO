@@ -33,6 +33,7 @@ import {
   TIERS,
 } from "./Research";
 import { PointBonuses, pointBonuses } from "./StrategicPoints";
+import { TRENCH } from "./Trenches";
 
 export interface NukeMagnitude {
   inner: number;
@@ -331,8 +332,9 @@ export class Config {
     return 90;
   }
 
+  /** How far to either side of its line a trench protects (Trenches.ts). */
   defensePostRange(): number {
-    return 30;
+    return TRENCH.reach;
   }
 
   isUnitDisabled(unitType: UnitType): boolean {
@@ -390,7 +392,10 @@ export class Config {
         };
         break;
       case UnitType.DefensePost:
-        info = { constructionDuration: this.buildTicks(5 * 10) };
+        info = {
+          constructionDuration: this.buildTicks(5 * 10),
+          upgradable: true, // up to TRENCH.maxLevel
+        };
         break;
       case UnitType.SAMLauncher:
         info = {
@@ -423,8 +428,6 @@ export class Config {
         info = {};
         break;
       case UnitType.Tank:
-      case UnitType.Infantry:
-      case UnitType.Artillery:
         info = { maxHealth: groundUnitStats(type).maxHealth };
         break;
       case UnitType.Destroyer:
@@ -532,8 +535,12 @@ export class Config {
     const maxTroops =
       player.type() === PlayerType.Human && this.hasInfiniteTroopsFor(player)
         ? 1_000_000_000
-        : (2 * (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) + cityTroops) *
-          this.countryTroops(player) *
+        : // A city adds the same whatever the country; only land counts more
+          // or less.
+          (2 *
+            (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) *
+            this.countryTroops(player) +
+            cityTroops) *
           this.techs(player).troops;
 
     // The tutorial's nation and tribe never spend troops on attacks: at their

@@ -160,5 +160,10 @@ void main() {
   color.rgb = mix(color.rgb, min(color.rgb * 1.15, vec3(1.0)), rim);
   color.a = mix(color.a, min(1.0, color.a + 0.28), rim);
 
+  // Lenno War: the ditch of a trench, dark earth on top of the fill.
+  if (texelFetch(uDefenseCoverageTex, tc, 0).r > 0.9) {
+    color = vec4(0.16, 0.11, 0.07, 0.95);
+  }
+
   fragColor = color;
 }

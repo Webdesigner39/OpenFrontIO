@@ -10,10 +10,7 @@ import {
   PlayerType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
-import {
-  FRONT_SUPPORT,
-  groundUnitStats,
-} from "@openfront/engine-lib/configuration/GroundUnits";
+import { FRONT_SUPPORT } from "@openfront/engine-lib/configuration/GroundUnits";
 import {
   navalUnitStats,
   PORT_RULES,
@@ -63,8 +60,8 @@ async function twoArmies(): Promise<{ game: Game; red: Player; blue: Player }> {
 
 describe("Combined arms", () => {
   const support = (g: Game, a: Player, d: Player) => {
-    const flags = supportFlags(a, d);
-    return flags && frontSupport(g, g.ref(100, 100), a, d, flags);
+    const flags = supportFlags(a);
+    return flags && frontSupport(g, g.ref(100, 100), a, flags);
   };
 
   test("no ground units: nothing to look up", async () => {
@@ -72,40 +69,26 @@ describe("Combined arms", () => {
     expect(support(game, red, blue)).toBeNull();
   });
 
-  test("tank and artillery help the attacker, and add up", async () => {
+  test("tanks help the attacker, and only them; several do not add up", async () => {
     const { game, red, blue } = await twoArmies();
     red.buildUnit(UnitType.Tank, game.ref(95, 100), {});
     expect(support(game, red, blue)).toEqual({
       cost: FRONT_SUPPORT.tank.cost,
-      loss: 1,
+      loss: FRONT_SUPPORT.tank.loss,
     });
-    red.buildUnit(UnitType.Artillery, game.ref(82, 100), {});
+    red.buildUnit(UnitType.Tank, game.ref(96, 100), {});
     expect(support(game, red, blue)).toEqual({
       cost: FRONT_SUPPORT.tank.cost,
-      loss: FRONT_SUPPORT.artillery.loss,
+      loss: FRONT_SUPPORT.tank.loss,
     });
     // They do nothing for the other side.
     expect(support(game, blue, red)).toBeNull();
   });
 
-  test("infantry only holds the line while it stands still, and in range", async () => {
-    const { game, red, blue } = await twoArmies();
-    const inf = blue.buildUnit(UnitType.Infantry, game.ref(104, 100), {});
-    expect(support(game, red, blue)).toEqual({
-      cost: FRONT_SUPPORT.infantry.cost,
-      loss: FRONT_SUPPORT.infantry.loss,
-    });
-    inf.setTargetTile(game.ref(120, 100));
-    expect(support(game, red, blue)).toEqual({ cost: 1, loss: 1 });
-    inf.setTargetTile(undefined);
-    inf.move(game.ref(130, 100));
-    expect(support(game, red, blue)).toEqual({ cost: 1, loss: 1 });
-  });
-
-  test("a real attack goes further with a tank and less far against infantry", async () => {
-    const taken = async (prepare: (g: Game, r: Player, b: Player) => void) => {
+  test("a real attack goes further with a tank", async () => {
+    const taken = async (prepare: (g: Game, r: Player) => void) => {
       const { game, red, blue } = await twoArmies();
-      prepare(game, red, blue);
+      prepare(game, red);
       const before = red.numTilesOwned();
       game.addExecution(new AttackExecution(60_000, red, blue.id()));
       executeTicks(game, 25);
@@ -117,12 +100,8 @@ describe("Combined arms", () => {
     const tank = await taken((g, r) => {
       r.buildUnit(UnitType.Tank, g.ref(98, 100), {});
     });
-    const dugIn = await taken((g, _r, b) => {
-      b.buildUnit(UnitType.Infantry, g.ref(103, 100), {});
-    });
     expect(plain).toBeGreaterThan(0);
     expect(tank).toBeGreaterThan(plain);
-    expect(dugIn).toBeLessThan(plain);
   });
 
   test("a resting unit recovers near the structure it is built at", async () => {
@@ -179,14 +158,32 @@ describe("Nations use ground units", () => {
     expect(game.owner(tank.targetTile()!)).toBe(enemy);
   });
 
-  test("it answers tanks with artillery", async () => {
+  test("it gives its trench guns against tanks", async () => {
     const { game, nation, enemy } = await war();
     enemy.buildUnit(UnitType.Tank, game.ref(130, 100), {});
+    const trench = nation.buildUnit(
+      UnitType.DefensePost,
+      game.ref(92, 100),
+      {},
+    );
     game.addExecution(new AttackExecution(20_000, enemy, nation.id()));
     executeTicks(game, 2);
     commandGroundUnits(game, nation);
-    executeTicks(game, 5);
-    expect(nation.units(UnitType.Artillery)).toHaveLength(1);
+    executeTicks(game, 3);
+    expect(trench.level()).toBe(2);
+  });
+
+  test("a battered tank goes home for repairs", async () => {
+    const { game, nation, enemy } = await war(Difficulty.Easy);
+    const tank = nation.buildUnit(UnitType.Tank, game.ref(98, 118), {});
+    tank.modifyHealth(-800);
+    game.addExecution(new GroundUnitExecution(tank));
+    game.addExecution(new AttackExecution(20_000, enemy, nation.id()));
+    executeTicks(game, 2);
+    commandGroundUnits(game, nation);
+    executeTicks(game, 2);
+    const factory = nation.units(UnitType.Factory)[0];
+    expect(tank.targetTile()).toBe(factory.tile());
   });
 
   test("easy nations keep a single unit", async () => {
@@ -268,12 +265,7 @@ describe("Ports", () => {
 
 test("the support numbers favour the right side", () => {
   expect(FRONT_SUPPORT.tank.cost).toBeLessThan(1);
-  expect(FRONT_SUPPORT.artillery.loss).toBeLessThan(1);
-  expect(FRONT_SUPPORT.infantry.cost).toBeGreaterThan(1);
-  // Artillery supports from further away than it can be reached by infantry.
-  expect(FRONT_SUPPORT.artillery.range).toBeGreaterThan(
-    groundUnitStats(UnitType.Infantry).range,
-  );
+  expect(FRONT_SUPPORT.tank.loss).toBeLessThan(1);
 });
 
 test("moving a destroyed unit does not bring it back into the unit grid", async () => {

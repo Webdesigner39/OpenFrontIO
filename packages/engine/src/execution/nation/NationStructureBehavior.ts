@@ -10,6 +10,7 @@ import {
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { RESEARCH_RATE } from "@openfront/engine-lib/configuration/Research";
+import { TRENCH } from "@openfront/engine-lib/configuration/Trenches";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import {
   readVersioned,
@@ -390,7 +391,8 @@ export class NationStructureBehavior {
       allowed = Math.ceil(ratio / DEFENSE_POST_RATIO_PER_POST);
     }
 
-    const range = this.game.config().defensePostRange();
+    // Much further back than a trench reaches: it must be finished in time.
+    const range = TRENCH.nationSpacing;
     const scaledRatio =
       difficulty === Difficulty.Medium
         ? 0
@@ -578,7 +580,7 @@ export class NationStructureBehavior {
     const game = this.game;
     const player = this.player;
 
-    const spreadRangeSquared = (game.config().defensePostRange() * 1.5) ** 2;
+    const spreadRangeSquared = (TRENCH.length * 0.75) ** 2;
     const existingDPTiles = player
       .units(UnitType.DefensePost)
       .map((u) => u.tile());

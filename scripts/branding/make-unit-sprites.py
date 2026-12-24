@@ -33,32 +33,6 @@ OOODDDDDOOO
 OOO.....OOO
 """
 
-# Infantry: a small squad (three soldiers), 7x7.
-INFANTRY = """
-.O...O.
-OTO.OTO
-.D...D.
-...O...
-..OTO..
-...D...
-..D.D..
-"""
-
-# Artillery: gun on a wheeled carriage, long barrel pointing up, 11x11.
-ARTILLERY = """
-.....T.....
-.....T.....
-.....T.....
-.....T.....
-....TTT....
-...DTTTD...
-..DDDDDDD..
-.OODDDDDOO.
-.OO.....OO.
-.OO.....OO.
-...........
-"""
-
 # Destroyer: slim fast hull with two gun turrets, bow up, 7x11.
 DESTROYER = """
 ...O...
@@ -148,8 +122,6 @@ OOOOODTDOOOOO
 
 LENNO_UNITS = [
     ("tank", TANK),
-    ("infantry", INFANTRY),
-    ("artillery", ARTILLERY),
     ("destroyer", DESTROYER),
     ("submarine", SUBMARINE),
     ("recondrone", RECON_DRONE),

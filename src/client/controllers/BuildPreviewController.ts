@@ -20,6 +20,7 @@ import {
   listNukeBreakAlliance,
   wouldNukeBreakAlliance,
 } from "@openfront/engine-lib/execution/NukeAlliance";
+import { trenchEnd } from "@openfront/engine-lib/game/Trenches";
 import { EventBus } from "@openfront/shared/EventBus";
 import { Controller } from "../Controller";
 import {
@@ -169,6 +170,8 @@ function isGhostDataEqual(
     prev.ownerID !== next.ownerID ||
     prev.upgradeTargetTile !== next.upgradeTargetTile ||
     prev.rangeRadius !== next.rangeRadius ||
+    prev.rangeHalf?.x !== next.rangeHalf?.x ||
+    prev.rangeHalf?.y !== next.rangeHalf?.y ||
     prev.rangeWarning !== next.rangeWarning
   ) {
     return false;
@@ -928,6 +931,21 @@ export class BuildPreviewController implements Controller {
     };
   }
 
+  /** From a trench's middle to one end: the existing one's, or a new one's. */
+  private trenchHalf(u: BuildableUnit, tile: TileRef) {
+    const game = this.game;
+    const existing =
+      u.canUpgrade !== false ? game.unit(u.canUpgrade) : undefined;
+    const middle = existing?.tile() ?? tile;
+    const end =
+      existing?.targetTile() ??
+      trenchEnd(game, middle, game.myPlayer()!.smallID());
+    return {
+      x: game.x(end) - game.x(middle),
+      y: game.y(end) - game.y(middle),
+    };
+  }
+
   private buildGhostPreviewData(
     tileRef: TileRef | undefined,
     rangeWarning: RangeWarning,
@@ -977,6 +995,10 @@ export class BuildPreviewController implements Controller {
       ownerID: myPlayer.smallID(),
       upgradeTargetTile,
       rangeRadius,
+      rangeHalf:
+        u.type === UnitType.DefensePost
+          ? this.trenchHalf(u, placementTile)
+          : undefined,
       rangeWarning,
     };
 

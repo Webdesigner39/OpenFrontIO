@@ -11,8 +11,8 @@ import type {
 } from "../snapshot/SnapshotContext";
 
 /**
- * Lenno War: sends the player's selected ground units (tanks, infantry,
- * artillery) to a land tile. Like MoveWarshipExecution it only sets the
+ * Lenno War: sends the player's selected ground units (tanks)
+ * to a land tile. Like MoveWarshipExecution it only sets the
  * target; GroundUnitExecution plans the route and drives.
  */
 export class MoveGroundUnitsExecution implements Execution {
